@@ -698,7 +698,7 @@ function botIcon(k){return c=>{const w=1.15,h=2;c.save();c.translate(-w/2,-1);c.
 for(const[k,ic]of[['retangular','frasco_ret'],['facetado','frasco_fac'],['redondo','frasco_red'],['gota','frasco_gota'],['cilindro','frasco_cil'],['splash','frasco_splash']])ICONS[ic]=['Frasco '+BOT[k].n.toLowerCase(),botIcon(k)];
 ICON_SETS.frascos=['frasco_ret','frasco_red','frasco_gota','frasco_fac'];
 function botHole(c,cx,cy,I){const k=BOT[S.botK]?S.botK:'retangular',B=BOT[k];
- if(S.insShape==='deitado'){const L=I.hw,W=I.hd;c.save();c.transform(0,1,1,0,cx-L/2,cy-W/2);B.d(c,W,L);c.restore();return}
+ if(S.insShape==='deitado'){const L=I.hw,W=I.hd;c.save();c.transform(0,1,1,0,cx-L/2,cy-W/2);(B.hole||B.d)(c,W,L);c.restore();return}
  if(B.fp==='circle'){c.moveTo(cx+I.hw/2,cy);c.arc(cx,cy,I.hw/2,0,Math.PI*2)}else if(B.fp==='oval'){c.moveTo(cx+I.hw/2,cy);c.ellipse(cx,cy,I.hw/2,I.hd/2,0,0,Math.PI*2)}else rrp(c,cx-I.hw/2,cy-I.hd/2,I.hw,I.hd,Math.min(I.hw,I.hd)*.12)}
 // ---------- Frascos 3D para testar o rótulo ----------
 Object.assign(BOT,{
@@ -770,7 +770,7 @@ function buildBottleLib(){if(!window.THREE)return;const k=BOT[S.botK]?S.botK:'re
 Object.assign(BOT,{
  quadrado:{n:'Quadrado',fp:'rect',d:(c,w,h)=>{rrp(c,w*.26,0,w*.48,h*.26,w*.06);rrp(c,0,h*.3,w,h*.7,w*.05)}},
  arco:{n:'Arco',fp:'rect',d:(c,w,h)=>{rrp(c,w*.37,0,w*.26,h*.17,w*.03);c.moveTo(0,h);c.lineTo(0,h*.22+w/2);c.arc(w/2,h*.22+w/2,w/2,Math.PI,0);c.lineTo(w,h);c.closePath()}},
- difusor:{n:'Difusor de varetas',fp:'rect',d:(c,w,h)=>{for(let i=0;i<5;i++)c.rect(w*(.3+.09*i),0,w*.03,h*.58);rrp(c,0,h*.58,w,h*.42,w*.1)}},
+ difusor:{n:'Difusor de varetas',fp:'rect',hf:.5,hole:(c,w,h)=>{rrp(c,w*.3,0,w*.4,h*.16,w*.03);rrp(c,0,h*.16,w,h*.84,w*.1)},d:(c,w,h)=>{for(let i=0;i<5;i++)c.rect(w*(.3+.09*i),0,w*.03,h*.58);rrp(c,0,h*.58,w,h*.42,w*.1)}},
  contagotas:{n:'Conta-gotas',fp:'circle',d:(c,w,h)=>{c.moveTo(w*.66,h*.1);c.ellipse(w*.5,h*.1,w*.16,h*.1,0,0,Math.PI*2);c.rect(w*.3,h*.18,w*.4,h*.12);rrp(c,0,h*.3,w,h*.7,w*.2)}},
  spray_bolso:{n:'Spray de bolso',fp:'circle',d:(c,w,h)=>{rrp(c,0,0,w,h*.26,w*.3);rrp(c,0,h*.27,w,h*.73,w*.2)}},
  sab_liquido:{n:'Sabonete líquido',fp:'circle',d:(c,w,h)=>{c.rect(w*.5,0,w*.32,h*.05);c.rect(w*.45,h*.05,w*.1,h*.08);rrp(c,w*.32,h*.12,w*.36,h*.06,w*.03);rrp(c,0,h*.2,w,h*.8,w*.25)}},
@@ -1345,11 +1345,12 @@ function insGeom(){let iw=GEO.W-1.5,id=GEO.D-1.5;if(S.model==='rigida'){const Rg
  for(const[a,b]of[[[X0,Y0],[X0+iw,Y0]],[[X0,Y0+id],[X0+iw,Y0+id]],[[X0,Y0],[X0,Y0+id]],[[X0+iw,Y0],[X0+iw,Y0+id]]])seg(a,b,0);
  const P=[[X0,Y0],[X0,Y0-lh],[X0+iw,Y0-lh],[X0+iw,Y0],[X0+iw+lh,Y0+.8],[X0+iw+lh,Y0+id-.8],[X0+iw,Y0+id],[X0+iw,Y0+id+lh],[X0,Y0+id+lh],[X0,Y0+id],[X0-lh,Y0+id-.8],[X0-lh,Y0+.8],[X0,Y0]];
  P.slice(1).forEach((q,i)=>{const p=P[i];if(!((p[0]===X0||p[0]===X0+iw)&&(q[0]===X0||q[0]===X0+iw)&&p[0]===q[0]&&Math.abs(p[1]-q[1])>=lh-1e-6&&false))seg(p,q,1)});
- const fr=S.insShape==='frasco'||S.insShape==='deitado',fp=(BOT[S.botK]||BOT.retangular).fp,hw=S.insShape==='deitado'?S.bH*10:fr?S.bW*10:S.insA*10,hd=S.insShape==='deitado'?S.bW*10:fr?(fp==='circle'?S.bW:S.bD)*10:(S.insShape==='circle'?S.insA:S.insB)*10,ok=hw<=iw-4&&hd<=id-4;
+ const fr=S.insShape==='frasco'||S.insShape==='deitado',fp=(BOT[S.botK]||BOT.retangular).fp,hw=S.insShape==='deitado'?S.bH*10*((BOT[S.botK]||{}).hf||1):fr?S.bW*10:S.insA*10,hd=S.insShape==='deitado'?S.bW*10:fr?(fp==='circle'?S.bW:S.bD)*10:(S.insShape==='circle'?S.insA:S.insB)*10,ok=hw<=iw-4&&hd<=id-4;
  return{iw,id,lh,X0,Y0,cut,fold,hw,hd,ok,W:iw+2*lh+2*o,H:id+2*lh+2*o}}
 function drawIns(c,I){c.fillStyle='#ffffff';c.beginPath();c.rect(I.X0-I.lh,I.Y0-I.lh,I.iw+2*I.lh,I.id+2*I.lh);c.fill();
  c.lineWidth=.25;c.strokeStyle='#444';c.setLineDash([]);c.beginPath();I.cut.forEach(([a,b,d,e])=>{c.moveTo(a,b);c.lineTo(d,e)});
- const cx=I.X0+I.iw/2,cy=I.Y0+I.id/2;c.stroke();c.beginPath();c.lineWidth=.45;if(S.insShape==='frasco'||S.insShape==='deitado')botHole(c,cx,cy,I);else if(S.insShape==='circle'){c.moveTo(cx+I.hw/2,cy);c.arc(cx,cy,I.hw/2,0,Math.PI*2)}else c.rect(cx-I.hw/2,cy-I.hd/2,I.hw,I.hd);c.stroke();c.fillStyle='#eeeeee';c.fill('nonzero');c.lineWidth=.25;
+ const cx=I.X0+I.iw/2,cy=I.Y0+I.id/2;c.stroke();c.save();c.beginPath();c.rect(I.X0+1,I.Y0+1,I.iw-2,I.id-2);c.clip();c.beginPath();c.lineWidth=.45;if(S.insShape==='frasco'||S.insShape==='deitado')botHole(c,cx,cy,I);else if(S.insShape==='circle'){c.moveTo(cx+I.hw/2,cy);c.arc(cx,cy,I.hw/2,0,Math.PI*2)}else c.rect(cx-I.hw/2,cy-I.hd/2,I.hw,I.hd);c.stroke();c.fillStyle='#eeeeee';c.fill('nonzero');c.restore();c.lineWidth=.25;
+ if(!I.ok){c.fillStyle='#c0392b';c.font='600 2.8px Inter, sans-serif';c.textAlign='center';c.fillText('O frasco não cabe nesta plataforma',cx,cy-1.5);c.fillText('aumente a caixa ou use o furo em pé',cx,cy+2.5)}
  c.strokeStyle='#e05050';c.setLineDash([1.1,.9]);c.beginPath();I.fold.forEach(([a,b,d,e])=>{c.moveTo(a,b);c.lineTo(d,e)});c.stroke();c.setLineDash([]);
  c.fillStyle='#777';c.font='500 2.6px Inter, sans-serif';c.textAlign='center';c.fillText('BERÇO · dobre as abas para baixo',cx,I.Y0-I.lh/2+1);
  c.fillText(`${fmt(I.iw/10)} × ${fmt(I.id/10)} cm · altura ${fmt(I.lh/10)} cm`,cx,I.Y0+I.id+I.lh/2+1)}
