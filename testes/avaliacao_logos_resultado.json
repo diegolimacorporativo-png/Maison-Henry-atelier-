@@ -1,0 +1,98 @@
+[
+ {
+  "kind": "chapado",
+  "opt": "padrão",
+  "iou": 99.73,
+  "cor": 2.3,
+  "kb": 28,
+  "caminhos": 147
+ },
+ {
+  "kind": "chapado",
+  "opt": "detalhado",
+  "iou": 99.75,
+  "cor": 0.7,
+  "kb": 281,
+  "caminhos": 2034
+ },
+ {
+  "kind": "chapado",
+  "opt": "poucas cores",
+  "iou": 99.39,
+  "cor": 9.9,
+  "kb": 12,
+  "caminhos": 6
+ },
+ {
+  "kind": "script",
+  "opt": "padrão",
+  "iou": 85.82,
+  "cor": 1.9,
+  "kb": 53,
+  "caminhos": 289
+ },
+ {
+  "kind": "script",
+  "opt": "detalhado",
+  "iou": 78.26,
+  "cor": 1.9,
+  "kb": 11,
+  "caminhos": 6
+ },
+ {
+  "kind": "script",
+  "opt": "poucas cores",
+  "iou": 78.15,
+  "cor": 1,
+  "kb": 11,
+  "caminhos": 6
+ },
+ {
+  "kind": "linhas",
+  "opt": "padrão",
+  "iou": 86.38,
+  "cor": 1.5,
+  "kb": 321,
+  "caminhos": 2089
+ },
+ {
+  "kind": "linhas",
+  "opt": "detalhado",
+  "iou": 81.31,
+  "cor": 1.5,
+  "kb": 515,
+  "caminhos": 3118
+ },
+ {
+  "kind": "linhas",
+  "opt": "poucas cores",
+  "iou": 80.14,
+  "cor": 1.6,
+  "kb": 483,
+  "caminhos": 2887
+ },
+ {
+  "kind": "degrade",
+  "opt": "padrão",
+  "iou": 99.45,
+  "cor": 4.1,
+  "kb": 87,
+  "caminhos": 176
+ },
+ {
+  "kind": "degrade",
+  "opt": "detalhado",
+  "iou": 99.31,
+  "cor": 8.3,
+  "kb": 93,
+  "caminhos": 201
+ },
+ {
+  "kind": "degrade",
+  "opt": "poucas cores",
+  "iou": 99.51,
+  "cor": 20.8,
+  "kb": 37,
+  "caminhos": 116
+ }
+]
