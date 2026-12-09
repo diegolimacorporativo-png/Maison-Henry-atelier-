@@ -1363,9 +1363,13 @@ function drawWrapN(c,N,lines,isLid,wallText){const cx=N.X0+N.a/2,cy=N.Y0+N.b/2;T
   c.save();c.translate(N.X0,N.Y0);const pw=Math.min(N.a,N.b*1.25);c.translate((N.a-pw)/2,0);frontPanel(c,pw,N.b,true);c.restore();
   wallText(c,cx,N.Y0-N.hw/2,N.a,N.hw,Math.PI,1);wallText(c,cx,N.Y0+N.b+N.hw/2,N.a,N.hw,0,1);wallText(c,N.X0-N.hw/2,cy,N.b,N.hw,Math.PI/2,1);wallText(c,N.X0+N.a+N.hw/2,cy,N.b,N.hw,-Math.PI/2,1)}
  if(lines)strokeLines(c,N.cut,N.fold)}
-function drawBoards(c,R,PW){VDIE++;try{drawBoards0(c,R,PW)}finally{VDIE--}}
-function drawBoards0(c,R,PW){let x=10,y=34,rowH=0;c.font='500 3px Inter, sans-serif';c.textAlign='center';
- for(const[n,w,h]of R.boards){if(x+w>PW-10){x=10;y+=rowH+10;rowH=0}c.strokeStyle='#333';c.lineWidth=.3;c.strokeRect(x,y,w,h);c.fillStyle='#333';c.fillText(n,x+w/2,y+h/2);c.fillStyle='#777';c.fillText(`${fmt(w/10)} × ${fmt(h/10)} cm`,x+w/2,y+h/2+4);x+=w+6;rowH=Math.max(rowH,h)}
+function drawBoards(c,R,PW,L){VDIE++;try{drawBoards0(c,R,PW,L)}finally{VDIE--}}
+function boardPages(R){const fitsIn=(PW,PH,L)=>{let x=10,y=34,rowH=0;for(const[,w,h]of L){if(w>PW-20)return false;if(x+w>PW-10){x=10;y+=rowH+10;rowH=0}x+=w+6;rowH=Math.max(rowH,h)}return y+rowH+16<=PH-6};
+ for(const pp of PAPERS)if(fitsIn(pp[1],pp[2],R.boards))return[[pp,R.boards,1,1]];
+ const pp=PAPERS.slice().reverse().find(q=>R.boards.every(([,w,h])=>fitsIn(q[1],q[2],[['',w,h]])))||['Personalizado',Math.ceil(Math.max(...R.boards.map(b=>b[1]))+20),Math.ceil(Math.max(...R.boards.map(b=>b[2]))+60)];
+ const out=[];let cur=[];for(const b of R.boards){if(cur.length&&!fitsIn(pp[1],pp[2],[...cur,b])){out.push(cur);cur=[]}cur.push(b)}if(cur.length)out.push(cur);return out.map((L,i)=>[pp,L,i+1,out.length])}
+function drawBoards0(c,R,PW,L){let x=10,y=34,rowH=0;c.font='500 3px Inter, sans-serif';c.textAlign='center';
+ for(const[n,w,h]of(L||R.boards)){if(x+w>PW-10){x=10;y+=rowH+10;rowH=0}c.strokeStyle='#333';c.lineWidth=.3;c.strokeRect(x,y,w,h);c.fillStyle='#333';c.fillText(n,x+w/2,y+h/2);c.fillStyle='#777';c.fillText(`${fmt(w/10)} × ${fmt(h/10)} cm`,x+w/2,y+h/2+4);x+=w+6;rowH=Math.max(rowH,h)}
  c.textAlign='left';c.fillStyle='#555';c.fillText(`Papelão paraná ${fmt(R.t)} mm. Laterais coladas sobre o fundo/topo. Tampa ${fmt(R.g)} mm mais folgada que a base de cada lado.`,10,y+rowH+10)}
 // ---------- prévia ----------
 const pv=$('pv');let VIEW='net',PVT={bx:0,by:0,bw:1,bh:1};
@@ -2086,7 +2090,7 @@ function pages(art){const nm=`${CATS[S.cat].n.toUpperCase()} · ${(S.b1+' '+S.b2
  const hd=l=>'Imprimir em 100% (tamanho real) · '+(l?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
  if(S.model!=='cartucho'){const G2=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom(),nm2=XM[S.model]?`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`:S.model==='cilindrica'?`CILÍNDRICA · ${(S.b1+' '+S.b2).trim()} ${S.vol} — Ø ${fmt(S.cd)} × ${fmt(S.ch)} cm`:`RÍGIDA · ${(S.b1+' '+S.b2).trim()} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`,sub=S.model==='rigida'?' · papel couché 120–157 g':'';
   G2.pages.forEach((p,i)=>P.push(page(p.PW,p.PH,c=>drawPageP(c,p,true),nm2+` · folha ${i+1}/${G2.pages.length}`,hd(true)+sub)));
-  if(S.model==='rigida'){const bW=Math.max(...G2.boards.map(b=>b[1]))+20,bP=choosePaper(Math.max(190,bW),200);P.push(page(bP[1],bP[2],c=>drawBoards(c,G2,bP[1]),'PEÇAS DE PAPELÃO · '+nm2,'Recorte ou use como gabarito no papelão paraná · medidas reais'))}
+  if(S.model==='rigida'){for(const[pp,L,k,n]of boardPages(G2))P.push(page(pp[1],pp[2],c=>drawBoards(c,G2,pp[1],L),'PEÇAS DE PAPELÃO · '+nm2+(n>1?` · ${k}/${n}`:''),'Recorte ou use como gabarito no papelão paraná · medidas reais'))}
   if(art)G2.pages.forEach((p,i)=>P.push(page(p.PW,p.PH,c=>drawPageP(c,{...p,place:p.place},false),'ARTE · '+nm2+` · ${i+1}/${G2.pages.length}`,hd(false))))}
  else{P.push(box(true));if(art)P.push(box(false))}
  if(S.ins&&S.model==='cilindrica'){const I=cylIns();P.push(page(210,297,c=>{c.save();c.translate((210-I.W)/2,30);drawCylIns(c,I);c.restore()},'BERÇO · disco e anel','Imprimir em 100% · A4 · preto = corte, vermelho tracejado = vinco'))}
