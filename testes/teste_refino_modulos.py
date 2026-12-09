@@ -7,7 +7,7 @@ def ok(n,c,i=''):
     R.append((n,bool(c)));print(('PASSOU ' if c else 'FALHOU ')+n+(' — '+str(i) if i!='' else ''))
 html=urllib.request.urlopen(URL).read().decode()
 mods=re.findall(r'<script src="(js/[^"]+)"></script>',html)
-ok('index.html carrega os 3 módulos locais antes do código principal',mods==['js/carregador.js','js/geometria-util.js','js/vetor-util.js'] and html.index(mods[-1])<html.index('var VDIE=0'),mods)
+ok('index.html carrega os 3 módulos locais antes do código principal',mods==['js/carregador.js','js/geometria-util.js','js/vetor-util.js'] and html.index(mods[-1])<html.index('VMODE=0'),mods)
 for m in mods:
     src=urllib.request.urlopen(URL+m).read().decode()
     ok(f'{m}: arquivo publicado e sem dependência do estado da aplicação',len(src)>100 and not re.search(r'\bS\.[a-zA-Z]',src) and 'document.getElementById' not in src)

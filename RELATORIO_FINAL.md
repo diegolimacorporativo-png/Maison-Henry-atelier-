@@ -122,3 +122,15 @@ Um teste antigo foi ajustado: o da Etapa 5 passou a conferir só scripts **exter
 - Sangria acima de 3 mm pode mudar o tamanho de folha escolhido (o site mostra qual folha usa; nada é reduzido).
 - A área segura é desenhada por peça (3 mm para dentro do corte e do vinco); em peças curvas não convexas do travesseiro ela não é desenhada.
 - Sincronização em nuvem e vetorização de logos foram avaliadas, não implementadas.
+
+
+---
+
+# Novo modelo: caixa de fundo automático (crash-lock)
+
+- Tampa de encaixe por cima e fundo automático por baixo: a caixa vem colada achatada e, ao apertar as quinas, o fundo desce e trava sozinho.
+- Estrutura: abas da frente e das costas passam do meio e têm degrau na metade (cada uma fica por cima da outra de um lado); abas laterais com abinha triangular de cola depois de um vinco a 45°, na quina onde a caixa achata.
+- Medidas internas (altura × frente × profundidade) com a espessura do papel; tamanhos prontos iguais aos do cartucho; 50 ml cabe em A4 deitado com 7,4 mm até a borda.
+- Mínimos para o fundo travar: 2 cm de profundidade e 3 cm de frente (o site barra medidas menores).
+- 61 testes novos (geometria nos 5 tamanhos, cobertura do fundo, travamento, posição das abinhas de cola, faca vetorial, 3D, berço, validações e arquivos). Total da bateria: 289 testes aprovados.
+- **Não foi impresso nem montado.** Antes de vender, imprima e monte uma de 50 ml para confirmar que o fundo arma e trava.
