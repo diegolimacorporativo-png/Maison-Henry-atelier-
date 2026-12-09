@@ -102,7 +102,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   <button type="button" id="pinBtn" class="pinBtn" aria-pressed="true">Prévia fixa no topo</button>
   <div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="net" aria-selected="true">Molde</button><button role="tab" data-v="3d" aria-selected="false">Caixa montada</button><button role="tab" data-v="ins" aria-selected="false">Berço</button><button role="tab" data-v="lab" aria-selected="false">Rótulo</button><button role="tab" data-v="tag" aria-selected="false">Tags</button><button role="tab" data-v="fr3" aria-selected="false">Frasco</button><button role="tab" data-v="imp" aria-selected="false">Folha</button><button role="tab" data-v="arq" aria-selected="false">Arquivo</button></div>
   <canvas id="pv" aria-label="Prévia da caixa planificada"></canvas>
-  <div id="v3" hidden><canvas id="c3" aria-label="Caixa montada em 3D"></canvas><div class="row" style="justify-content:space-between;margin-top:8px"><div class="f" style="margin:0;flex:1 1 180px"><label for="finish">Acabamento na prévia</label><select id="finish"><option value="fosco">Papel fosco</option><option value="brilho">Laminação com brilho</option><option value="foil">Fosco + dourado hot stamping</option></select></div><button class="btn sec" id="png3">Baixar imagem</button></div><label class="tg" id="see3dBox" style="margin:6px 0 0" hidden><input type="checkbox" id="see3d"> Ver por dentro: berço e frasco</label><p class="sub" id="h3" style="text-align:center;margin:6px 0 0">Arraste para girar</p></div>
+  <div id="v3" hidden><canvas id="c3" aria-label="Caixa montada em 3D"></canvas><div class="row" id="foldRow" style="align-items:center;gap:8px;margin-top:8px;flex-wrap:nowrap" hidden><button class="btn sec" id="foldPlay" type="button" style="flex:none;min-width:0;padding:8px 12px">▶ Montar</button><span class="sub" style="flex:none;margin:0">Molde</span><input type="range" id="fold3d" min="0" max="100" step="1" value="100" aria-label="Montagem da caixa: de molde aberto a caixa fechada" style="flex:1;min-width:60px"><span class="sub" style="flex:none;margin:0">Caixa</span></div><div class="row" style="justify-content:space-between;margin-top:8px"><div class="f" style="margin:0;flex:1 1 180px"><label for="finish">Acabamento na prévia</label><select id="finish"><option value="fosco">Papel fosco</option><option value="brilho">Laminação com brilho</option><option value="foil">Fosco + dourado hot stamping</option></select></div><button class="btn sec" id="png3">Baixar imagem</button></div><label class="tg" id="see3dBox" style="margin:6px 0 0" hidden><input type="checkbox" id="see3d"> Ver por dentro: berço e frasco</label><p class="sub" id="h3" style="text-align:center;margin:6px 0 0">Arraste para girar</p></div>
   <p class="sub" id="info" style="margin-top:8px"></p>
  </section>
  <div style="display:grid;gap:16px">
@@ -1126,10 +1126,10 @@ async function lgRender(boxId){const box=$(boxId);if(!box)return;const key=[S.b1
  for(const[k,n,mode,grp,multi]of LG_TPL.filter(x=>LGGRP==='todos'||x[3]===LGGRP)){const b=document.createElement('button');b.type='button';b.dataset.t=k;b.className='lgOpt';const cv=document.createElement('canvas');cv.width=220;cv.height=220;const c=cv.getContext('2d');c.fillStyle=S.base;c.fillRect(0,0,220,220);
   const lg=makeLogo(k,600),tint=document.createElement('canvas');tint.width=lg.width;tint.height=lg.height;const t=tint.getContext('2d');t.drawImage(lg,0,0);if(!multi){t.globalCompositeOperation='source-in';t.fillStyle=S.acc;t.fillRect(0,0,lg.width,lg.height)}
   const s=Math.min(170/lg.width,170/lg.height);c.drawImage(tint,110-lg.width*s/2,110-lg.height*s/2,lg.width*s,lg.height*s);const sp=document.createElement('span');sp.textContent=n;b.append(cv,sp);
-  b.onclick=()=>{if(S.logo&&LGPEND!==k){LGPEND=k;document.querySelectorAll('.lgOpt').forEach(x=>x.classList.toggle('pend',x.dataset.t===k));lgMsg('Você já tem um logo. Toque de novo neste modelo para trocar; o atual continua até você confirmar.');return}
-   LGPEND='';const out=makeLogo(k,1600);S.logo=out.toDataURL('image/png');S.lgTint=!multi;S.lgMode=mode;loadLogo(S.logo,()=>{sync();upd(false)});document.querySelectorAll('.lgOpt').forEach(x=>x.classList.remove('pend'));lgMsg(`Logo “${n}” aplicado. Ele usa a cor dos detalhes da caixa.`)};
+  b.onclick=()=>{const prev=S.logo?{logo:S.logo,lgTint:S.lgTint,lgMode:S.lgMode,t:LGCUR}:null;if(prev&&LGCUR!==k)LGUNDO=prev;
+   LGPEND='';LGCUR=k;const out=makeLogo(k,1600);S.logo=out.toDataURL('image/png');S.lgTint=!multi;S.lgMode=mode;loadLogo(S.logo,()=>{sync();upd(false)});document.querySelectorAll('.lgOpt').forEach(x=>{x.classList.remove('pend');x.setAttribute('aria-pressed',x.dataset.t===k)});lgMsg(`Logo “${n}” aplicado. Ele usa a cor dos detalhes da caixa.`,!!LGUNDO)};
   box.append(b)}}
-function lgMsg(t){for(const id of['lgcMsg','wzLgcMsg'])if($(id))$(id).textContent=t}
+var LGUNDO=null,LGCUR='';function lgMsg(t,undo){for(const id of['lgcMsg','wzLgcMsg']){const e=$(id);if(!e)continue;e.textContent=t;if(undo){const u=document.createElement('button');u.type='button';u.className='lnk';u.textContent=' Voltar ao logo anterior';u.onclick=()=>{const q=LGUNDO;if(!q)return;LGUNDO=null;LGCUR=q.t||'';Object.assign(S,{logo:q.logo,lgTint:q.lgTint,lgMode:q.lgMode});loadLogo(S.logo,()=>{sync();upd(false)});document.querySelectorAll('.lgOpt').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===LGCUR));lgMsg('Logo anterior de volta.')};e.append(u)}}}
 
 function icon(c,key,x,y,size,col,rot=0,bg){const f=ICONS[key];if(!f)return;c.save();c.translate(x,y);if(rot)c.rotate(rot);c.scale(size/2,size/2);c.fillStyle=col;c.strokeStyle=col;f[1](c,bg||S.base);c.restore()}
 function rnd(seed){let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
@@ -1268,7 +1268,7 @@ var LNS=null;
 function BL(){const v=+S.bleedMM;return isFinite(v)?Math.max(0,Math.min(5,v)):3}
 function growP(p,o){if(!o)return p;let q=offsetConvex(p,o);if(Math.abs(ar(q))<Math.abs(ar(p))===o>0)q=offsetConvex(p,-o);if(ar(q)<0)q.reverse();return q}
 
-function artFill(c,polys0,bounds0,focus,rot,tuck){const B=BL(),bleedOn=LNS===false||S.bleedHome||VMODE,base=polys0.map(p=>p._src||p),polys=polys0.map((p,i)=>p._src||bleedOn?growP(base[i],B):p),ex=Math.max(0,B-3),bounds=[bounds0[0]-ex,bounds0[1]-ex,bounds0[2]+ex,bounds0[3]+ex];
+function artFill(c,polys0,bounds0,focus,rot,tuck){if(CAPT)CAPT.push(...polys0.map(p=>p._src||p));const B=BL(),bleedOn=LNS===false||S.bleedHome||VMODE,base=polys0.map(p=>p._src||p),polys=polys0.map((p,i)=>p._src||bleedOn?growP(base[i],B):p),ex=Math.max(0,B-3),bounds=[bounds0[0]-ex,bounds0[1]-ex,bounds0[2]+ex,bounds0[3]+ex];
  if(VMODE){VDIE++;c.save();c.lineWidth=.1;if(S.vBleed&&B>0){c.strokeStyle='#00aeef';c.setLineDash([1,1]);c.beginPath();for(const pl of base.map(q=>growP(q,B))){pl.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}c.stroke()}
   if(S.vSafe&&S.model!=='cartucho'){c.strokeStyle='#00a651';c.setLineDash([.6,.6]);c.beginPath();for(const q of base){if(!isConvexP(q))continue;const xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);if(Math.max(...xs)-Math.min(...xs)<10||Math.max(...ys)-Math.min(...ys)<10)continue;const sf=growP(q,-3);sf.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}c.stroke()}c.restore();VDIE--}
  const[x0,y0,x1,y1]=bounds;c.save();clipPolys(c,polys);
@@ -1875,7 +1875,7 @@ $('pImp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value
 $('pHist').addEventListener('toggle',hdraw);
 function openProj(it){S={...DEF,...it.state};if(!('mInt' in it.state))S.mInt=false;if(!('insGap' in it.state))S.insGap=0;$('pName').value=it.name;drawSizes();geom();sync();loadTex();loadLogo(S.logo,()=>{});loadFonts().then(()=>{upd(true);curP={id:it.id,name:it.name,j:stKey()};dirtyTick()});msg.textContent=`Projeto “${it.name}” aberto.`}
 $('mInt').addEventListener('change',e=>{S.mInt=e.target.value==='1';geom();upd(false)});$('pT').addEventListener('change',e=>{S.pT=+e.target.value;geom();upd(false)});
-window.__HA={BL:()=>BL(),r3:()=>R3,xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),val:()=>valCheck(),clean:cleanState};
+window.__HA={BL:()=>BL(),r3:()=>R3,fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),val:()=>valCheck(),clean:cleanState};
 $('bleedMM').addEventListener('change',e=>{S.bleedMM=+e.target.value;geom();upd(false)});
 $('insGap').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)){S.insGap=Math.max(0,Math.min(5,v));upd(false)}});
 $('pSave').addEventListener('click',()=>{const name=$('pName').value.trim()||`${(S.b1+' '+S.b2).trim()} ${S.vol}`;let L=plist().filter(p=>p.name!==name);
@@ -2035,7 +2035,8 @@ function studioEnv(r){const cv=document.createElement('canvas');cv.width=512;cv.
  g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#cfc9c0');g.addColorStop(.55,'#6e6a64');g.addColorStop(1,'#2a2826');c.fillStyle=g;c.fillRect(0,0,512,256);
  c.fillStyle='rgba(255,255,255,.95)';c.fillRect(60,40,90,60);c.fillRect(330,30,130,50);c.fillStyle='rgba(255,244,225,.7)';c.fillRect(200,90,60,30);
  const t=new THREE.CanvasTexture(cv);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;const pm=new THREE.PMREMGenerator(r),e=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();return e}
-function build3d(){
+function build3d(){build3d0();if(R3&&R3.mesh){R3.d0=R3.dist;R3.ty0=R3.ty;dropRig();foldUI();if(FOLDT<.999)setFold(FOLDT)}}
+function build3d0(){
  if(!window.THREE){$('h3').textContent='Carregando o 3D…';loadLib('three').then(()=>{if(VIEW==='3d'||VIEW==='fr3')build3d()},()=>{$('h3').textContent='O 3D não carregou. Confira a internet e toque de novo em Caixa montada.'});return}
  const cv=$('c3'),wpx=cv.clientWidth||400;
  if(!R3){let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){$('h3').textContent='Seu aparelho não abriu a visualização 3D.';return}
@@ -2102,6 +2103,82 @@ function crop0(sh,[x,y,w,h],rot=0){const sw=Math.round(w*sh.px),shh=Math.round(h
  c.translate(cv.width/2,cv.height/2);c.rotate(r*Math.PI/180);c.drawImage(sh.cv,(x-sh.x0)*sh.px,(y-sh.y0)*sh.px,sw,shh,-sw/2,-shh/2,sw,shh);return cv}
 function matFrom(colCv,maskCv){const fin=S.finish,p={map:tex(colCv,true),roughness:fin==='brilho'?.32:.78,metalness:0,envMapIntensity:fin==='brilho'?.9:.55};
  if(fin==='brilho')Object.assign(p,{clearcoat:1,clearcoatRoughness:.12});if(fin==='foil'&&maskCv){const mt=tex(maskCv,false);Object.assign(p,{roughness:1,metalness:1,roughnessMap:mt,metalnessMap:mt,envMapIntensity:1.7})}return new THREE.MeshPhysicalMaterial(p)}
+// ---------- Montagem animada: o molde 2D dobra até virar a caixa ----------
+var CAPT=null,FOLDT=1;
+const FOLDOK=['cartucho','automatico','luva','gaveta','hexagonal','livro','vitrine'];
+function netCap(fn,b){const[x0,y0,x1,y1]=b,px=2,cv=document.createElement('canvas');cv.width=Math.max(1,Math.ceil((x1-x0)*px));cv.height=Math.max(1,Math.ceil((y1-y0)*px));const c=cv.getContext('2d');c.setTransform(px,0,0,px,-x0*px,-y0*px);
+ const rec={s:px,cut:[],fold:[],safe:[],bleed:[],glue:[],hide:true,txt:null,need:new Set()},v0=VMODE,k0=S.bleedHome;VMODE=1;S.bleedHome=true;CAPT=[];
+ try{fn(vecWrap(c,rec))}finally{VMODE=v0;S.bleedHome=k0}const polys=CAPT;CAPT=null;const sh=p=>p.map(([x,y])=>[x+x0,y+y0]);
+ return{polys:polys.map(p=>p.map(q=>[q[0],q[1]])),cut:rec.cut.map(sh),fold:rec.fold.map(sh)}}
+function foldSpecs(){const M=S.model;
+ if(M==='cartucho')return[{fn:l=>c=>draw(c,l),b:GEO.bounds,pose:'stand'}];
+ if(!FOLDOK.includes(M))return null;const X=XM[M].g(),fl={gaveta:['stand','floor'],livro:['floor','floor'],vitrine:['stand','floor']}[M];
+ return X.items.map((it,i)=>({fn:l=>c=>it.fn(c,l),b:[0,0,it.w,it.h],pose:fl?fl[i]:'stand'}))}
+// separa o molde em painéis (corte + vinco) e acha as dobradiças
+function netPanels(N,b,px){const[x0,y0,x1,y1]=b,W=Math.ceil((x1-x0)*px),H=Math.ceil((y1-y0)*px),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ c.setTransform(px,0,0,px,-x0*px,-y0*px);c.fillStyle='#fff';for(const p of N.polys){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
+ c.globalCompositeOperation='destination-out';c.lineWidth=2.2/px;c.lineCap='butt';c.lineJoin='round';c.beginPath();
+ for(const L of N.cut)L.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+ const F=[];for(const L of N.fold){if(L.length<2)continue;const a=L[0],z=L[L.length-1],len=Math.hypot(z[0]-a[0],z[1]-a[1]);if(len<1.5)continue;
+  const ux=(z[0]-a[0])/len,uy=(z[1]-a[1])/len,dev=Math.max(...L.map(([x,y])=>Math.abs((x-a[0])*uy-(y-a[1])*ux)));if(dev>.3)return null;// vinco curvo: fora do escopo
+  F.push({a,z,len,ux,uy});c.moveTo(a[0]-ux*.6,a[1]-uy*.6);c.lineTo(z[0]+ux*.6,z[1]+uy*.6)}
+ c.stroke();const d=c.getImageData(0,0,W,H).data,lab=new Int32Array(W*H).fill(-1),P=[],st=new Int32Array(W*H);
+ for(let i=0;i<W*H;i++){if(lab[i]>=0||d[i*4+3]<128)continue;const id=P.length;let sp=0,n=0,mx=W,my=H,Mx=0,My=0,sx=0,sy=0;st[sp++]=i;lab[i]=id;
+  while(sp){const k=st[--sp],x=k%W,y=(k-x)/W;n++;sx+=x;sy+=y;if(x<mx)mx=x;if(x>Mx)Mx=x;if(y<my)my=y;if(y>My)My=y;
+   if(x>0&&lab[k-1]<0&&d[(k-1)*4+3]>=128){lab[k-1]=id;st[sp++]=k-1}if(x<W-1&&lab[k+1]<0&&d[(k+1)*4+3]>=128){lab[k+1]=id;st[sp++]=k+1}
+   if(y>0&&lab[k-W]<0&&d[(k-W)*4+3]>=128){lab[k-W]=id;st[sp++]=k-W}if(y<H-1&&lab[k+W]<0&&d[(k+W)*4+3]>=128){lab[k+W]=id;st[sp++]=k+W}}
+  P.push({id,area:n/px/px,bb:[mx,my,Mx+1,My+1],c:[x0+sx/n/px,y0+sy/n/px],mm:[x0+mx/px,y0+my/px,x0+(Mx+1)/px,y0+(My+1)/px]})}
+ const at=(x,y)=>{const i=Math.floor((x-x0)*px),j=Math.floor((y-y0)*px);if(i<0||j<0||i>=W||j>=H)return -1;const l=lab[j*W+i];return l>=0&&P[l].area>=4?l:-1};
+ const E=new Map();for(const f of F){const off=Math.max(.9,2.4/px),vote=new Map();for(const t of[.2,.35,.5,.65,.8]){const x=f.a[0]+(f.z[0]-f.a[0])*t,y=f.a[1]+(f.z[1]-f.a[1])*t,p=at(x-f.uy*off,y+f.ux*off),q=at(x+f.uy*off,y-f.ux*off);if(p<0||q<0||p===q)continue;const k=Math.min(p,q)+'|'+Math.max(p,q);vote.set(k,(vote.get(k)||0)+1)}
+  let best=null,bv=0;for(const[k,v]of vote)if(v>bv){best=k;bv=v}if(!best||bv<2)continue;const o=E.get(best);if(!o||o.len<f.len)E.set(best,Object.assign({p:+best.split('|')[0],q:+best.split('|')[1]},f))}
+ return{P,E:[...E.values()],lab,W,H,px,x0,y0}}
+// árvore de dobras + ângulos + ordem
+function foldPlan(NP,pose){const{P,E}=NP,big=P.filter(p=>p.area>=4),axis=f=>Math.abs(f.ux)>.999?'h':Math.abs(f.uy)>.999?'v':null;
+ let ring=[];if(pose==='stand'){const G=new Map();for(const f of E){const ax=axis(f);if(!ax)continue;const k=ax==='h'?`h|${Math.round(Math.min(f.a[0],f.z[0])*2)}|${Math.round(Math.max(f.a[0],f.z[0])*2)}`:`v|${Math.round(Math.min(f.a[1],f.z[1])*2)}|${Math.round(Math.max(f.a[1],f.z[1])*2)}`;if(!G.has(k))G.set(k,[]);G.get(k).push(f)}
+  for(const g of G.values())if(g.length>ring.length||(g.length===ring.length&&g[0].len>ring[0].len))ring=g;if(ring.length<3)ring=[]}
+ const isR=new Set(ring),adj=new Map();for(const f of E){for(const[a,b]of[[f.p,f.q],[f.q,f.p]]){if(!adj.has(a))adj.set(a,[]);adj.get(a).push({to:b,f})}}
+ const cand=ring.length?[...new Set(ring.flatMap(f=>[f.p,f.q]))].map(i=>P[i]):big;const root=cand.reduce((a,b)=>b.area>a.area+1e-6?b:a).id;
+ const par=new Map([[root,null]]),order=[root];for(let i=0;i<order.length;i++){for(const{to,f}of adj.get(order[i])||[])if(!par.has(to)){par.set(to,{from:order[i],f});order.push(to)}}
+ let n=0;if(ring.length){const rp=new Set();const walk=[root];rp.add(root);while(walk.length){const a=walk.pop();for(const{to,f}of adj.get(a)||[])if(isR.has(f)&&!rp.has(to)){rp.add(to);walk.push(to)}}n=rp.size%2?rp.size-1:rp.size}
+ const kids=new Map();for(const i of order)kids.set(i,[]);for(const i of order.slice(1))kids.get(par.get(i).from).push(i);
+ const rb=P[root].mm,rmax=Math.max(rb[2]-rb[0],rb[3]-rb[1]),lev=new Map([[root,0]]),Fs=[];
+ for(const i of order.slice(1)){const{from,f}=par.get(i),ringF=isR.has(f),l=lev.get(from)+(ringF?0:1);lev.set(i,l);const pm=P[i].mm,leaf=!kids.get(i).length,narrow=leaf&&Math.min(pm[2]-pm[0],pm[3]-pm[1])<.3*rmax;
+  const ang=ringF&&n>=3?360/n:axis(f)?90:0;Fs.push({i,from,f,ring:ringF,lev:l,leaf,ang:ang?ang+(narrow?2:0):0,narrow})}
+ const ranks=[...new Set(Fs.filter(x=>!x.ring).map(x=>x.lev*2+(x.leaf?0:1)))].sort((a,b)=>a-b),r0=ring.length?.45:pose==='floor'?.3:0,span=1-r0;
+ for(const x of Fs){if(x.ring){x.w=[0,.45];continue}const k=ranks.indexOf(x.lev*2+(x.leaf?0:1)),m=ranks.length,step=span/(m*.75+.25);x.w=[r0+k*step*.75,Math.min(1,r0+k*step*.75+step)]}
+ const up=ring.length?(axis(ring[0])==='h'?[-1,0]:[0,-1]):[0,-1];return{root,order,par,Fs,n,up,kids}}
+function panelCanvases(NP,sh,i,inner){const p=NP.P[i],[bx0,by0,bx1,by1]=p.bb,w=bx1-bx0+2,h=by1-by0+2,cv=document.createElement('canvas'),bk=document.createElement('canvas');cv.width=bk.width=w;cv.height=bk.height=h;
+ const c=cv.getContext('2d'),k=sh.px/NP.px;c.drawImage(sh.cv,(NP.x0-sh.x0)*sh.px+(bx0-1)*k,(NP.y0-sh.y0)*sh.px+(by0-1)*k,w*k,h*k,0,0,w,h);
+ const im=c.getImageData(0,0,w,h),d=im.data,b=bk.getContext('2d');b.fillStyle=inner;b.fillRect(0,0,w,h);const bi=b.getImageData(0,0,w,h),e=bi.data,L=NP.lab,W=NP.W;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const gx=bx0-1+x,gy=by0-1+y;let on=false;for(let dy=-1;dy<=1&&!on;dy++)for(let dx=-1;dx<=1;dx++){const X=gx+dx,Y=gy+dy;if(X>=0&&Y>=0&&X<W&&Y<NP.H&&L[Y*W+X]===i){on=true;break}}const a=on?255:0;d[(y*w+x)*4+3]=a;e[(y*w+x)*4+3]=a}
+ c.putImageData(im,0,0);b.putImageData(bi,0,0);return{cv,bk,mm:[NP.x0+(bx0-1)/NP.px,NP.y0+(by0-1)/NP.px,w/NP.px,h/NP.px]}}
+function buildFoldRig(){const sp=foldSpecs();if(!sp)return null;const rig=new THREE.Group(),items=[],inner=mix(S.base,'#ffffff',.55);
+ for(const it of sp){const N=netCap(it.fn(true),it.b);if(!N.polys.length)return null;const px=Math.min(5,2200/Math.max(it.b[2]-it.b[0],it.b[3]-it.b[1])),NP=netPanels(N,it.b,px);if(!NP)return null;
+  const PL=foldPlan(NP,it.pose),sh=sheetCv(it.fn(false),it.b,px),G=new THREE.Group(),C=new THREE.Group();G.add(C);rig.add(G);const grp=new Map(),fs=new Map(PL.Fs.map(x=>[x.i,x]));
+  const ap=i=>{const x=fs.get(i);return x?x.f.a:[0,0]};
+  for(const i of PL.order){const g=new THREE.Group(),a=ap(i);if(i===PL.root)C.add(g);else{const x=fs.get(i),pa=ap(x.from);g.position.set(a[0]-pa[0],-(a[1]-pa[1]),0);grp.get(x.from).add(g);
+    const d=new THREE.Vector3(x.f.ux,-x.f.uy,0),cc=NP.P[i].c,v=new THREE.Vector3(cc[0]-a[0],-(cc[1]-a[1]),0);x.u=(d.x*v.y-d.y*v.x)>0?d.clone().negate():d;x.g=g}
+   grp.set(i,g);const T=panelCanvases(NP,sh,i,inner),[mx,my,mw,mh]=T.mm,geo=new THREE.PlaneGeometry(mw,mh),fm=matFrom(T.cv,null),ft=fm.map;fm.alphaTest=.5;
+   const x=fs.get(i),off=x&&x.narrow?2:0;if(off){fm.polygonOffset=true;fm.polygonOffsetFactor=off;fm.polygonOffsetUnits=off}
+   const bm=new THREE.MeshStandardMaterial({map:tex(T.bk,true),alphaTest:.5,roughness:.9,side:THREE.BackSide}),m1=new THREE.Mesh(geo,fm),m2=new THREE.Mesh(geo,bm);m1.userData.front=true;
+   for(const m of[m1,m2]){m.position.set(mx+mw/2-a[0],-(my+mh/2-a[1]),0);m.castShadow=true;m.userData.fold=true;m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:ft,alphaTest:.5});g.add(m)}}
+  const rc=NP.P[PL.root].c;C.position.set(-rc[0],rc[1],0);
+  const U=new THREE.Vector3(PL.up[0],-PL.up[1],0),phi=Math.PI/2-Math.atan2(U.y,U.x),qz=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),phi),qx=a=>new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),a);
+  const qE=it.pose==='stand'?qz.clone():qx(Math.PI/2),qS=it.pose==='stand'?qx(-Math.PI/2).multiply(qz):qx(-Math.PI/2);
+  items.push({G,PL,qS,qE,pose:it.pose,np:NP.P.length})}
+ rig.userData.items=items;R3.grp.add(rig);poseRig(rig,1);const bb=rigBox(rig),sz=bb.getSize(new THREE.Vector3());rig.userData.s=1.9/Math.max(1,sz.length());rig.scale.setScalar(rig.userData.s);return rig}
+function rigBox(rig,sub){const inv=new THREE.Matrix4(),bb=new THREE.Box3(),v=new THREE.Vector3();rig.updateMatrixWorld(true);inv.copy(rig.matrixWorld).invert();
+ (sub||rig).traverse(o=>{if(!o.isMesh||!o.userData.front)return;const p=o.geometry.attributes.position;for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k).applyMatrix4(o.matrixWorld).applyMatrix4(inv);bb.expandByPoint(v)}});return bb}
+function poseRig(rig,t){const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),items=rig.userData.items;let cx=0;const gap=25,boxes=[];
+ for(const I of items){for(const x of I.PL.Fs){if(!x.g)continue;const k=sm((t-x.w[0])/Math.max(1e-3,x.w[1]-x.w[0]));x.g.quaternion.setFromAxisAngle(x.u,x.ang*Math.PI/180*k)}
+  I.G.quaternion.copy(I.qS).slerp(I.qE,sm(t/(I.pose==='floor'?.3:.5)));I.G.position.set(0,0,0)}
+ for(const I of items)boxes.push(rigBox(rig,I.G));
+ const tot=boxes.reduce((s,b)=>s+b.max.x-b.min.x,0)+gap*(items.length-1);cx=-tot/2;
+ items.forEach((I,k)=>{const b=boxes[k];I.G.position.set(cx-b.min.x,-b.min.y+.3,-(b.min.z+b.max.z)/2);cx+=b.max.x-b.min.x+gap})}
+function setFold(t){FOLDT=t;if(!R3||!R3.mesh)return;const on=t<.999&&foldSpecs();if(!on){if(R3.rig)R3.rig.visible=false;R3.mesh.visible=true;if(R3.d0!=null){R3.dist=R3.d0;R3.ty=R3.ty0}return}
+ if(!R3.rig){try{R3.rig=buildFoldRig()}catch(e){console.warn(e);R3.rig=null}if(!R3.rig){R3.mesh.visible=true;return}}
+ R3.mesh.visible=false;R3.rig.visible=true;poseRig(R3.rig,t);const s=R3.rig.userData.s,b=rigBox(R3.rig),z=b.getSize(new THREE.Vector3()).multiplyScalar(s);R3.dist=2.2+1.1*Math.max(z.x,z.z,z.y);R3.ty=z.y*.45}
+function dropRig(){if(!R3||!R3.rig)return;R3.grp.remove(R3.rig);R3.rig.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{m.map&&m.map.dispose();m.dispose()});o.geometry.dispose()});R3.rig=null}
 function build3dOther(){const grp=new THREE.Group(),foil=S.finish==='foil';
  const itemSheet=(it,px,mask)=>sheetCv(c=>it.fn(c,false),[0,0,it.w,it.h],px,mask);
  if(S.model==='cilindrica'){const C=cylGeom(),[ib,il,idk]=C.items,px=Math.min(7,3000/Math.max(C.Cb,C.H)),sb=itemSheet(ib,px),sl=itemSheet(il,px),sd=itemSheet(idk,px),mb=foil?itemSheet(ib,Math.min(px,5),true):null,ml=foil?itemSheet(il,Math.min(px,5),true):null,md=foil?itemSheet(idk,Math.min(px,5),true):null;
@@ -2120,6 +2197,10 @@ function build3dOther(){const grp=new THREE.Group(),foil=S.finish==='foil';
   const lid=new THREE.Mesh(new THREE.BoxGeometry(Rg.L2*s,Rg.hl*s,Rg.W2*s),mats(Rg.lid,true));lid.position.y=(Rg.H-Rg.hl/2)*s+.002;
   for(const m of[base,lid]){m.castShadow=true;grp.add(m)}addInside(grp,s);R3.ty=Rg.H*s*.5;R3.dist=3.2+Math.max(Rg.L2,Rg.W2,Rg.H)*s*.9}
  R3.mesh=grp;R3.grp.add(grp);audit3dMsg()}
+function foldUI(){const ok=!!foldSpecs()&&VIEW==='3d';$('foldRow').hidden=!ok;if(!ok&&FOLDT<.999){FOLDT=1;$('fold3d').value=100}}
+var FPLAY=0;$('fold3d').addEventListener('input',e=>{FPLAY=0;$('foldPlay').textContent='▶ Montar';setFold(+e.target.value/100)});
+$('foldPlay').addEventListener('click',()=>{if(FPLAY){FPLAY=0;$('foldPlay').textContent='▶ Montar';return}let t0=+$('fold3d').value/100;if(t0>=.99)t0=0;const id=++FPLAY,st=performance.now()-t0*4200;$('foldPlay').textContent='❚❚ Pausar';
+ const step=now=>{if(FPLAY!==id)return;const t=Math.min(1,(now-st)/4200);$('fold3d').value=Math.round(t*100);setFold(t);if(t<1)requestAnimationFrame(step);else{FPLAY=0;$('foldPlay').textContent='▶ Montar'}};requestAnimationFrame(step)});
 $('png3').addEventListener('click',async()=>{if(!R3)return;
  const old=R3.r.getPixelRatio();R3.r.setPixelRatio(3);R3.r.render(R3.sc,R3.cam);const blob=await new Promise(r=>$('c3').toBlob(r,'image/png'));R3.r.setPixelRatio(old);
  try{await saveOut(dl,{filename:`Caixa ${CATS[S.cat].n} ${(S.b1+' '+S.b2).trim()} ${S.vol.replace(/\s+/g,'')}.png`.replace(/[^\p{L}\p{N} ._-]/gu,''),data:blob});msg.textContent='Imagem salva.'}catch(e){msg.textContent=e&&e.code==='declined'?'Cancelado.':'Não foi possível salvar a imagem.'}});
@@ -2259,5 +2340,7 @@ $('pdfPro').addEventListener('click',()=>outPro('pdf'));$('svgOut').addEventList
 }
 async function saveOut(dl,o){if(dl&&dl.save)return dl.save(o);const b=o.data instanceof Blob?o.data:new Blob([o.data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=o.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return{status:'saved'}}
 </script>
+<script type="module">/* Vercel Web Analytics (@vercel/analytics, vendored em js/) — só conta visitas no site publicado */
+if(/(^|\.)vercel\.app$/.test(location.hostname))import('./js/vercel-analytics.mjs').then(m=>m.inject()).catch(()=>{});</script>
 </body>
 </html>
