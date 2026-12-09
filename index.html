@@ -752,7 +752,7 @@ function botFace(){const k=BOT[S.botK]?S.botK:'retangular',H=S.bH*10,W=S.bW*10,D
 function botFit(){const f=botFace(),lw=S.labW*10,lh=S.labH*10,hh=(f.y1-f.y0)*.92;
  if(f.round){const ok=lh<=hh;return{ok,maxW:f.circ*.5,maxH:hh,msg:(ok?'✓ ':'⚠ ')+`Altura útil do frasco: ${fmt(Math.round(hh)/10)} cm. `+(lw>=f.circ?`O rótulo dá a volta inteira (o frasco tem ${fmt(Math.round(f.circ)/10)} cm de volta).`:lw>f.circ*.5?`O rótulo cobre mais da metade da volta (${fmt(Math.round(f.circ)/10)} cm).`:`Cabe na frente, cobrindo ${Math.round(lw/f.circ*100)}% da volta.`)+(ok?'':' Diminua a altura do rótulo.')}}
  const ok=lw<=f.w*.96&&lh<=hh;return{ok,maxW:f.w*.92,maxH:hh,msg:ok?`✓ O rótulo de ${fmt(S.labW)} × ${fmt(S.labH)} cm cabe na frente (máximo ${fmt(Math.round(f.w*.92)/10)} × ${fmt(Math.round(hh)/10)} cm).`:`⚠ O rótulo de ${fmt(S.labW)} × ${fmt(S.labH)} cm é maior que a frente do frasco (máximo ${fmt(Math.round(f.w*.92)/10)} × ${fmt(Math.round(hh)/10)} cm). Use “Encaixar rótulo no frasco”.`}}
-function buildBottleLib(){if(!window.THREE)return;const k=BOT[S.botK]?S.botK:'retangular',H=S.bH*10,W=S.bW*10,D=S.bD*10,r=W/2,grp=new THREE.Group(),V=(a,b)=>new THREE.Vector2(a,b);
+function buildBottleLib(opt){if(!window.THREE)return;const k=BOT[S.botK]?S.botK:'retangular',H=S.bH*10,W=S.bW*10,D=S.bD*10,r=W/2,grp=new THREE.Group(),V=(a,b)=>new THREE.Vector2(a,b);
  const g=GLASS[S.glass]||GLASS.transparente,cp=CAPC[S.capC]||CAPC.dourada,lq=(LIQ[S.liqC]||LIQ.rosa)[1];
  const glass=new THREE.MeshPhysicalMaterial({color:new THREE.Color(g[1]),transparent:true,opacity:g[2],roughness:g[3],metalness:0,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.5,side:THREE.DoubleSide,depthWrite:false});
  const cap=new THREE.MeshPhysicalMaterial({color:new THREE.Color(cp[1]),metalness:cp[2],roughness:cp[3],envMapIntensity:1.3,clearcoat:cp[2]?0:.4});
@@ -785,6 +785,7 @@ function buildBottleLib(){if(!window.THREE)return;const k=BOT[S.botK]?S.botK:'re
  else if(k==='pote_creme'){const jh=H*.62;add(lathe([[0,0],[r-2,0],[r,2],[r,jh],[0,jh]]),glass);add(cyl(r*.9,r*.9,jh*.85),wax,jh*.45);add(cyl(r*1.02,r*1.02,H*.38),cap,jh+H*.19)}
  else if(k==='vela_pilar'){add(lathe([[0,0],[r-2,0],[r,2],[r,H*.97],[r*.92,H],[0,H*.985]]),wax);add(cyl(.8,.8,8),new THREE.MeshStandardMaterial({color:0x222222}),H+3)}
  else if(k==='lata'){const th=H*.78;add(lathe([[0,0],[r-1,0],[r,1],[r,th],[0,th]]),cap);add(cyl(r*1.02,r*1.02,H*.24),cap,th+H*.1)}
+ if(opt&&opt.raw)return grp;
  // rótulo
  const f=botFace(),fit0=botFit(),lw0=S.labW*10,lh0=S.labH*10,kk=Math.min(1,fit0.maxH/lh0,f.round?f.circ/lw0:fit0.maxW/lw0),lw=lw0*kk,lh=lh0*kk,ylo=f.y0+lh/2+(f.y1-f.y0)*.04,yhi=f.y1-lh/2-(f.y1-f.y0)*.04,yc=ylo>=yhi?(f.y0+f.y1)/2:Math.max(ylo,Math.min(yhi,f.y0+(f.y1-f.y0)*(S.labY??45)/100)),tx=new THREE.CanvasTexture(labTexCv(lw0,lh0));tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;
  const lm=new THREE.MeshStandardMaterial({map:tx,transparent:false,roughness:.55,side:THREE.DoubleSide,alphaTest:.5});
@@ -1874,7 +1875,7 @@ $('pImp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value
 $('pHist').addEventListener('toggle',hdraw);
 function openProj(it){S={...DEF,...it.state};if(!('mInt' in it.state))S.mInt=false;if(!('insGap' in it.state))S.insGap=0;$('pName').value=it.name;drawSizes();geom();sync();loadTex();loadLogo(S.logo,()=>{});loadFonts().then(()=>{upd(true);curP={id:it.id,name:it.name,j:stKey()};dirtyTick()});msg.textContent=`Projeto “${it.name}” aberto.`}
 $('mInt').addEventListener('change',e=>{S.mInt=e.target.value==='1';geom();upd(false)});$('pT').addEventListener('change',e=>{S.pT=+e.target.value;geom();upd(false)});
-window.__HA={BL:()=>BL(),xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),val:()=>valCheck(),clean:cleanState};
+window.__HA={BL:()=>BL(),r3:()=>R3,xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),val:()=>valCheck(),clean:cleanState};
 $('bleedMM').addEventListener('change',e=>{S.bleedMM=+e.target.value;geom();upd(false)});
 $('insGap').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)){S.insGap=Math.max(0,Math.min(5,v));upd(false)}});
 $('pSave').addEventListener('click',()=>{const name=$('pName').value.trim()||`${(S.b1+' '+S.b2).trim()} ${S.vol}`;let L=plist().filter(p=>p.name!==name);
@@ -2077,14 +2078,14 @@ function audit3d(){if(!R3||!R3.mesh)return null;const F=[],TR=[];R3.mesh.updateM
    if(g.type==='CylinderGeometry'&&P.openEnded)return[Math.PI*2*P.radiusTop*ws.x,P.height*ws.y];if(g.type==='CircleGeometry'&&P.segments>=24)return[2*P.radius*ws.x,2*P.radius*ws.y];return null};
   mats.forEach((m,i)=>{const im=m&&m.map&&m.map.image;if(!im||!im._mm)return;const d=dims(mats.length>1?i:4);if(!d)return;F.push({kx:d[0]/im._mm[0],ky:d[1]/im._mm[1],mm:im._mm,geo:d})})});
  const tmm=TR.length?Math.max(...TR.map(t=>t.err)):0;if(!F.length)return{n:TR.length,ok:tmm<=1.05,dev:0,mm:tmm,curved:TR};const ks=F.flatMap(f=>[f.kx,f.ky]).sort((a,b)=>a-b),med=ks[ks.length>>1];for(const f of F)f.err=Math.max(Math.abs(f.geo[0]/med-f.mm[0]),Math.abs(f.geo[1]/med-f.mm[1]));const mm=Math.max(...F.map(f=>f.err)),dev=Math.max(...ks.map(k=>Math.abs(k/med-1)));return{n:F.length+TR.length,ok:Math.max(mm,tmm)<=1.05,dev,mm:Math.max(mm,tmm),faces:F,curved:TR}}
+function realBottle(s){const b=buildBottleLib({raw:true});b.scale.setScalar(s);b.traverse(o=>{if(o.isMesh){o.userData.inside=true;o.castShadow=true}});return b}
 function addInsideCyl(grp,s,C){if(!(S.ins&&S.see3d))return;const I=cylIns(),th=.6;
  grp.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{m.transparent=true;m.opacity=.2;m.depthWrite=false})});
  const white=new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:.9,side:THREE.DoubleSide}),mk=(g,m)=>{const o=new THREE.Mesh(g,m);o.userData.inside=true;o.castShadow=true;return o};
  const ring=mk(new THREE.CylinderGeometry(I.di/2*s,I.di/2*s,I.hb*s,64,1,true),white);ring.position.y=I.hb*s/2;grp.add(ring);
  const sh=new THREE.Shape();sh.absarc(0,0,I.di/2,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,I.hole/2,0,Math.PI*2,true);sh.holes.push(h);
  const g=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false,curveSegments:48});g.scale(s,s,s);const disc=mk(g,white);disc.rotation.x=-Math.PI/2;disc.position.y=(I.hb-th)*s;disc.userData.insFit={iw:I.di,id:I.di,dL:C.D,dW:C.D};grp.add(disc);
- const glass=new THREE.MeshPhysicalMaterial({color:0xcfa76a,transparent:true,opacity:.75,roughness:.08,clearcoat:1}),bh=Math.min(S.bH*10,C.H-2),r=Math.max(2,I.hole/2-.5);
- const bt=mk(new THREE.CylinderGeometry(r*s,r*s,bh*.82*s,48),glass);bt.position.y=bh*.41*s;grp.add(bt);const cap=mk(new THREE.CylinderGeometry(r*.55*s,r*.55*s,bh*.18*s,32),new THREE.MeshStandardMaterial({color:0x2a2622,roughness:.35,metalness:.4}));cap.position.y=bh*.91*s;grp.add(cap)}
+ grp.add(realBottle(s))}
 function audit3dMsg(){try{const A=audit3d(),h=$('h3');if(!h)return;h.textContent=A&&!A.ok?`⚠ O 3D diverge do molde em ${fmt(A.mm)} mm: confira as medidas.`:S.ins&&S.see3d&&[...INS3D,'cilindrica'].includes(S.model)?'Arraste para girar · caixa transparente para ver o berço e o frasco':'Arraste para girar'}catch(e){}}
 function addInside(par,s,tgt,fit){if(!(S.ins&&S.see3d)||!INS3D.includes(S.model))return;const I=insGeom(),lh=I.lh,th=.6,B=BOT[S.botK]||BOT.retangular,dei=S.insShape==='deitado',fr=S.insShape==='frasco'||dei;
  for(const T of new Set([tgt||par,par]))T.traverse(o=>{if(o.isMesh&&!o.userData.inside)[].concat(o.material).forEach(m=>{m.transparent=true;m.opacity=.2;m.depthWrite=false})});
@@ -2094,11 +2095,8 @@ function addInside(par,s,tgt,fit){if(!(S.ins&&S.see3d)||!INS3D.includes(S.model)
  if(rnd||ov)hole.absellipse(0,0,hw/2,(rnd&&!fr?hw:hd)/2,0,Math.PI*2,false);else{hole.moveTo(-hw/2,-hd/2);hole.lineTo(-hw/2,hd/2);hole.lineTo(hw/2,hd/2);hole.lineTo(hw/2,-hd/2);hole.closePath()}sh.holes.push(hole);
  const pg=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});pg.scale(s,s,s);const plate=mk(pg,white);if(fit)plate.userData.insFit={iw:I.iw,id:I.id,dL:fit[0],dW:fit[1]};plate.rotation.x=-Math.PI/2;plate.position.y=(lh-th)*s;g.add(plate);
  for(const[w,x,z,ry]of[[I.iw,0,I.id/2,0],[I.iw,0,-I.id/2,0],[I.id,I.iw/2,0,Math.PI/2],[I.id,-I.iw/2,0,Math.PI/2]]){const l=mk(new THREE.PlaneGeometry(w*s,lh*s),white);l.position.set(x*s,lh*s/2,z*s);l.rotation.y=ry;g.add(l)}
- if(fr){const glass=new THREE.MeshPhysicalMaterial({color:0xcfa76a,transparent:true,opacity:.75,roughness:.08,clearcoat:1}),capM=new THREE.MeshStandardMaterial({color:0x2a2622,roughness:.35,metalness:.4}),bt=new THREE.Group();
-  const bw=S.bW*10,bd=(B.fp==='circle'?S.bW:S.bD)*10,bh=S.bH*10*(dei?((B.hf||1)):1),hb=bh*.8,hc=bh-hb,round=B.fp==='circle'||B.fp==='oval';
-  const body=round?mk(new THREE.CylinderGeometry(bw/2*s,bw/2*s,hb*s,48),glass):mk(new THREE.BoxGeometry(bw*s,hb*s,bd*s),glass);if(round&&B.fp==='oval')body.scale.z=bd/bw;body.position.y=hb*s/2;bt.add(body);
-  const cap=mk(new THREE.CylinderGeometry(Math.min(bw,bd)*.28*s,Math.min(bw,bd)*.28*s,hc*s,32),capM);cap.position.y=(hb+hc/2)*s;bt.add(cap);
-  if(dei){bt.rotation.z=-Math.PI/2;bt.rotation.x=Math.PI/2;bt.position.set(-bh/2*s,(lh-th)*s+bd/2*s*.6,0)}else bt.position.y=0;g.add(bt)}
+ if(fr){const real=realBottle(s),bh=S.bH*10,bd=(B.fp==='circle'?S.bW:S.bD)*10;
+  if(dei){const pv=new THREE.Group();real.rotation.x=Math.PI/2;real.position.z=-bh*s/2;pv.add(real);pv.rotation.y=Math.PI/2;pv.position.y=(lh-th)*s+bd*s*.45;g.add(pv)}else g.add(real)}
  par.add(g)}
 function crop0(sh,[x,y,w,h],rot=0){const sw=Math.round(w*sh.px),shh=Math.round(h*sh.px),r=((rot%360)+360)%360,cv=document.createElement('canvas');cv.width=r%180?shh:sw;cv.height=r%180?sw:shh;const c=cv.getContext('2d');
  c.translate(cv.width/2,cv.height/2);c.rotate(r*Math.PI/180);c.drawImage(sh.cv,(x-sh.x0)*sh.px,(y-sh.y0)*sh.px,sw,shh,-sw/2,-shh/2,sw,shh);return cv}
