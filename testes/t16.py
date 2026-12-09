@@ -6,7 +6,7 @@ URL='http://localhost:8765/'
 R=[]
 def ok(n,c,i=''):
     R.append((n,bool(c)));print(('PASSOU ' if c else 'FALHOU ')+n+(' — '+str(i) if i!='' else ''))
-FOLD=['cartucho','automatico','luva','gaveta','hexagonal','livro','vitrine'];NOF=['rigida','travesseiro','cilindrica']
+FOLD=['cartucho','automatico','luva','gaveta','hexagonal','livro','vitrine','rigida'];CUS=['cilindrica','travesseiro']
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);pg=b.new_page(viewport={'width':1300,'height':950});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(URL);pg.wait_for_function('window.__HA');pg.wait_for_timeout(1200)
@@ -24,9 +24,13 @@ with sync_playwright() as p:
     pg.evaluate("__HA.set({model:'cartucho'});__HA.b3()");pg.wait_for_timeout(300)
     pg.evaluate("__HA.set({model:'hexagonal'});__HA.b3()");pg.wait_for_timeout(300);h=pg.evaluate("__HA.fold(.5)");pg.evaluate("__HA.fold(1)")
     ok('Hexagonal dobra a 60° (6 lados)',h['items'][0]['ring']==6 and h['items'][0]['folds'].count(60)>=5,h['items'][0]['folds'])
-    for m in NOF:
-        pg.evaluate("__HA.set({model:'%s'});__HA.b3()"%m);pg.wait_for_timeout(300)
-        ok(f'{m}: sem barra de montagem (modelo não dobra só com vincos retos)',not pg.is_visible('#foldRow'))
+    for m in CUS:
+        pg.evaluate("__HA.set({model:'%s'});__HA.b3()"%m);pg.wait_for_timeout(400)
+        ok(f'{m}: barra de montagem aparece',pg.is_visible('#foldRow'))
+        a=pg.evaluate("__HA.fold(0)");pg.wait_for_timeout(200);w0=pg.evaluate("(()=>{const R=__HA.r3(),b=new THREE.Box3().setFromObject(R.rig),z=b.getSize(new THREE.Vector3());return[z.x,z.y,z.z]})()")
+        pg.evaluate("__HA.fold(.99)");pg.wait_for_timeout(200);w1=pg.evaluate("(()=>{const R=__HA.r3(),b=new THREE.Box3().setFromObject(R.rig),z=b.getSize(new THREE.Vector3());return[z.x,z.y,z.z]})()")
+        ok(f'{m}: papel aberto vira a peça montada (curva e fecha)',a and a['custom'] and max(w0[0],w0[2])>max(w1[0],w1[2])*1.3,[round(v,2) for v in w0+w1])
+        pg.evaluate("__HA.fold(1)");ok(f'{m}: no fim volta para a caixa montada completa',pg.evaluate("__HA.r3().mesh.visible && !__HA.r3().rig.visible"))
     pg.evaluate("__HA.set({model:'cartucho'});__HA.b3()");pg.wait_for_timeout(300)
     pg.fill('#fold3d','30');pg.dispatch_event('#fold3d','input');pg.wait_for_timeout(300)
     ok('Arrastar a barra mostra o molde dobrando',pg.evaluate("__HA.r3().rig&&__HA.r3().rig.visible&&!__HA.r3().mesh.visible"))
