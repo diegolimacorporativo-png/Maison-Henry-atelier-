@@ -54,9 +54,11 @@ with sync_playwright() as p:
     ok('PDF para gráfica: linhas de corte e vinco são vetores (não imagem)',len(vec)>=1,f'{max((s.count(b" l") for s in streams),default=0)} segmentos vetoriais')
     # mede a faca dentro do PDF: os extremos do corte gravado têm que aparecer nas coordenadas do PDF
     if vec:
-        pts=[(float(x)/72*25.4,297-float(y)/72*25.4) for x,y in re.findall(rb'([\d.]+) ([\d.]+) [ml]\n',vec[0])]
-        P=pg.evaluate("__HA.vec()");cb=bbox(P[0]['vec']['cut'])
-        hit=[any(abs(x-cb[0])<.05 for x,y in pts),any(abs(x-cb[2])<.05 for x,y in pts),any(abs(y-cb[1])<.05 for x,y in pts),any(abs(y-cb[3])<.05 for x,y in pts)]
+        P=pg.evaluate("__HA.vec()");cb=bbox(P[0]['vec']['cut']);hit=[False]*4
+        for st_ in vec:
+            pts=[(float(x)/72*25.4,297-float(y)/72*25.4) for x,y in re.findall(rb'([\d.]+) ([\d.]+) [ml]\n',st_)]
+            h=[any(abs(x-cb[0])<.05 for x,y in pts),any(abs(x-cb[2])<.05 for x,y in pts),any(abs(y-cb[1])<.05 for x,y in pts),any(abs(y-cb[3])<.05 for x,y in pts)]
+            if all(h):hit=h;break
         ok('PDF para gráfica: a faca dentro do PDF está na posição e medida exatas',all(hit),f'faca {cb[2]-cb[0]:.2f} × {cb[3]-cb[1]:.2f} mm na folha')
     # 5) SVG vetorial
     with pg.expect_download(timeout=120000) as d: pg.evaluate("document.getElementById('svgOut').click()")

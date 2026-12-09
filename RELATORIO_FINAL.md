@@ -14,10 +14,11 @@ Todas as baterias rodaram juntas sobre a versão publicada:
 | Etapa 5 | Carregamento sob demanda, espelho, falhas de rede | 13/13 |
 | Etapa 6 | Telas de celular, tablet e computador, modos, avisos | 13/13 |
 | Etapa 7 | Amostras reais dos 9 modelos com medição dentro dos arquivos | 9/9 |
+| Textos em curvas | Textos da arte em vetor no PDF para gráfica e no SVG | 24/24 |
 | Assistente "Monte a sua" | Fluxo completo até o PDF e salvar | sem erros |
 | Auditoria de celular | Estouro de tela, toques pequenos, zoom do iPhone | 0 problemas |
 
-**Total: 135 testes automáticos aprovados, 0 falhas.**
+**Total: 159 testes automáticos aprovados, 0 falhas.**
 
 ## Amostras geradas (pasta Amostras)
 
@@ -55,12 +56,19 @@ Avisos mostrados pelo próprio site nessas amostras: o travesseiro limitou a cur
 - **Etapa 5:** HTML de 1,46 MB para 0,37 MB; editor pronto em 2,7 s em vez de 10,9 s num 4G lento; bibliotecas sob demanda com espelho e mensagens claras sem internet.
 - **Etapa 6:** imprimir e baixar por destino (casa, gráfica, editar), aviso flutuante, toques de 40 px no celular, modos simples e avançado com nomes claros.
 
+## Textos em curvas (entregue depois da Etapa 7)
+
+No PDF para gráfica e no SVG, todos os textos da arte (marca, nome, volume, notas, rótulos e tags) saem convertidos em curvas vetoriais, com as mesmas fontes do site.
+A gráfica não precisa ter as fontes instaladas e os textos ficam nítidos em qualquer ampliação.
+O dourado metálico fica como degradê vetorial no SVG; no PDF usa a cor dourada sólida do meio do degradê.
+Se as fontes não carregarem, o arquivo sai mesmo assim com os textos como imagem, e o site avisa.
+Conferido: a página com textos em curvas fica igual à versão em imagem (diferença de 0,05% a 0,22% dos pixels, só no contorno das letras).
+
 ## O que NÃO foi verificado (com honestidade)
 
 - **Teste físico de montagem:** nenhum molde foi impresso e montado. Recomendado: imprimir e montar 1 de cada modelo antes de vender, conferindo encaixe, folga e fechamento.
 - **Celulares reais:** os testes simulam celular no Chrome; não foram feitos em iPhone/Android físicos, Safari ou Firefox.
 - **CMYK e PDF/X:** não implementados; não há declaração de compatibilidade com esses padrões.
-- **Textos da arte em vetor:** a arte (com os textos) vai como imagem de alta resolução; só as linhas técnicas são vetor.
 
 ## Pendências identificadas
 
@@ -70,8 +78,8 @@ Avisos mostrados pelo próprio site nessas amostras: o travesseiro limitou a cur
 4. Berço visível no 3D nos modelos além de cartucho e rígida.
 5. Separação gradual do código em módulos (mapa e plano em ARQUITETURA.md).
 6. Sangria configurável (hoje fixa em 3 mm).
-7. Textos da arte como vetor (exige embutir as fontes no PDF).
-8. Sincronização opcional na nuvem, só com consentimento.
+7. Sincronização opcional na nuvem, só com consentimento.
+8. Logos enviados ou criados no gerador de logo continuam como imagem (são desenhos, não texto).
 
 ## Como reverter
 
