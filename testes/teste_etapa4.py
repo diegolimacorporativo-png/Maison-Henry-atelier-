@@ -6,7 +6,7 @@ def ok(n,c,i=''):
 MODELS=[('cartucho',"dh:11.5,dw:5.8,dd:3.6"),('cilindrica',"cd:6,ch:10,clh:3"),('rigida',"rl:12,rw:8,rh:5"),('luva',"rl:10,rw:7,rh:4"),('gaveta',"rl:10,rw:7,rh:4"),('hexagonal',"rl:6,rw:6,rh:10"),('livro',"rl:12,rw:8,rh:4"),('vitrine',"rl:12,rw:8,rh:4")]
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);pg=b.new_page(viewport={'width':1300,'height':1000});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto('file:///home/claude/atelie-de-caixas.html');pg.wait_for_timeout(3500)
+    pg.goto('http://localhost:8765/');pg.wait_for_timeout(3500)
     if pg.is_visible('#welcome'): pg.click('#welcome [data-go=free]')
     pg.evaluate("document.querySelector('[data-v=\"3d\"]').click()");pg.wait_for_timeout(1200)
     # 1) cada face do 3D tem a mesma medida e proporção do painel do molde

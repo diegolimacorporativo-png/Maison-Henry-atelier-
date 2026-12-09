@@ -1,0 +1,60 @@
+# Henry Ateliê — arquitetura
+
+Site estático publicado na Vercel a partir deste repositório (branch `main`).
+Não há etapa de build: a Vercel serve os arquivos como estão.
+
+## Arquivos
+
+| Arquivo | O que é |
+|---|---|
+| `index.html` | Aplicação inteira: HTML, CSS e o código em JavaScript (um bloco). |
+| `assets/tex_fino.jpg`, `assets/tex_marcante.jpg` | Texturas do fundo "esfumado". Só a textura escolhida é baixada. |
+| `og-image.jpg`, `robots.txt`, `sitemap.xml` | Compartilhamento e SEO. |
+| `Exemplos/` | PDFs de exemplo. |
+| `testes/` | Testes automáticos (Playwright). |
+
+## Bibliotecas externas (carregadas só quando usadas)
+
+| Biblioteca | Para quê | Quando carrega |
+|---|---|---|
+| jsPDF 2.5.1 | PDFs | Quando o aparelho fica livre depois de abrir, ou ao gerar um PDF |
+| three.js r128 | 3D | Quando o aparelho fica livre, ou ao abrir o 3D |
+| qrcode-generator 1.4.4 | QR code | Só quando há um QR code na caixa |
+| pdf.js 2.16.105 | Conferir arquivo em PDF | Só ao enviar um PDF |
+
+Cada biblioteca tenta primeiro o cdnjs e depois o espelho jsDelivr (`loadLib`).
+Se as duas falharem, aparece uma mensagem clara e o resto do editor continua funcionando.
+
+## Mapa do código em `index.html` (seções)
+
+| Seção (comentário `// ----------`) | Módulo planejado |
+|---|---|
+| estado (`DEF`, `S`), `save`, projetos, histórico, backup | **Projects** |
+| geometria, modelos cilíndrica e rígida, modelos extras (luva, gaveta, travesseiro, hexagonal, livro, vitrine), berço (`insGeom`) | **Geometry / Packaging** |
+| desenho (mm), arte da caixa inteira, textura e logo, ícones, rótulos, tags, criador de logo | **Editor** |
+| 3D, frascos 3D, `audit3d`, `addInside` | **Renderer3D** |
+| PDF / impressão, `page`, `pages`, `makePdf` | **PDF** |
+| exportação vetorial (`vecWrap`, `makePdfPro`, `makeSvg`) | **SVG / Vetor** |
+| validações (`valCheck`, `showVal`, `insHint`) | **Core** |
+| prévia, controles, assistente "Monte a sua", conferir arquivo | **UI** |
+
+A divisão em arquivos separados será feita aos poucos, uma seção por vez, com os testes
+rodando a cada passo. O código hoje vive dentro de um único bloco `{ ... }` que compartilha
+variáveis; separar exige primeiro expor essas dependências, por isso não foi feito de uma vez.
+
+## Testes
+
+Os testes abrem o site num navegador sem tela (Playwright) e conferem medidas, PDFs, SVG, 3D,
+projetos e falhas de rede. Para rodar:
+
+```bash
+pip install playwright && playwright install chromium
+python3 -m http.server 8765 &          # na pasta do site
+python3 testes/teste_etapa2.py         # medidas, validações e projetos
+python3 testes/teste_etapa3.py         # faca vetorial, PDF para gráfica e SVG
+python3 testes/teste_etapa4.py         # 2D x 3D e berço
+python3 testes/teste_etapa5.py         # carregamento e falhas de rede
+```
+
+Testes automáticos não substituem a montagem física: imprima e monte um molde de cada modelo
+antes de vender.

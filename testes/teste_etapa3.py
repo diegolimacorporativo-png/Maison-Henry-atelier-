@@ -9,7 +9,7 @@ def bbox(pls):
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':1000},accept_downloads=True);errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto('file:///home/claude/atelie-de-caixas.html');pg.wait_for_timeout(3500)
+    pg.goto('http://localhost:8765/');pg.wait_for_timeout(3500)
     if pg.is_visible('#welcome'): pg.click('#welcome [data-go=free]')
     # 1) cartucho: a faca vetorial tem exatamente o tamanho do molde planificado
     for h,w,d in [(9.4,5.4,2.8),(11.5,5.8,3.6),(13.5,7,4.2)]:

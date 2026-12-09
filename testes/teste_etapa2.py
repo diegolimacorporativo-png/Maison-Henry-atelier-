@@ -9,7 +9,7 @@ with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':1300,'height':1000},accept_downloads=True);errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     # 1) compatibilidade: projeto antigo (sem mInt) continua igual
-    pg.goto('file:///home/claude/atelie-de-caixas.html');pg.wait_for_timeout(3500)
+    pg.goto('http://localhost:8765/');pg.wait_for_timeout(3500)
     pg.evaluate("localStorage.setItem('atelie_caixas_v1',JSON.stringify({model:'cartucho',dh:11.5,dw:5.8,dd:3.6}))");pg.reload();pg.wait_for_timeout(3500)
     g=pg.evaluate("(()=>{const G=__HA.geom();return{KP:G.KP,H:G.H,W:G.W,D:G.D,m:__HA.S.mInt}})()")
     ok('Projeto antigo abre sem compensação (mesmo molde de antes)',g['KP']==0 and abs(g['H']-115)<1e-6 and abs(g['W']-58)<1e-6 and abs(g['D']-36)<1e-6 and g['m'] is False,g)
