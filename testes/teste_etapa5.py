@@ -16,7 +16,7 @@ with sync_playwright() as p:
     b,pg,errs=page(p)
     import urllib.request
     html=urllib.request.urlopen(URL).read().decode()
-    ok('HTML sem bibliotecas bloqueando a abertura',len(re.findall(r'<script src=',html))==0,f'{len(html)/1e6:.2f} MB de HTML')
+    ok('HTML sem bibliotecas bloqueando a abertura',len(re.findall(r'<script src="https?://',html))==0,f'{len(html)/1e6:.2f} MB de HTML')
     pg.wait_for_timeout(2000)
     ok('Textura do fundo carregada do arquivo separado',pg.evaluate("performance.getEntriesByType('resource').some(r=>/assets\\/tex_/.test(r.name))"))
     with pg.expect_download(timeout=120000) as d: pg.evaluate("document.getElementById('dlpdf').click()")

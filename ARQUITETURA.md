@@ -7,7 +7,10 @@ Não há etapa de build: a Vercel serve os arquivos como estão.
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Aplicação inteira: HTML, CSS e o código em JavaScript (um bloco). |
+| `index.html` | HTML, CSS e o código principal em JavaScript (um bloco). |
+| `js/carregador.js` | Carregador de bibliotecas externas com espelho (`loadLib`, `loadJS`). |
+| `js/geometria-util.js` | Funções puras de geometria (`offsetConvex`, `ar`, `segs`, `circPoly`, `isConvexP`). |
+| `js/vetor-util.js` | Funções puras de vetor (`vcol`, `vecBounds`). |
 | `assets/tex_fino.jpg`, `assets/tex_marcante.jpg` | Texturas do fundo "esfumado". Só a textura escolhida é baixada. |
 | `og-image.jpg`, `robots.txt`, `sitemap.xml` | Compartilhamento e SEO. |
 | `Exemplos/` | PDFs de exemplo. |
@@ -38,9 +41,20 @@ Se as duas falharem, aparece uma mensagem clara e o resto do editor continua fun
 | validações (`valCheck`, `showVal`, `insHint`) | **Core** |
 | prévia, controles, assistente "Monte a sua", conferir arquivo | **UI** |
 
-A divisão em arquivos separados será feita aos poucos, uma seção por vez, com os testes
-rodando a cada passo. O código hoje vive dentro de um único bloco `{ ... }` que compartilha
-variáveis; separar exige primeiro expor essas dependências, por isso não foi feito de uma vez.
+## Separação em módulos: como está e próximos passos
+
+**Feito (Refino 5):** as funções que não dependem do estado da aplicação saíram para `js/`.
+Elas são carregadas antes do código principal, como scripts clássicos, sem etapa de build.
+
+**Regra para mover uma função:** ela só sai do `index.html` quando não lê nem escreve o estado (`S`, `GEO`, `R3`),
+não mexe na tela e não depende de variáveis declaradas dentro do bloco principal. Cada movimento roda a bateria completa.
+
+**Próximos passos, nesta ordem:**
+1. Geometria dos modelos (`geom`, `cylGeom0`, `rigGeom`, `XM`): recebem o estado como parâmetro em vez de ler `S`.
+2. Exportação vetorial (`vecWrap`, `makePdfPro`, `makeSvg`): dependem só da geometria e das funções de vetor.
+3. 3D (`build3d*`, `audit3d`, `addInside`).
+4. Projetos e backup.
+5. Interface (controles, assistente), que fica por último por depender de tudo.
 
 ## Testes
 

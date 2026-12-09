@@ -405,6 +405,9 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <details><summary>Posso testar o rótulo no frasco antes de imprimir?</summary><p>Sim. A aba Frasco mostra o rótulo aplicado em frascos 3D de perfume, body splash, roll-on, potes e latas de vela, e avisa se o tamanho do rótulo não cabe.</p></details>
 </footer>
 <noscript><p>Ative o JavaScript para usar o Henry Ateliê: editor de caixas de perfume, vela e sabonete com molde para imprimir.</p></noscript>
+<script src="js/carregador.js"></script>
+<script src="js/geometria-util.js"></script>
+<script src="js/vetor-util.js"></script>
 <script>
 {
 var VDIE=0,VMODE=0,INS3D=['cartucho','rigida','gaveta','livro','vitrine'];
@@ -463,10 +466,8 @@ const mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(
 const msg=$('msg');
 // ---------- geometria ----------
 let GEO;
-function offsetConvex(p,o){let a=0;p.forEach(([x,y],i)=>{const[q,r]=p[(i+1)%p.length];a+=x*r-q*y});const s=a>0?-1:1,n=p.length,L=[];
- for(let i=0;i<n;i++){const[x1,y1]=p[i],[x2,y2]=p[(i+1)%n],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),nx=s*dy/l,ny=-s*dx/l;L.push([x1+nx*o,y1+ny*o,dx,dy])}
- const out=[];for(let i=0;i<n;i++){const A=L[(i+n-1)%n],B=L[i],den=A[2]*B[3]-A[3]*B[2];if(Math.abs(den)<1e-9){out.push([B[0],B[1]]);continue}const t=((B[0]-A[0])*B[3]-(B[1]-A[1])*B[2])/den;out.push([A[0]+A[2]*t,A[1]+A[3]*t])}return out}
-const ar=p=>p.reduce((s,[x,y],i)=>{const[q,r]=p[(i+1)%p.length];return s+x*r-q*y},0);
+
+
 const PAPERS=[['A4',210,297],['A4 deitado',297,210],['A3',297,420],['A3 deitado',420,297]];
 function arcPts(cx,cy,r,a0,a1,n=10){const p=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return p}
 function winShape(w,h){const ww=w*S.winW/100,wh=h*S.winH/100,cu=w/2,cv=h*S.winY/100,P=[];
@@ -801,15 +802,7 @@ Object.assign(BOT,{
 Object.assign(BSZ,{quadrado:[['50 ml',9,5.5,5.5],['100 ml',11,6.5,6.5]],arco:[['50 ml',10,6,3],['100 ml',12,7,3.6]],difusor:[['100 ml',25,6.5,6.5],['250 ml',30,8,8]],contagotas:[['30 ml',9.5,3.3,3.3],['60 ml',11,4,4]],
  spray_bolso:[['5 ml',9,1.6,1.6],['10 ml',11,1.8,1.8]],sab_liquido:[['250 ml',18,6.5,6.5],['500 ml',21,7.5,7.5]],pote_creme:[['50 g',5,6.5,6.5],['100 g',6,8,8]],vela_pilar:[['7 × 7',7,7,7],['10 × 7',10,7,7],['15 × 7',15,7,7]]});
 ROUNDB.push('contagotas','spray_bolso','sab_liquido','pote_creme','vela_pilar');
-var PH3=null,IMP3=null,PHIMG=null;const JS={};
-const LIBS={three:[['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'],['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js']],
- jspdf:[['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'],['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']],
- qrcode:[['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'],['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js']],
-opentype:[['https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js'],['https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js']],
- pdfjs:[['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js'],['https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.worker.min.js']]},
- LIBOK={opentype:()=>window.opentype,three:()=>window.THREE,jspdf:()=>window.jspdf,qrcode:()=>window.qrcode,pdfjs:()=>window.pdfjsLib},LIBP={};
-function loadLib(k){if(LIBOK[k]())return Promise.resolve();return LIBP[k]||(LIBP[k]=(async()=>{for(const set of LIBS[k]){try{for(const u of set)await loadJS(u);if(LIBOK[k]())return}catch(e){}}delete LIBP[k];throw new Error('lib '+k)})())}
-function loadJS(u){return JS[u]||(JS[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete JS[u];no(new Error('load'))};document.head.append(s)}))}
+var PH3=null,IMP3=null,PHIMG=null;
 const EX3='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
 function placeLabel(grp,f){const lw0=S.labW*10,lh0=S.labH*10,hh=(f.y1-f.y0)*.92,mw=f.round?f.circ:f.w*.92,kk=Math.min(1,hh/lh0,mw/lw0),lw=lw0*kk,lh=lh0*kk,ylo=f.y0+lh/2,yhi=f.y1-lh/2,yc=ylo>=yhi?(f.y0+f.y1)/2:Math.max(ylo,Math.min(yhi,f.y0+(f.y1-f.y0)*(S.labY??45)/100));
  const tx=new THREE.CanvasTexture(labTexCv(lw0,lh0));tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;const lm=new THREE.MeshStandardMaterial({map:tx,roughness:.55,side:THREE.DoubleSide,alphaTest:.5});
@@ -868,7 +861,7 @@ async function import3d(file){const ext=(file.name.split('.').pop()||'').toLower
   S.f3Mode='arquivo';$('f3FileMsg').textContent=`Frasco “${file.name}” carregado. A altura segue o campo “Altura com tampa”.`;sync();upd(false);$('tabs').querySelector('[data-v="fr3"]').click()}catch(e){$('f3FileMsg').textContent='Não consegui ler esse arquivo 3D. Teste exportar de novo como .glb.'}}
 
 // ---------- Modelos extras: luva, gaveta, travesseiro ----------
-const segs=P=>P.slice(1).map((q,i)=>[P[i][0],P[i][1],q[0],q[1]]);
+
 const sagPts=(x0,y0,x1,y1,sag,n=28)=>{const P=[];for(let i=0;i<=n;i++){const t=i/n;P.push([x0+(x1-x0)*t,y0+(y1-y0)*t+sag*Math.sin(Math.PI*t)])}return P};
 function sideTxt(c,cx,cy,len,th,rot){if(th<9||len<25)return;const bt=(S.b1+'  '+S.b2).trim().toUpperCase();if(!bt)return;const acc=metal(c,len,th,cx-len/2,cy-th/2);c.save();c.translate(cx,cy);c.rotate(rot);const s=fit(c,bt,Math.min(11*PT,th*.38),600,.9,len*.75);spaced(c,bt,0,s*.33,s,600,.9,acc);c.restore()}
 function faceArt(c,x,y,w,h,land,back){c.save();c.translate(x,y);
@@ -1218,7 +1211,7 @@ function twoPath(c,[x0,y0,x1,y1]){const T2=TWO;c.beginPath();if(T2==='all'){c.re
 var LNS=null;
 function BL(){const v=+S.bleedMM;return isFinite(v)?Math.max(0,Math.min(5,v)):3}
 function growP(p,o){if(!o)return p;let q=offsetConvex(p,o);if(Math.abs(ar(q))<Math.abs(ar(p))===o>0)q=offsetConvex(p,-o);if(ar(q)<0)q.reverse();return q}
-function isConvexP(p){let sg=0;for(let i=0;i<p.length;i++){const[a,b]=p[i],[c2,d]=p[(i+1)%p.length],[e,f]=p[(i+2)%p.length],z=(c2-a)*(f-d)-(d-b)*(e-c2);if(Math.abs(z)<1e-9)continue;const t=Math.sign(z);if(sg&&t!==sg)return false;sg=t}return true}
+
 function artFill(c,polys0,bounds0,focus,rot,tuck){const B=BL(),bleedOn=LNS===false||S.bleedHome||VMODE,base=polys0.map(p=>p._src||p),polys=polys0.map((p,i)=>p._src||bleedOn?growP(base[i],B):p),ex=Math.max(0,B-3),bounds=[bounds0[0]-ex,bounds0[1]-ex,bounds0[2]+ex,bounds0[3]+ex];
  if(VMODE){VDIE++;c.save();c.lineWidth=.1;if(S.vBleed&&B>0){c.strokeStyle='#00aeef';c.setLineDash([1,1]);c.beginPath();for(const pl of base.map(q=>growP(q,B))){pl.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}c.stroke()}
   if(S.vSafe&&S.model!=='cartucho'){c.strokeStyle='#00a651';c.setLineDash([.6,.6]);c.beginPath();for(const q of base){if(!isConvexP(q))continue;const xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);if(Math.max(...xs)-Math.min(...xs)<10||Math.max(...ys)-Math.min(...ys)<10)continue;const sf=growP(q,-3);sf.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}c.stroke()}c.restore();VDIE--}
@@ -1339,7 +1332,7 @@ function cylGeom0(){const D=S.cd*10,H=S.ch*10,Hl=Math.min(S.clh*10,H*.7),Dl=D*1.
     if(d.kind==='top'){c.save();c.translate(d.cx,d.cy);lidDisc(c,d.r);c.restore()}else{const bt2=(S.b1+' '+S.b2).trim().toUpperCase();spaced(c,bt2,d.cx,d.cy+1,fit(c,bt2,7*PT,600,.4,d.r*1.4),600,.4,metal(c,d.r*2,d.r*2,d.cx-d.r,d.cy-d.r))}}
    if(l){c.strokeStyle='#9a9a9a';c.lineWidth=.15;c.fillStyle='#888';c.font='500 2.4px Inter, sans-serif';c.textAlign='center';for(const d of discs){c.beginPath();c.arc(d.cx,d.cy,d.r,0,7);c.stroke();c.fillText(d.n,d.cx,d.cy+d.r+3.2)}}}}];
  C.pages=packPages(C.items);C.pname=paperNames(C.pages);return C}
-function circPoly(cx,cy,r,n=72){const p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return p}
+
 function lidDisc(c,r){const k=r/30,acc=metal(c,2*r,2*r,-r,-r),lg=S.lgSize/100,tx=S.topTxt.trim();
  c.strokeStyle=acc;c.lineWidth=.5*k;c.beginPath();c.arc(0,0,r-3*k,0,7);c.stroke();c.strokeStyle=ACCL();c.lineWidth=.2;c.beginPath();c.arc(0,0,r-4.4*k,0,7);c.stroke();
  if(hasLogo()&&S.lgTop){drawLogo(c,0,-r*.3,r*.9*lg,r*.45*lg)}else if(S.crown)crown(c,0,-r*.3,r*.32,acc);
@@ -2102,10 +2095,9 @@ function vecText(it){const f=VFONT[it.k];if(!f)return null;const u=it.size/f.uni
  const asc=f.ascender*u,desc=f.descender*u,b=it.base;let y=it.y;if(b==='middle')y+=(asc+desc)/2;else if(b==='top'||b==='hanging')y+=asc;else if(b==='bottom'||b==='ideographic')y+=desc;
  const P=f.getPath(it.t,0,0,it.size,{kerning:true}),[ma,mb,mc,md,me,mf]=it.m,T=(px,py)=>{const X=x+px*it.sx,Y=y+py;return[ma*X+mc*Y+me,mb*X+md*Y+mf]};
  return P.commands.map(cm=>{const o={type:cm.type};if('x' in cm)[o.x,o.y]=T(cm.x,cm.y);if('x1' in cm)[o.x1,o.y1]=T(cm.x1,cm.y1);if('x2' in cm)[o.x2,o.y2]=T(cm.x2,cm.y2);return o})}
-function vcol(c){c=String(c).trim();let m=/^#([0-9a-f]{6})$/i.exec(c);if(m)return{rgb:[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)),a:1};m=/^#([0-9a-f]{3})$/i.exec(c);if(m)return{rgb:[...m[1]].map(h=>parseInt(h+h,16)),a:1};
- m=/^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?\s*\)$/.exec(c);if(m)return{rgb:[+m[1],+m[2],+m[3]],a:m[4]===undefined?1:+m[4]};return{rgb:[0,0,0],a:1}}
+
 function vpaint(it){if(typeof it.paint==='string')return vcol(it.paint);const st=it.paint.stops;if(!st.length)return{rgb:[0,0,0],a:1};const mid=st.slice().sort((p,q)=>Math.abs(p[0]-.5)-Math.abs(q[0]-.5))[0];return vcol(mid[1])}
-function vecBounds(rec){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const pl of rec.cut)for(const[x,y]of pl){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}return x0<x1?[x0,y0,x1,y1]:null}
+
 function vecMarks(rec,PW,PH){const b=vecBounds(rec);if(!b)return[];const o=Math.max(2,BL()),L=5,[x0,y0,x1,y1]=b,M=[];
  for(const[x,y,sx,sy]of[[x0,y0,-1,-1],[x1,y0,1,-1],[x0,y1,-1,1],[x1,y1,1,1]]){M.push([[x+sx*o,y],[x+sx*(o+L),y]],[[x,y+sy*o],[x,y+sy*(o+L)]])}
  return M.filter(pl=>pl.every(([x,y])=>x>=1&&y>=1&&x<=PW-1&&y<=PH-1))}
