@@ -85,7 +85,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .lgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.lgOpt{display:grid;gap:4px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 12px Inter,sans-serif;cursor:pointer}.lgOpt canvas{width:100%;aspect-ratio:1;border-radius:8px}.lgOpt.pend{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .seo{max-width:1100px;margin:40px auto 24px;padding:0 16px;color:var(--mut);font-size:15px;line-height:1.55}.seo h2{color:var(--ink);font:600 20px Inter,sans-serif;margin:0 0 8px}.seo h3{color:var(--ink);font:600 16px Inter,sans-serif;margin:18px 0 6px}.seo details{border-bottom:1px solid var(--line);padding:10px 0}.seo summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:32px}
 #welcome{position:fixed;inset:0;background:rgba(20,18,15,.55);display:grid;place-items:center;z-index:60;padding:16px}#welcome[hidden]{display:none}#welcome .box{background:var(--card);border-radius:20px;padding:22px;max-width:460px;width:100%;display:grid;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.25)}#welcome .go{display:grid;text-align:left;gap:3px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:64px}#welcome .go:hover{border-color:var(--acc)}#welcome .go b{font:600 16px Inter,sans-serif}#welcome .go small{color:var(--mut);font:400 13px Inter,sans-serif}
-.groups{flex-wrap:wrap;overflow:visible}.groups:not(.showAdv) .adv{display:none}.groups .advTg{border-style:dashed!important;color:var(--mut)!important;background:transparent!important}.ghint{margin:8px 2px 0;font-size:14px;color:var(--mut)}
+.groups{flex-wrap:wrap;overflow:visible;flex-direction:column;gap:8px}.gsteps,.gtools{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0}.gsteps::-webkit-scrollbar,.gtools::-webkit-scrollbar{display:none}.gsteps button i{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:var(--line);color:var(--ink);font:700 12px Inter,sans-serif;font-style:normal}.gsteps button[aria-pressed=true] i{background:var(--acc);color:#fff}.gtools button{min-height:40px!important;padding:0 12px!important;font-weight:500!important;font-size:13px!important;background:transparent!important;color:var(--mut)!important}.gtools button[aria-pressed=true]{color:var(--ink)!important;border-color:var(--ink)!important}.stepNav{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.stepNav .btn{flex:1 1 auto}.groups:not(.showAdv) .adv{display:none}.groups .advTg{border-style:dashed!important;color:var(--mut)!important;background:transparent!important}.ghint{margin:8px 2px 0;font-size:14px;color:var(--mut)}
 @media(max-width:899px){.stage.pin{position:sticky;top:0;z-index:30;padding:8px 10px;box-shadow:0 8px 22px rgba(0,0,0,.14)}.stage.pin .tabs{margin-bottom:6px}.stage.pin .tabs button{min-height:40px;font-size:13px}.stage.pin #pv{width:auto;max-width:100%;height:31vh;margin:0 auto}.stage.pin #c3{width:auto;height:31vh;margin:0 auto}.stage.pin #v3 .row,.stage.pin #h3,.stage.pin #info{display:none}}.pinBtn{display:none;margin:0 0 8px auto;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 13px Inter,sans-serif;cursor:pointer}@media(max-width:899px){.pinBtn{display:block}}.pinBtn[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
 #waBtn{position:fixed;right:14px;bottom:14px;z-index:40;display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;min-height:48px;border-radius:999px;background:#1f9d55;color:#fff;font:600 15px Inter,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}#waBtn svg{width:22px;height:22px}
 .tsBox{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}.tsBox input[type=range]{width:100%}
@@ -106,7 +106,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   <p class="sub" id="info" style="margin-top:8px"></p>
  </section>
  <div style="display:grid;gap:16px">
-  <nav class="groups" id="groups" aria-label="Seções"><button data-g="monte" aria-pressed="true">1. Criar caixa</button><button data-g="rot" aria-pressed="false">2. Rótulos e tags</button><button data-g="imprimir" aria-pressed="false">3. Imprimir</button><button data-g="tut" aria-pressed="false">Como montar</button><button class="adv" data-g="caixa" aria-pressed="false">Medidas e cores</button><button class="adv" data-g="pers" aria-pressed="false">Desenhos e estampas</button><button class="adv" data-g="textos" aria-pressed="false">Textos</button><button class="adv" data-g="extras" aria-pressed="false">Berço e régua</button><button class="adv" data-g="arq" aria-pressed="false">Conferir arquivo</button><button class="adv" data-g="proj" aria-pressed="false">Meus projetos</button><button type="button" id="advTg" class="advTg">Modo avançado +</button></nav>
+  <nav class="groups" id="groups" aria-label="Passos"><div class="gsteps"><button data-g="caixa" aria-pressed="false"><i>1</i>Caixa</button><button data-g="pers" aria-pressed="false"><i>2</i>Personalizar</button><button data-g="textos" aria-pressed="false"><i>3</i>Textos</button><button data-g="extras" aria-pressed="false"><i>4</i>Berço</button><button data-g="rot" aria-pressed="false"><i>5</i>Rótulos e tags</button><button data-g="imprimir" aria-pressed="false"><i>6</i>Imprimir</button></div><div class="gtools"><button data-g="monte" aria-pressed="true">Atalho: 6 perguntas</button><button data-g="tut" aria-pressed="false">Como montar</button><button data-g="arq" aria-pressed="false">Conferir arquivo</button><button data-g="proj" aria-pressed="false">Meus projetos</button><button type="button" id="advTg" class="advTg" hidden>Modo avançado +</button></div></nav>
   <p class="ghint" id="gHint"></p>
   <section class="card wzTop" data-g="monte"><h2>Monte a sua caixa</h2>
    <p class="sub" style="margin-bottom:10px">Em 6 passos: produto, marca, fragrância, estilo, estrutura e pronto. A prévia muda na hora.</p>
@@ -153,7 +153,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    <h2 style="margin-top:14px">Ícone da frente</h2>
    <div class="ic" id="wzIc"></div>
    <h2 style="margin-top:14px">Arte na caixa inteira</h2>
-   <div class="chips" id="wzBd"><button type="button" data-v="nenhum">Nenhuma</button><button type="button" data-v="flores">Flores grandes</button><button type="button" data-v="lotus">Lótus</button><button type="button" data-v="folhagem">Folhagem</button><button type="button" data-v="tropical">Tropical</button><button type="button" data-v="raios">Raios de sol</button><button type="button" data-v="mandala">Mandala</button><button type="button" data-v="ondas">Ondas</button></div>
+   <div class="chips" id="wzBd"><button type="button" data-v="nenhum">Nenhuma</button><button type="button" data-v="flores">Flores grandes</button><button type="button" data-v="lotus">Lótus</button><button type="button" data-v="folhagem">Folhagem</button><button type="button" data-v="tropical">Tropical</button><button type="button" data-v="raios">Raios de sol</button><button type="button" data-v="mandala">Mandala</button><button type="button" data-v="ondas">Ondas</button><button type="button" data-v="listras">Listras</button><button type="button" data-v="bolinhas">Bolinhas</button><button type="button" data-v="artdeco">Leques art déco</button><button type="button" data-v="chevron">Zigue-zague</button><button type="button" data-v="losangos">Losangos</button><button type="button" data-v="xadrez">Xadrez</button><button type="button" data-v="geometrico">Triângulos</button><button type="button" data-v="terrazzo">Terrazzo</button><button type="button" data-v="aquarela">Aquarela</button><button type="button" data-v="guilhoche">Linhas finas</button><button type="button" data-v="estrelas">Céu estrelado</button><button type="button" data-v="coracoes">Corações</button><button type="button" data-v="borboletas">Borboletas</button><button type="button" data-v="botanico">Botânico</button><button type="button" data-v="conchas">Conchas</button><button type="button" data-v="arabesco">Arabescos</button></div>
    <h2 style="margin-top:14px">Tamanho das letras: <span id="wzTsV"></span></h2><input type="range" id="wzTs" min="60" max="160" step="5" style="width:100%"><p class="sub" style="margin:4px 0 0"><button type="button" class="lnk" id="wzTxt">Editar todos os textos da caixa e o tamanho de cada um</button></p>
    <h2 style="margin-top:14px">Letras</h2>
    <div class="chips" id="wzFont"></div>
@@ -224,20 +224,8 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     <button class="btn sec" id="fCalc" style="margin-top:10px">Calcular caixa</button></details>
    <div class="smart" id="smart" aria-live="polite"></div>
   </section>
-  <section class="card" data-g="caixa"><h2>Logo</h2>
-   <div class="drop"><img id="lgPrev" alt="" hidden><div style="flex:1"><input type="file" id="lgFile" accept="image/png,image/jpeg,image/webp,image/svg+xml"><p class="sub" style="margin-top:4px">PNG com fundo transparente fica melhor.</p></div></div>
-   <div id="lgOpts" hidden style="margin-top:12px">
-    <div class="f"><label for="lgMode">Na frente</label><select id="lgMode"><option value="crown">No lugar da coroa, acima do nome</option><option value="full">No lugar da coroa e do nome</option></select></div>
-    <label for="lgSize">Tamanho do logo</label><input type="range" id="lgSize" min="50" max="150">
-    <label class="tg"><input type="checkbox" id="lgNoBg"> Tirar o fundo liso do logo (branco ou de uma cor)</label>
-    <label class="tg"><input type="checkbox" id="lgTint"> Pintar o logo com a cor dos detalhes</label>
-    <label class="tg"><input type="checkbox" id="lgTop"> Usar na tampa</label>
-    <label class="tg"><input type="checkbox" id="lgBack"> Usar no verso</label>
-    <button class="btn sec" id="lgDel">Remover logo</button>
-   </div>
-   <h2 style="margin-top:14px">Criar logo</h2><p class="sub" style="margin-bottom:8px">Modelos feitos com o nome e as iniciais da marca. Se você já tem um logo, ele só é trocado se confirmar.</p><div class="chips lgGrp" style="margin-bottom:8px"><button type="button" data-g="todos" aria-pressed="true">Todos</button><button type="button" data-g="el" aria-pressed="false">Elegante</button><button type="button" data-g="bo" aria-pressed="false">Boho e moderno</button><button type="button" data-g="ki" aria-pressed="false">Infantil</button></div><div class="lgGrid" id="lgc"></div><p class="sub" id="lgcMsg" style="margin-top:6px"></p>
-  </section>
-  <section class="card" data-g="caixa"><h2>Cores da caixa</h2><div class="sw" id="sw"></div>
+  
+  <section class="card" data-g="pers"><h2>Cores da caixa</h2><div class="sw" id="sw"></div>
    <div class="grid" style="margin-top:14px">
     <div><label for="c_base">Fundo</label><input type="color" id="c_base"></div>
     <div><label for="c_vein">Veios</label><input type="color" id="c_vein"></div>
@@ -257,9 +245,22 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    <label class="tg"><input type="checkbox" id="metal"> Detalhes com brilho metálico (degradê)</label>
    <label for="vi">Intensidade do efeito</label><input type="range" id="vi" min="0" max="100">
   </section>
+  <section class="card" data-g="pers"><h2>Logo</h2>
+   <div class="drop"><img id="lgPrev" alt="" hidden><div style="flex:1"><input type="file" id="lgFile" accept="image/png,image/jpeg,image/webp,image/svg+xml"><p class="sub" style="margin-top:4px">PNG com fundo transparente fica melhor.</p></div></div>
+   <div id="lgOpts" hidden style="margin-top:12px">
+    <div class="f"><label for="lgMode">Na frente</label><select id="lgMode"><option value="crown">No lugar da coroa, acima do nome</option><option value="full">No lugar da coroa e do nome</option></select></div>
+    <label for="lgSize">Tamanho do logo</label><input type="range" id="lgSize" min="50" max="150">
+    <label class="tg"><input type="checkbox" id="lgNoBg"> Tirar o fundo liso do logo (branco ou de uma cor)</label>
+    <label class="tg"><input type="checkbox" id="lgTint"> Pintar o logo com a cor dos detalhes</label>
+    <label class="tg"><input type="checkbox" id="lgTop"> Usar na tampa</label>
+    <label class="tg"><input type="checkbox" id="lgBack"> Usar no verso</label>
+    <button class="btn sec" id="lgDel">Remover logo</button>
+   </div>
+   <h2 style="margin-top:14px">Criar logo</h2><p class="sub" style="margin-bottom:8px">Modelos feitos com o nome e as iniciais da marca. Se você já tem um logo, ele só é trocado se confirmar.</p><div class="chips lgGrp" style="margin-bottom:8px"><button type="button" data-g="todos" aria-pressed="true">Todos</button><button type="button" data-g="el" aria-pressed="false">Elegante</button><button type="button" data-g="bo" aria-pressed="false">Boho e moderno</button><button type="button" data-g="ki" aria-pressed="false">Infantil</button></div><div class="lgGrid" id="lgc"></div><p class="sub" id="lgcMsg" style="margin-top:6px"></p>
+  </section>
   <section class="card" data-g="pers"><h2>Ícone principal</h2><p class="sub" style="margin-bottom:10px">Vai acima do nome na frente, no verso, na tampa e no rótulo.</p><div class="ic" id="icEmblem"></div><div id="icNote" hidden style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff6e0;color:#5c4300;font-size:13px;line-height:1.4"><span id="icNoteT"></span> <button type="button" class="btn sec" id="icBack" style="margin-top:8px">Voltar a usar meu logo</button></div></section>
   <section class="card" data-g="pers"><h2>Arte na caixa inteira</h2>
-   <div class="f"><label for="bd">Fundo grande</label><select id="bd"><option value="nenhum">Nenhum</option><option value="raios">Raios de sol</option><option value="flores">Flores grandes</option><option value="folhagem">Folhagem</option><option value="lotus">Lótus grandes</option><option value="mandala">Mandala grande</option><option value="tropical">Tropical</option><option value="arcos">Círculos</option><option value="ondas">Ondas</option><option value="listras">Listras diagonais</option><option value="bolinhas">Bolinhas</option></select></div>
+   <div class="f"><label for="bd">Fundo grande</label><select id="bd"><option value="nenhum">Nenhum</option><option value="raios">Raios de sol</option><option value="flores">Flores grandes</option><option value="folhagem">Folhagem</option><option value="lotus">Lótus grandes</option><option value="mandala">Mandala grande</option><option value="tropical">Tropical</option><option value="arcos">Círculos</option><option value="ondas">Ondas</option><option value="listras">Listras diagonais</option><option value="bolinhas">Bolinhas</option><option value="artdeco">Leques art déco</option><option value="chevron">Zigue-zague</option><option value="losangos">Losangos</option><option value="xadrez">Xadrez</option><option value="geometrico">Triângulos</option><option value="terrazzo">Terrazzo</option><option value="aquarela">Aquarela</option><option value="guilhoche">Linhas finas (guilhoché)</option><option value="estrelas">Céu estrelado</option><option value="coracoes">Corações</option><option value="borboletas">Borboletas</option><option value="botanico">Botânico</option><option value="conchas">Conchas</option><option value="arabesco">Arabescos</option></select></div>
    <div id="bdOpts"><div class="grid"><div><label for="bdOp">Intensidade</label><input type="range" id="bdOp" min="5" max="100"></div><div><label for="bdScale">Tamanho</label><input type="range" id="bdScale" min="40" max="220"></div><div><label for="bdN">Quantidade</label><input type="range" id="bdN" min="8" max="48"></div></div>
     <div class="grid" style="margin-top:10px"><div><label for="bdColor">Cor</label><select id="bdColor"><option value="acc">Cor dos detalhes</option><option value="vein">Cor dos veios</option><option value="lab">Cor da etiqueta</option><option value="custom">Escolher cor</option></select></div><div><label for="bdCustom">Cor escolhida</label><input type="color" id="bdCustom"></div></div>
     <button class="btn sec" id="bdShuffle" style="margin-top:10px">Variar posições</button></div>
@@ -354,10 +355,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    <div class="chips" id="tagTxt"><button type="button" data-t="para">Para / De</button><button type="button" data-t="obrigado">Obrigada</button><button type="button" data-t="notas">Notas da fragrância</button><button type="button" data-t="uso">Modo de uso</button><button type="button" data-t="insta">Instagram</button></div>
    <p class="sub" id="tagMsg" style="margin-top:8px"></p>
   </section>
-  <section class="card" data-g="extras"><h2>Régua</h2>
-   <label class="tg"><input type="checkbox" id="ruler"> Imprimir régua em cm nas bordas da folha</label>
-   <p class="sub">Além da régua de 5 cm no topo, coloca réguas com marcação de milímetro na lateral e embaixo de cada folha, para medir a caixa impressa.</p>
-  </section>
+  
   <section class="card" data-g="imprimir"><h2>Imprimir e baixar</h2>
    <p class="sub" style="margin:0 0 10px">Escolha para onde vai o arquivo. Tudo sai em tamanho real, sem reduzir.</p>
    <div class="xcards">
@@ -371,9 +369,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     <div class="f"><label for="impPaper">Folha</label><select id="impPaper"><option value="A4">A4</option><option value="A3">A3</option></select></div>
     <p class="sub" id="impMsg" style="margin-bottom:8px"></p>
     <label class="tg"><input type="checkbox" id="lines"> Mostrar linhas de corte e vinco na prévia</label>
-    <div class="f"><label for="bleedMM">Sangria (sobra em volta do corte)</label><select id="bleedMM"><option value="2">2 mm</option><option value="3">3 mm (padrão)</option><option value="4">4 mm</option><option value="5">5 mm</option></select></div>
-    <label class="tg"><input type="checkbox" id="bleedHome"> Imprimir a sobra em volta do molde também em casa</label>
-    <p class="sub" style="margin-bottom:8px">A sobra é a arte que passa um pouco da linha de corte, para não aparecer borda branca se o corte sair torto. Ela é cortada fora. Desmarque para a arte parar exatamente na linha de corte. Vale para todos os modelos.</p>
+    
     <h3 style="margin:10px 0 4px;font-size:14px">Arquivos para gráfica</h3>
     <label class="tg"><input type="checkbox" id="vText"> Textos em curvas (vetor nítido, sem precisar da fonte na gráfica)</label>
     <label class="tg"><input type="checkbox" id="vMarks"> Marcas de corte nos cantos</label>
@@ -383,11 +379,19 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    </details>
    <div class="row" style="margin-top:12px"><button class="btn sec" id="reset">Recomeçar do padrão</button></div>
   </section>
+  <section class="card" data-g="imprimir"><h2>Régua e sobras na folha</h2>
+   <label class="tg"><input type="checkbox" id="ruler"> Imprimir régua em cm nas bordas da folha</label>
+   <p class="sub">Além da régua de 5 cm no topo, coloca réguas com marcação de milímetro na lateral e embaixo de cada folha, para medir a caixa impressa.</p>
+    <div class="f"><label for="bleedMM">Sangria (sobra em volta do corte)</label><select id="bleedMM"><option value="2">2 mm</option><option value="3">3 mm (padrão)</option><option value="4">4 mm</option><option value="5">5 mm</option></select></div>
+    <label class="tg"><input type="checkbox" id="bleedHome"> Imprimir a sobra em volta do molde também em casa</label>
+    <p class="sub" style="margin-bottom:8px">A sobra é a arte que passa um pouco da linha de corte, para não aparecer borda branca se o corte sair torto. Ela é cortada fora. Desmarque para a arte parar exatamente na linha de corte. Vale para todos os modelos.</p>
+  </section>
   <section class="card" data-g="imprimir"><h2>Conferência da embalagem</h2><ul class="tips" id="check"></ul></section>
   <section class="card" data-g="tut"><h2>Como cortar e montar</h2>
    <p class="sub" style="margin-bottom:12px">Você vai precisar de: régua de metal, estilete e base de corte (ou tesoura), caneta sem tinta ou dobradeira, e cola branca ou fita dupla face fina.</p>
    <ol class="steps" id="steps"></ol></section>
   <section class="card" data-g="imprimir"><h2>Papel e impressora</h2><ul class="tips" id="tips"></ul></section>
+  <div class="card stepNav" id="stepNav" hidden><button type="button" class="btn sec" id="stPrev">← Voltar</button><button type="button" class="btn" id="stNext">Próximo →</button></div>
  </div>
 </div>
 <a id="waBtn" href="https://wa.me/5511985646821?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20o%20Henry%20Ateli%C3%AA" target="_blank" rel="noopener" aria-label="Suporte pelo WhatsApp (11) 98564-6821"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>Suporte</a>
@@ -1343,7 +1347,27 @@ function backdrop(c,[x0,y0,x1,y1],[fx,fy],rot){if(!S.bd||S.bd==='nenhum')return;
   const spots=[[-.55,-.35],[.6,.45],[.15,-.85],[-.2,.8],[.9,-.5],[-.95,.4],[.45,-.15],[-.6,.05],[.05,.35],[.95,.95],[-.9,-.9]];
   for(let i=0;i<Math.min(n,spots.length);i++){const[sx,sy]=spots[i],k=keys[i%keys.length],s=big*(.7+Rn()*.6);icon(c,k,sx*(x1-x0)*.5,sy*(y1-y0)*.5,s,col,Rn()*6.28,mix(col,S.base,.55))}
   if(S.bd==='flores')for(let i=0;i<n*2;i++){const s=big*.28;icon(c,'folha',(Rn()-.5)*(x1-x0),(Rn()-.5)*(y1-y0),s,col,Rn()*6.28,S.base)}}
+ else if(BDX[S.bd]){const W2=x1-x0,H2=y1-y0,cell=Math.max(6,Math.sqrt(W2*H2/Math.max(4,S.bdN))*sc),lw=Math.max(.15,.35*sc),soft=mix(col,S.base,.55);
+  const tile=(fn,jit=.7)=>{for(let y=-R,j=0;y<R;y+=cell,j++)for(let x=-R+(j%2?cell/2:0),i=0;x<R;x+=cell,i++)fn(x+(Rn()-.5)*cell*jit*(jit>0?1:0),y+(Rn()-.5)*cell*jit*(jit>0?1:0),i,j)};
+  const scatter=(keys,f=.55,rotK=1.2)=>{let k=0;tile((x,y)=>{icon(c,keys[k++%keys.length],x,y,cell*f*(.75+Rn()*.5),col,(Rn()-.5)*rotK,soft)})};
+  BDX[S.bd]({c,R,W2,H2,cell,lw,col,soft,Rn,tile,scatter,sc})}
  c.restore()}
+const BDX={
+ artdeco:({c,R,cell,lw})=>{c.lineWidth=lw;const st=cell*.9;for(let y=-R,j=0;y<R+st;y+=st*.5,j++)for(let x=-R+(j%2?st/2:0);x<R+st;x+=st)for(let k=1;k<=4;k++){c.beginPath();c.arc(x,y,st/2*k/4,Math.PI,2*Math.PI);c.stroke()}},
+ chevron:({c,R,cell})=>{const st=cell*.8;c.lineWidth=st*.3;c.lineJoin='miter';for(let y=-R;y<R;y+=st){c.beginPath();for(let x=-R,i=0;x<=R+st;x+=st/2,i++)c.lineTo(x,y+(i%2?st*.35:0));c.stroke()}},
+ losangos:({c,R,cell,lw})=>{const st=cell*.8;c.lineWidth=lw;for(let d=-2*R;d<2*R;d+=st){c.beginPath();c.moveTo(d-R,-R);c.lineTo(d+R,R);c.moveTo(d+R,-R);c.lineTo(d-R,R);c.stroke()}for(let y=-R,j=0;y<R;y+=st/2,j++)for(let x=-R+(j%2?st/2:0);x<R;x+=st){c.beginPath();c.arc(x,y,lw*2.2,0,7);c.fill()}},
+ xadrez:({c,R,cell})=>{const st=cell*1.3,b=st*.38,a0=c.globalAlpha;c.globalAlpha=a0*.55;for(let v=-R;v<R;v+=st){c.fillRect(-R,v,2*R,b);c.fillRect(v,-R,b,2*R)}c.globalAlpha=a0*.8;for(let v=-R+b*1.3;v<R;v+=st){c.fillRect(-R,v,2*R,b*.12);c.fillRect(v,-R,b*.12,2*R)}c.globalAlpha=a0},
+ geometrico:({c,R,cell,Rn})=>{const st=cell*.9,h=st*.866;for(let y=-R,j=0;y<R;y+=h,j++)for(let x=-R-(j%2?st/2:0),i=0;x<R;x+=st/2,i++){if(Rn()<.45)continue;const up=(i+j)%2===0;c.beginPath();if(up){c.moveTo(x,y+h);c.lineTo(x+st/2,y);c.lineTo(x+st,y+h)}else{c.moveTo(x,y);c.lineTo(x+st,y);c.lineTo(x+st/2,y+h)}c.closePath();c.fill()}},
+ terrazzo:({c,tile,cell,Rn,col,soft})=>{tile((x,y)=>{for(let k=0;k<3;k++){const r=cell*(.06+Rn()*.12),n=3+Math.floor(Rn()*3),a0=Rn()*6.28,cx=x+(Rn()-.5)*cell*.8,cy=y+(Rn()-.5)*cell*.8;c.fillStyle=Rn()<.5?col:soft;c.beginPath();for(let i=0;i<n;i++){const a=a0+i*6.28/n,rr=r*(.6+Rn()*.6);c.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}c.closePath();c.fill()}})},
+ aquarela:({c,R,cell,Rn,col})=>{const[r,g,b]=hex(col);for(let i=0;i<Math.round(R*R*4/(cell*cell*3.2));i++){const x=(Rn()-.5)*2*R,y=(Rn()-.5)*2*R,rr=cell*(.8+Rn()*1.4),gr=c.createRadialGradient(x,y,rr*.1,x,y,rr);gr.addColorStop(0,`rgba(${r},${g},${b},.55)`);gr.addColorStop(.7,`rgba(${r},${g},${b},.18)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);c.fillStyle=gr;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}},
+ guilhoche:({c,R,cell,lw})=>{c.lineWidth=lw*.7;const st=Math.max(1.2,cell*.12);for(let k=0;k<2;k++){c.save();c.rotate(k*Math.PI/2.6);for(let r=st;r<R*1.2;r+=st){c.beginPath();c.ellipse(0,0,r,r*.58,0,0,7);c.stroke()}c.restore()}},
+ estrelas:({c,scatter,cell,col,soft,R,Rn})=>{scatter(['brilho','estrela','brilho','brilho'],.32,6.28);icon(c,'lua',-R*.25,-R*.28,cell*1.4,col,.3,soft)},
+ coracoes:({scatter})=>scatter(['coracao','coracao','coracoes'],.42,.9),
+ borboletas:({scatter})=>scatter(['borboleta'],.5,1.4),
+ botanico:({scatter})=>scatter(['ramo','lavanda','folha','louros','ramo'],.85,3),
+ conchas:({scatter})=>scatter(['concha','concha','gota','estrela'],.5,2),
+ arabesco:({c,R,cell,col,soft})=>{const st=cell*1.05;for(let y=-R,j=0;y<R;y+=st*.8,j++)for(let x=-R+(j%2?st/2:0);x<R;x+=st)icon(c,'ornamento',x,y,st*.8,col,0,soft)}};
+
 function patternAt(c,[bx0,by0,bx1,by1],up){if(S.pat==='nenhum')return;const keys=S.patIcon in ICON_SETS?ICON_SETS[S.patIcon]:[S.patIcon],sz=S.patSize,col=S.patColor==='acc'?S.acc:S.patColor==='vein'?S.vein:S.patCustom,R=rnd(S.patSeed);
  c.save();c.globalAlpha=S.patOp/100;
  if(S.pat==='grade'){const g=sz*(3.2-S.patDens/50);let row=0;for(let y=by0;y<by1+g;y+=g*.866,row++)for(let x=bx0+(row%2?g/2:0);x<bx1+g;x+=g){const k=keys[Math.floor(R()*keys.length)];icon(c,k,x,y,sz,col,up+(S.patRot?(R()-.5)*.8:0))}}
@@ -1709,9 +1733,10 @@ const COMBOS=[{emblem:'rosa',pat:'cantos',patIcon:'floral',corner:'nenhum',frame
 let ci=0;$('surprise').onclick=()=>{const p=COMBOS[ci++%COMBOS.length];Object.assign(S,{patSize:6,patDens:50,patOp:35,...p,patSeed:Math.floor(Math.random()*1e6)});sync();upd(false)};
 $('groups').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.g)return;showGroup(b.dataset.g);b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})});
 const GTABS={monte:['net','3d'],caixa:['net','3d'],pers:['net','3d'],textos:['net','3d'],extras:['ins','net','3d'],rot:['lab','tag','fr3'],imprimir:['net','imp','3d'],tut:['net','3d'],arq:['arq','net'],proj:['net','3d']};
-const GHINT={monte:'Passo a passo: escolha o produto, coloque sua marca, a fragrância e as cores. No final, baixe o PDF.',rot:'Crie o rótulo do frasco e tags de presente, e teste o rótulo num frasco 3D.',imprimir:'Baixe o PDF ou imprima em tamanho real (100%). Depois confira a régua de 5 cm na folha.',tut:'Como cortar, vincar e montar, com desenhos.',caixa:'Modelo, medidas, logo e cores da caixa.',pers:'Ícones, estampas e arte na caixa inteira.',textos:'Todos os textos da caixa e a rotulagem obrigatória.',extras:'Berço para segurar o frasco dentro da caixa e régua na folha.',arq:'Envie a caixa de um cliente para conferir se ela fecha.',proj:'Salve e abra seus projetos neste aparelho.'};
+const GHINT={monte:'Atalho: monte a caixa respondendo 6 perguntas. Depois ajuste nos passos 1 a 6 se quiser.',rot:'Opcional: rótulo do frasco e tags de presente, com teste num frasco 3D.',imprimir:'Último passo: confira a caixa, escolha as opções (régua, sobras, várias por folha) e imprima ou baixe.',tut:'Como cortar, vincar e montar, com desenhos.',caixa:'Escolha o modelo, o produto e o tamanho da caixa.',pers:'Cores, logo, ícone, arte na caixa inteira, estampa e moldura.',textos:'Todos os textos da caixa, rotulagem e código de barras.',extras:'Opcional: berço para segurar o frasco dentro da caixa.',arq:'Envie a caixa de um cliente para conferir se ela fecha.',proj:'Salve e abra seus projetos neste aparelho.'};
 function setAdv(on){S.adv=!!on;$('groups').classList.toggle('showAdv',S.adv);$('advTg').textContent=S.adv?'Voltar ao modo simples −':'Modo avançado +';$('advTg').title=S.adv?'Esconde medidas técnicas, cores detalhadas e ferramentas extras':'Mostra medidas, papel, cores, berço, conferir arquivo e projetos';save()}
-function showGroup(g){if(!GTABS[g])g='monte';if($('groups').querySelector(`[data-g="${g}"]`).classList.contains('adv')&&!S.adv)setAdv(true);$('gHint').textContent=GHINT[g]||'';{const L=GTABS[g];let cur=null;$('tabs').querySelectorAll('button').forEach(b=>{b.hidden=!L.includes(b.dataset.v);if(b.getAttribute('aria-selected')==='true')cur=b.dataset.v});if(!L.includes(cur)&&!(g==='monte'&&cur==='3d'))setTimeout(()=>$('tabs').querySelector(`[data-v="${L[0]}"]`).click(),0)}$('groups').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));const st=typeof WZ==='object'?WZ.step:1;document.querySelectorAll('section.card[data-g]').forEach(s=>s.hidden=s.dataset.g!==g||(s.dataset.step!==undefined&&+s.dataset.step!==st));if(g==='tut')tutorial();if(g==='caixa')lgRender('lgc')}
+const NSTEPS=['caixa','pers','textos','extras','rot','imprimir'],STN=['Caixa','Personalizar','Textos','Berço','Rótulos e tags','Imprimir'];
+function showGroup(g){if(!GTABS[g])g='monte';const si=NSTEPS.indexOf(g);$('gHint').textContent=(si>=0?`Passo ${si+1} de 6 · `:'')+(GHINT[g]||'');{const N=$('stepNav');if(N){N.hidden=si<0;$('stPrev').hidden=si<=0;$('stNext').hidden=si<0||si>=NSTEPS.length-1;if(si>0)$('stPrev').textContent='← '+STN[si-1];if(si>=0&&si<NSTEPS.length-1)$('stNext').textContent='Próximo: '+STN[si+1]+' →'}}{const L=GTABS[g];let cur=null;$('tabs').querySelectorAll('button').forEach(b=>{b.hidden=!L.includes(b.dataset.v);if(b.getAttribute('aria-selected')==='true')cur=b.dataset.v});if(!L.includes(cur)&&!(g==='monte'&&cur==='3d'))setTimeout(()=>$('tabs').querySelector(`[data-v="${L[0]}"]`).click(),0)}$('groups').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));const st=typeof WZ==='object'?WZ.step:1;document.querySelectorAll('section.card[data-g]').forEach(s=>s.hidden=s.dataset.g!==g||(s.dataset.step!==undefined&&+s.dataset.step!==st));if(g==='tut')tutorial();if(g==='pers')lgRender('lgc')}
 // ---------- Crie o seu ----------
 for(const k of['cT','cG','cF']){$(k).addEventListener('change',e=>{const n=num(e.target.value);S[k]=n?(n.u==='mm'?n.v/10:n.v):0;if(S[k]>6)S[k]=6;sync();upd(false,true)})}
 $('cRevSel').addEventListener('change',e=>{S.cRev=e.target.value==='1';upd(false,true)});
@@ -1989,7 +2014,8 @@ $('pinBtn').onclick=()=>setPin(!S.pin);setPin(S.pin!==false);
 $('lgNoBg').addEventListener('change',()=>{if(LOGOSRC)procLogo(LOGOSRC)});
 $('tsReset').onclick=()=>{Object.assign(S,{tsAll:100,tsBrand:100,tsName:100,tsSmall:100});sync();upd(false)};
 $('wzTs').addEventListener('input',e=>{S.tsAll=+e.target.value;sync();upd(false)});$('wzTxt').onclick=()=>{showGroup('textos');$('tsAll').scrollIntoView({behavior:'smooth',block:'center'})};
-pdraw();showGroup('monte');
+pdraw();showGroup('caixa');
+{const go=d=>{const i=NSTEPS.indexOf([...$('groups').querySelectorAll('.gsteps button')].find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.g);if(i<0)return;showGroup(NSTEPS[Math.max(0,Math.min(NSTEPS.length-1,i+d))]);$('groups').scrollIntoView({behavior:'smooth',block:'start'})};$('stPrev').onclick=()=>go(-1);$('stNext').onclick=()=>go(1)}
 $('reset').addEventListener('click',()=>{if(!confirm('Recomeçar do padrão? A caixa atual será trocada pela padrão. Ela fica guardada em Meus projetos > Versões recentes, e os projetos salvos continuam.'))return;try{histTick(true)}catch(e){}S={...DEF};logoImg=null;drawSizes();sync();loadTex();loadFonts().then(()=>upd(true,true))});
 sync();loadLogo(S.logo,()=>render());
 loadFonts().then(render);

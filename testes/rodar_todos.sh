@@ -7,3 +7,4 @@ python3 wz/t9.py 2>&1 | grep -E 'FALHOU|testes passaram'; python3 wz/t10.py 2>&1
 python3 wz/t11.py 2>&1 | grep -E 'FALHOU|testes passaram'
 python3 wz/t12.py 2>&1 | grep -E 'FALHOU|testes passaram'
 python3 wz/t13.py 2>&1 | grep -E 'FALHOU|testes passaram'
+python3 wz/t14.py 2>&1 | grep -E 'FALHOU|testes passaram'
