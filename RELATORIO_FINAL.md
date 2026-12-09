@@ -84,3 +84,41 @@ Conferido: a página com textos em curvas fica igual à versão em imagem (difer
 ## Como reverter
 
 Cada etapa é um commit separado no GitHub; qualquer uma pode ser desfeita na Vercel (Deployments → Promote/Rollback) sem perder as outras.
+
+
+---
+
+# Fase final de refinamento (8 pendências)
+
+Feita em 4 commits independentes, publicados só depois de toda a bateria passar.
+
+## Testes
+
+| Bateria | Resultado |
+|---|---|
+| **Anteriores (159)**: Etapas 2 a 6, textos em curvas, amostras dos 9 modelos | **159/159** |
+| Assistente "Monte a sua" e auditoria de celular | sem erros · 0 problemas |
+| Novos: papel nos outros modelos, sangria configurável, sangria e área segura (`teste_refino_papel_sangria.py`) | 29/29 |
+| Novos: travesseiro 2D × 3D e berço no 3D (`teste_refino_3d.py`) | 12/12 |
+| Novos: módulos separados (`teste_refino_modulos.py`) | 17/17 |
+| **Total** | **217 testes aprovados, 0 falhas** |
+
+Um teste antigo foi ajustado: o da Etapa 5 passou a conferir só scripts **externos** (os novos módulos em `js/` são do próprio site e pequenos). A intenção do teste continua a mesma.
+
+## O que mudou
+
+1. **Papel nos outros modelos.** Com "medidas internas", luva, gaveta, travesseiro, hexagonal, caixa livro, vitrine e cilíndrica somam a espessura do papel em cada medida, a mesma regra do cartucho. Conferido: o molde é idêntico ao de medidas + 0,4 mm (diferença 0,00 mm). A rígida não muda, porque o papelão já tem compensação própria. Projetos antigos abrem iguais.
+2. **Sangria e área segura em todos os modelos.** Antes, luva, gaveta, caixa livro, vitrine, a lateral da cilíndrica e a rígida não tinham sangria na arte (risco de borda branca). Agora todos têm, e a faca mostra limite da sangria e área segura em todos. Conferido na luva: a arte passa 3 mm do corte e para depois disso.
+3. **Travesseiro 2D × 3D.** A conferência descobriu que a face curva do 3D estava **6% a 14% maior que o papel** (ex.: 74,7 × 82,7 mm para um papel de 70,4 × 72,2 mm). Corrigido: agora o arco tem exatamente a largura e o comprimento do papel, e a conferência mede essas faces.
+4. **Berço no 3D** também na gaveta, caixa livro, vitrine e cilíndrica, com conferência de que a plataforma cabe na caixa. A regressão pegou um erro de inicialização (site abrindo com berço salvo), corrigido antes de publicar.
+5. **Módulos.** Primeiros arquivos separados: `js/carregador.js`, `js/geometria-util.js`, `js/vetor-util.js`. Regra e próximos passos em `ARQUITETURA.md`.
+6. **Sangria configurável**: 2, 3, 4 ou 5 mm (padrão 3 mm). Projetos antigos ficam em 3 mm e os moldes de 3 mm são idênticos aos de antes.
+7. **Nuvem:** avaliada em `AVALIACOES.md`. Recomendação: Google Drive da própria pessoa, desligado por padrão; precisa de um projeto no Google Cloud para implementar.
+8. **Vetorização de logos:** avaliada com teste real em `AVALIACOES.md`. Fiel em logos de cores chapadas (99,75%); distorce degradês e traços finos. Recomendação: não vetorizar automaticamente.
+
+## Limitações
+
+- Nenhum molde foi impresso e montado: a compensação do papel nos novos modelos segue a mesma regra do cartucho, mas precisa de montagem física para confirmar a folga.
+- Sangria acima de 3 mm pode mudar o tamanho de folha escolhido (o site mostra qual folha usa; nada é reduzido).
+- A área segura é desenhada por peça (3 mm para dentro do corte e do vinco); em peças curvas não convexas do travesseiro ela não é desenhada.
+- Sincronização em nuvem e vetorização de logos foram avaliadas, não implementadas.
