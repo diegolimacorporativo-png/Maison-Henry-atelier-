@@ -11,6 +11,7 @@ with sync_playwright() as p:
     pg.goto(URL);pg.wait_for_function('window.__HA');pg.wait_for_timeout(1200)
     ok('Boas-vindas tem "Escolher um modelo pronto"',pg.is_visible('#welcome [data-lib]'))
     pg.click('#welcome [data-lib]');pg.wait_for_timeout(1200)
+    pg.click('#libMode [data-m=car]');pg.wait_for_timeout(400);pg.evaluate("document.querySelector('.libMore').open=true")
     ok('Abre a Biblioteca',pg.is_visible('#libCard') and pg.locator('#libGrid .libCard').count()>=30,pg.locator('#libGrid .libCard').count())
     imgs=pg.evaluate("Promise.all([...document.querySelectorAll('#libGrid img')].map(i=>fetch(i.src).then(r=>r.ok&&r.headers.get('content-type').includes('image')?1:0).catch(()=>0)))")
     ok('Todos os cards com imagem renderizada',sum(imgs)==len(imgs),f'{sum(imgs)}/{len(imgs)}')
