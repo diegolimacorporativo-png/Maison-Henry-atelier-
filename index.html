@@ -3144,5 +3144,24 @@ const close=()=>{V.pause();M.hidden=true};window.vidOpen=()=>{M.hidden=false;try
 document.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',window.vidOpen));document.getElementById('vidClose').onclick=close;M.addEventListener('click',e=>{if(e.target===M)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden){e.stopImmediatePropagation();e.preventDefault();close()}},true);})();</script>
 <style>.libGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.libCard{border:1px solid #e6ddd0;border-radius:14px;padding:8px;display:grid;gap:3px;background:#fff}.libCard b{font-size:15px}.libCard small{color:#6f675d;font-size:12px;line-height:1.3}.libImg{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#f1ece4}.libImg img{width:100%;height:100%;object-fit:cover;display:block}.libFav{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:18px;color:#8a6d2c;cursor:pointer}.libTag{position:absolute;left:6px;bottom:6px;background:rgba(14,13,12,.8);color:#e8c878;font:600 11px Inter,sans-serif;padding:3px 8px;border-radius:20px}.libBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.libBtns .btn{flex:1 1 auto;min-height:38px;padding:6px 10px;font-size:14px}</style>
 <style>.icoGrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.icoT{display:grid!important;justify-items:center;gap:4px;padding:6px!important;border-radius:12px!important;min-height:0!important;height:auto!important}.icoT img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:#efe9df}.icoT span{font-size:12px;line-height:1.2;text-align:center}.icoT[aria-pressed=true]{outline:2px solid #8a6d2c}.icoB img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 2px}</style>
+<style>/* navegação no celular: 1 linha de passos + 1 linha de ferramentas, deslizando para o lado */
+@media (max-width:820px){.groups{flex-direction:column;gap:4px;position:sticky;top:0}
+ .groups{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+ .gsteps,.gtools{min-width:0;max-width:100%;flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+ .gsteps button,.gtools button{flex:none;scroll-snap-align:start}
+ .gsteps button{min-height:40px;padding:0 12px;font-size:13px}.gtools button{min-height:34px!important;padding:0 10px!important;font-size:12.5px!important}
+ .gsteps{mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ .gtools{mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ /* digitando: tela livre para o campo (sem menu nem prévia presos no topo) */
+ body.kbd .groups{position:static}body.kbd .stage.pin{position:static;box-shadow:none}body.kbd .stage.pin #pv,body.kbd .stage.pin #c3{height:22vh}body.kbd .wa,body.kbd #waBtn,body.kbd .waFab{display:none!important}}
+</style>
+<script>(function(){const mob=()=>innerWidth<=820,isF=e=>e&&e.matches&&e.matches('input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),textarea,[contenteditable=true]');let t=null;
+ const keep=el=>{if(!el||!document.contains(el))return;const r=el.getBoundingClientRect(),vh=(window.visualViewport?visualViewport.height:innerHeight);if(r.top<8||r.bottom>vh-8)el.scrollIntoView({block:'center',behavior:'auto'})};
+ document.addEventListener('focusin',e=>{if(!mob()||!isF(e.target))return;clearTimeout(t);document.body.classList.add('kbd');setTimeout(()=>keep(e.target),320)});
+ document.addEventListener('focusout',e=>{if(!isF(e.target))return;clearTimeout(t);t=setTimeout(()=>{if(!isF(document.activeElement))document.body.classList.remove('kbd')},250)});
+ document.addEventListener('input',e=>{if(mob()&&isF(e.target))requestAnimationFrame(()=>keep(e.target))},true);
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(mob()&&isF(document.activeElement))keep(document.activeElement)});
+ const pick=()=>{for(const id of['groups']){const n=document.getElementById(id);if(!n)continue;n.querySelectorAll('.gsteps,.gtools').forEach(r=>{const b=r.querySelector('[aria-pressed=true]');if(b&&mob())r.scrollTo({left:Math.max(0,b.offsetLeft-r.clientWidth/2+b.offsetWidth/2),behavior:'smooth'})})}};
+ document.getElementById('groups')&&document.getElementById('groups').addEventListener('click',()=>setTimeout(pick,50));setTimeout(pick,600)})();</script>
 </body>
 </html>
