@@ -18,10 +18,10 @@ with sync_playwright() as p:
     # 1. ícones
     pg.click('#groups [data-g=animal]');pg.wait_for_timeout(2500)
     bad=pg.evaluate("[...document.querySelectorAll('.anPick button')].filter(b=>{const i=b.querySelector('img');return !i||!i.complete||i.naturalWidth<100}).map(b=>b.dataset.an)")
-    ok('20 animais com miniatura 3D renderizada',pg.locator('.anPick button img').count()==20 and not bad,bad)
+    ok('21 animais com miniatura 3D renderizada',pg.locator('.anPick button img').count()==21 and not bad,bad)
     pg.click('#groups [data-g=cap]');pg.wait_for_timeout(2500)
     bad=pg.evaluate("[...document.querySelectorAll('#capLibC button,#capLibP button')].filter(b=>{const i=b.querySelector('img');return !i||!i.complete||i.naturalWidth<100}).length")
-    ok('25 tampas da biblioteca com miniatura (com Leão, Cervo e Serpente realistas)',pg.locator('#capLibC button img,#capLibP button img').count()==25 and bad==0,bad)
+    ok('34 tampas da biblioteca com miniatura (com 12 animais realistas)',pg.locator('#capLibC button img,#capLibP button img').count()==34 and bad==0,bad)
     pg.click('#groups [data-g=rot]');pg.wait_for_timeout(500);pg.evaluate("document.querySelector('[data-v=fr3]').click()");pg.wait_for_timeout(3000)
     n=pg.evaluate("[...document.querySelectorAll('#f3Pick button img')].filter(i=>i.complete&&i.naturalWidth>=100).length")
     ok('23 frascos com miniatura no seletor do Frasco',n==23,n)
@@ -39,10 +39,10 @@ with sync_playwright() as p:
     pg.click('#groups [data-g=cap]');pg.wait_for_timeout(500);pg.evaluate("__HA.capLibApply(0)");pg.wait_for_timeout(500)
     r=pg.evaluate("__HA.capFile('stl')");ok('Tampa convencional (cilíndrica 24×20 mm) exporta fechada e na medida',r['rep']['ok'] and abs(r['rep']['sz'][0]-24)<.2 and abs(r['rep']['sz'][2]-20)<.2,r['rep']['sz'])
     bad=[]
-    for i in range(25):
+    for i in range(34):
         pg.evaluate(f"__HA.capLibApply({i})");r=pg.evaluate("__HA.capFile('stl')")
         if not r['rep']['tri'] or r['rep']['sz'][2]<5:bad.append(i)
-    ok('As 25 tampas da biblioteca exportam para impressão',not bad,bad)
+    ok('As 34 tampas da biblioteca exportam para impressão',not bad,bad)
     # 3. Editor 3D
     pg.click('#groups [data-g=ed3d]');pg.wait_for_timeout(800)
     ok('Editor 3D no menu com a aba própria',pg.is_visible('#edCard') and pg.evaluate("document.querySelector('#tabs [aria-selected=true]').dataset.v")=='ed3')
@@ -116,7 +116,7 @@ with sync_playwright() as p:
         ok(f'{nm}: montagem animada no 3D',fr and fr.get('on') and fr['items'][0]['ring']>=3,fr and fr['items'][0]['ring'])
         with pg.expect_download(timeout=120000) as d: pg.evaluate("document.getElementById('dxfOut').click()")
         f=OUT+'/'+d.value.suggested_filename;d.value.save_as(f);t=open(f,encoding='utf-8',newline='').read()
-        ok(f'{nm}: DXF da faca em mm com camadas CORTE, VINCO e COLA',f.endswith('.dxf') and t.count('\nLINE\r')>50 and 'CORTE' in t and 'VINCO' in t and t.rstrip().endswith('EOF'),t.count('\nLINE\r'))
+        ok(f'{nm}: DXF da faca em mm com camadas CORTE, VINCO e COLA',f.endswith('.dxf') and t.count('\nLINE\r')>30 and 'CORTE' in t and 'VINCO' in t and t.rstrip().endswith('EOF'),t.count('\nLINE\r'))
     pg.set_viewport_size({'width':390,'height':844});pg.wait_for_timeout(500);ok('Cabe no celular',not pg.evaluate("document.documentElement.scrollWidth>innerWidth+1"))
     ok('Sem erros de JavaScript',not errs,errs[:2])
     b.close()

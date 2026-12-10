@@ -11,7 +11,7 @@ with sync_playwright() as p:
     if pg.is_visible('#welcome'): pg.click('#welcome [data-go=free]')
     pg.click('#groups [data-g=animal]');pg.wait_for_timeout(500)
     ok('Animal Collection no menu',pg.is_visible('#anCard'))
-    ok('20 animais em 3 grupos (felinos, selvagens, simbólicos)',pg.locator('.anPick button').count()==20 and pg.locator('.anPick').count()==3)
+    ok('21 animais em 3 grupos (felinos, selvagens, simbólicos)',pg.locator('.anPick button').count()==21 and pg.locator('.anPick').count()==3)
     ok('6 estilos de escultura + importação do realista',pg.locator('#anEst button').count()==7 and pg.locator('#anFile').count()==1)
     pg.evaluate("document.querySelector('[data-v=cap3]').click()");pg.wait_for_function('window.THREE',timeout=20000);pg.wait_for_timeout(500)
     bad=[];openm=[]
