@@ -992,9 +992,9 @@ function anGeometry(an,est){const key=an+'|'+est;if(ANCACHE.has(key))return ANCA
  let g=anMesh(anField(an,est),N,B);if(est==='geometrico'){g=g.toNonIndexed();g.computeVertexNormals()}if(est==='minimalista'){/* suaviza */const P=g.attributes.position;g.computeVertexNormals()}
  g.computeBoundingBox();const bb=g.boundingBox;ANOFF.set(key,[(bb.min.x+bb.max.x)/2,bb.min.y,(bb.min.z+bb.max.z)/2]);g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);if(ANCACHE.size>30)ANCACHE.clear();ANCACHE.set(key,g);return g.clone()}
 // ===== Esculturas realistas (modelo 3D esculpido, ex.: gerado no Tripo) =====
-const ANMOD={leao:{f:'leao',n:'Leão realista',yaw:-Math.PI/2},cervo:{f:'cervo',n:'Cervo realista',collar:1,yaw:Math.PI+.45},cobra:{f:'cobra',n:'Serpente realista',collar:1,yaw:Math.PI+.3}};
+const ANMOD={leao:{f:'leao',n:'Leão realista',yaw:-Math.PI/2+.1},cervo:{f:'cervo',n:'Cervo realista',collar:1,yaw:Math.PI+1.7},cobra:{f:'cobra',n:'Serpente realista',collar:1,yaw:Math.PI+1.55}};
 const ANGLB=new Map();
-function anModelUrl(k){return((/(^|\.)vercel\.app$|^localhost$|^127\./.test(location.hostname))?'':'https://henry-atelie.vercel.app')+`/assets/modelos/${k}.glb?v=4`}
+function anModelUrl(k){return((/(^|\.)vercel\.app$|^localhost$|^127\./.test(location.hostname))?'':'https://henry-atelie.vercel.app')+`/assets/modelos/${k}.glb?v=5`}
 function anModel(an){const M=ANMOD[an];if(!M)return Promise.reject(0);let p=ANGLB.get(an);if(p)return p.pr;
  const rec={ready:false};rec.pr=(async()=>{await loadLib('three');await loadJS(EX3+'loaders/GLTFLoader.js');const buf=await(await fetch(anModelUrl(M.f))).arrayBuffer();const sc=await new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',g=>ok(g.scene),no));
   sc.updateMatrixWorld(true);let mesh=null;sc.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});const g=mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);if(M.yaw)g.rotateY(M.yaw);g.computeBoundingBox();const bb=g.boundingBox,H=bb.max.y-bb.min.y;
@@ -2361,7 +2361,7 @@ document.querySelectorAll('.anPick').forEach(el=>el.addEventListener('click',e=>
 $('anEst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o={est:b.dataset.e};if(b.dataset.e==='metalica'&&!(CAPMAT[capS().mat]||{}).m)o.mat='bronze';capSet(o)});
 for(const[id,k,nm]of[['anMat','mat'],['anBmat','bmat'],['anAh','ah',1],['anProp','prop',1],['anBd','bd',1],['anBh','bh',1],['anRi','ri',1],['anPf','pf',1]])$(id).addEventListener(id==='anProp'?'input':'change',e=>{let v=nm?+e.target.value:e.target.value;if(nm&&!isFinite(v))return;capSet({[k]:v})});
 $('anFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)capImport(f);e.target.value=''});anUI();
-const ICO=n=>((/(^|\.)vercel\.app$|^localhost$|^127\./.test(location.hostname))?'':'https://henry-atelie.vercel.app')+`/assets/icones/${n}.jpg?v=4`;
+const ICO=n=>((/(^|\.)vercel\.app$|^localhost$|^127\./.test(location.hostname))?'':'https://henry-atelie.vercel.app')+`/assets/icones/${n}.jpg?v=5`;
 function icoTiles(){document.querySelectorAll('.anPick button').forEach(b=>{if(b.querySelector('img'))return;const t=b.textContent;b.classList.add('icoT');b.innerHTML=`<img alt="" loading="lazy" src="${ICO('an_'+b.dataset.an)}"><span>${t}</span>`});
  document.querySelectorAll('#capLibC button,#capLibP button').forEach(b=>{if(b.querySelector('img'))return;const t=b.textContent;b.classList.add('icoT');b.innerHTML=`<img alt="" loading="lazy" src="${ICO('cap_'+b.dataset.i)}"><span>${t}</span>`});
  document.querySelectorAll('#botPick button,#f3Pick button').forEach(b=>{if(b.querySelector('img'))return;const cv=b.querySelector('canvas');const im=new Image();im.alt='';im.loading='lazy';im.src=ICO('bot_'+b.dataset.k);im.onload=()=>{cv&&(cv.style.display='none');b.classList.add('icoB')};im.onerror=()=>im.remove();b.prepend(im)})}
