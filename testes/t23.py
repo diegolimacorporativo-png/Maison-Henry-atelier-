@@ -24,6 +24,16 @@ with sync_playwright() as p:
         t=pg.evaluate("[...document.querySelectorAll('button[data-i]')].filter(b=>b.offsetParent).map(b=>b.textContent.trim()).join('|')")
         ok(f'[{vw}px] Modelo de body splash mostra os tamanhos de body splash',('120 ml' in t) and ('30 ml' not in t),t[:80])
         pg.click('button[data-i="0"]:visible');pg.wait_for_timeout(400);ok(f'[{vw}px] Escolher tamanho mantém body splash',pg.evaluate("[__HA.S.cat,__HA.S.rl]")==['splash',13],pg.evaluate("[__HA.S.cat,__HA.S.rl]"))
+        if vw==1300:
+            import os
+            pg.evaluate("__HA.libApply('maleta_trio')");pg.evaluate("document.querySelector('[data-v=\"3d\"]').click()");pg.wait_for_timeout(2500)
+            n=pg.evaluate("(()=>{let n=0,j=0;__HA.r3().mesh.traverse(o=>{if(o.isMesh){n++;if(o.geometry.type==='CylinderGeometry')j++}});return[n,j]})()")
+            ok('Caixa de envio (maleta) montada em 3D com tampa aberta e 3 velas no berço de estrela',n[0]>=15 and n[1]>=6,n)
+            pg.evaluate("document.querySelector('[data-v=net]').click()");pg.wait_for_timeout(800)
+            with pg.expect_download(timeout=180000) as d: pg.evaluate("document.getElementById('dlpdf').click()")
+            f='/tmp/'+d.value.suggested_filename;d.value.save_as(f);ok('Caixa de envio: PDF do molde',os.path.getsize(f)>20000)
+            with pg.expect_download(timeout=120000) as d: pg.evaluate("document.getElementById('dxfOut').click()")
+            f='/tmp/'+d.value.suggested_filename;d.value.save_as(f);t=open(f,encoding='utf-8',newline='').read();ok('Caixa de envio: DXF da faca',t.count('\nLINE\r')>40)
         ok(f'[{vw}px] Sem erros e sem sair da largura',not errs and pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),errs[:1]);pg.close()
     b.close()
 print(f"{sum(c for _,c in R)}/{len(R)} testes passaram")
