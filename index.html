@@ -992,12 +992,12 @@ function anGeometry(an,est){const key=an+'|'+est;if(ANCACHE.has(key))return ANCA
  let g=anMesh(anField(an,est),N,B);if(est==='geometrico'){g=g.toNonIndexed();g.computeVertexNormals()}if(est==='minimalista'){/* suaviza */const P=g.attributes.position;g.computeVertexNormals()}
  g.computeBoundingBox();const bb=g.boundingBox;ANOFF.set(key,[(bb.min.x+bb.max.x)/2,bb.min.y,(bb.min.z+bb.max.z)/2]);g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);if(ANCACHE.size>30)ANCACHE.clear();ANCACHE.set(key,g);return g.clone()}
 // ===== Esculturas realistas (modelo 3D esculpido, ex.: gerado no Tripo) =====
-const ANMOD={leao:{f:'leao',n:'Leão realista'},cervo:{f:'cervo',n:'Cervo realista',collar:1},cobra:{f:'cobra',n:'Serpente realista',collar:1}};
+const ANMOD={leao:{f:'leao',n:'Leão realista',yaw:-Math.PI/2},cervo:{f:'cervo',n:'Cervo realista',collar:1,yaw:Math.PI+.45},cobra:{f:'cobra',n:'Serpente realista',collar:1,yaw:Math.PI+.3}};
 const ANGLB=new Map();
 function anModelUrl(k){return((/(^|\.)vercel\.app$|^localhost$|^127\./.test(location.hostname))?'':'https://henry-atelie.vercel.app')+`/assets/modelos/${k}.glb`}
 function anModel(an){const M=ANMOD[an];if(!M)return Promise.reject(0);let p=ANGLB.get(an);if(p)return p.pr;
  const rec={ready:false};rec.pr=(async()=>{await loadLib('three');await loadJS(EX3+'loaders/GLTFLoader.js');const buf=await(await fetch(anModelUrl(M.f))).arrayBuffer();const sc=await new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',g=>ok(g.scene),no));
-  sc.updateMatrixWorld(true);let mesh=null;sc.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});const g=mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);g.computeBoundingBox();const bb=g.boundingBox,H=bb.max.y-bb.min.y;
+  sc.updateMatrixWorld(true);let mesh=null;sc.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});const g=mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);if(M.yaw)g.rotateY(M.yaw);g.computeBoundingBox();const bb=g.boundingBox,H=bb.max.y-bb.min.y;
   // centro e diâmetro da base: vértices dos 10% de baixo
   const P=g.attributes.position;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<P.count;i++){if(P.getY(i)>bb.min.y+H*.1)continue;const x=P.getX(i),z=P.getZ(i);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
   g.translate(-(x0+x1)/2,-bb.min.y,-(z0+z1)/2);g.scale(1/H,1/H,1/H);g.computeBoundingBox();Object.assign(rec,{g,mat:mesh.material,baseD:Math.max(x1-x0,z1-z0)/H,tris:(g.index?g.index.count:P.count)/3,ready:true});return rec})();
