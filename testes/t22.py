@@ -101,6 +101,17 @@ with sync_playwright() as p:
         ok(f'{a.capitalize()} realista: base de encaixe, exporta fechado e molde sem furar a parede',r['rep']['ok'] and r['rep']['parts']==2 and I['open']==0 and not I['pierce'],(r['rep']['sz'],I['cast']))
     pg.click('#groups [data-g=animal]');pg.wait_for_timeout(400);pg.click('.anPick [data-an=lobo]');pg.wait_for_timeout(800)
     ok('Outros animais seguem sem o estilo realista (só o leão por enquanto)',pg.evaluate("__HA.S.cap.est")!='realista' and pg.is_hidden('#anEst [data-e=realista]'))
+    # 6. Novas caixas de fundo automático
+    pg.click('#groups [data-g=caixa]');pg.wait_for_timeout(400)
+    for m,nm in [('auto_expositor','Expositor'),('auto_aberta','Bandeja aberta'),('auto_alca','Caixa com alça')]:
+        pg.evaluate(f"document.querySelector('#models [data-m={m}]').click()");pg.wait_for_timeout(900);pg.evaluate("document.querySelector('[data-v=\"3d\"]').click()");pg.wait_for_timeout(2500)
+        n=pg.evaluate("(()=>{let n=0;__HA.r3().mesh.traverse(o=>{if(o.isMesh)n++});return n})()")
+        g=pg.evaluate("(()=>{const G=__HA.geom();return{w:G.netW,h:G.netH}})()")
+        pg.evaluate("document.querySelector('[data-v=net]').click()");pg.wait_for_timeout(800)
+        with pg.expect_download(timeout=180000) as d: pg.evaluate("document.getElementById('dlpdf').click()")
+        f=OUT+'/'+d.value.suggested_filename;d.value.save_as(f)
+        ok(f'{nm} com fundo automático: molde, 3D montado e PDF',n>=6 and g['w']>0 and os.path.getsize(f)>20000,(n,g,os.path.getsize(f)))
+        pg.locator('#pv').screenshot(path=f'{OUT}/{m}_molde.png')
     pg.set_viewport_size({'width':390,'height':844});pg.wait_for_timeout(500);ok('Cabe no celular',not pg.evaluate("document.documentElement.scrollWidth>innerWidth+1"))
     ok('Sem erros de JavaScript',not errs,errs[:2])
     b.close()
