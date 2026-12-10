@@ -21,7 +21,7 @@ with sync_playwright() as p:
     ok('20 animais com miniatura 3D renderizada',pg.locator('.anPick button img').count()==20 and not bad,bad)
     pg.click('#groups [data-g=cap]');pg.wait_for_timeout(2500)
     bad=pg.evaluate("[...document.querySelectorAll('#capLibC button,#capLibP button')].filter(b=>{const i=b.querySelector('img');return !i||!i.complete||i.naturalWidth<100}).length")
-    ok('23 tampas da biblioteca com miniatura (com o Leão realista)',pg.locator('#capLibC button img,#capLibP button img').count()==23 and bad==0,bad)
+    ok('25 tampas da biblioteca com miniatura (com Leão, Cervo e Serpente realistas)',pg.locator('#capLibC button img,#capLibP button img').count()==25 and bad==0,bad)
     pg.click('#groups [data-g=rot]');pg.wait_for_timeout(500);pg.evaluate("document.querySelector('[data-v=fr3]').click()");pg.wait_for_timeout(3000)
     n=pg.evaluate("[...document.querySelectorAll('#f3Pick button img')].filter(i=>i.complete&&i.naturalWidth>=100).length")
     ok('23 frascos com miniatura no seletor do Frasco',n==23,n)
@@ -39,10 +39,10 @@ with sync_playwright() as p:
     pg.click('#groups [data-g=cap]');pg.wait_for_timeout(500);pg.evaluate("__HA.capLibApply(0)");pg.wait_for_timeout(500)
     r=pg.evaluate("__HA.capFile('stl')");ok('Tampa convencional (cilíndrica 24×20 mm) exporta fechada e na medida',r['rep']['ok'] and abs(r['rep']['sz'][0]-24)<.2 and abs(r['rep']['sz'][2]-20)<.2,r['rep']['sz'])
     bad=[]
-    for i in range(23):
+    for i in range(25):
         pg.evaluate(f"__HA.capLibApply({i})");r=pg.evaluate("__HA.capFile('stl')")
         if not r['rep']['tri'] or r['rep']['sz'][2]<5:bad.append(i)
-    ok('As 23 tampas da biblioteca exportam para impressão',not bad,bad)
+    ok('As 25 tampas da biblioteca exportam para impressão',not bad,bad)
     # 3. Editor 3D
     pg.click('#groups [data-g=ed3d]');pg.wait_for_timeout(800)
     ok('Editor 3D no menu com a aba própria',pg.is_visible('#edCard') and pg.evaluate("document.querySelector('#tabs [aria-selected=true]').dataset.v")=='ed3')
@@ -95,6 +95,10 @@ with sync_playwright() as p:
     pg.select_option('#anMat','modelo');pg.wait_for_timeout(800);ok('Opção cores originais do modelo',pg.evaluate("(()=>{let r=0;__HA.r3().mesh.traverse(o=>{if(o.userData.capPart==='escultura')r=!!o.material.map});return r})()"))
     pg.click('#groups [data-g=molde]');pg.wait_for_function("document.getElementById('moldMsg').textContent.includes('ml')",timeout=90000);I=pg.evaluate("__HA.moldBuild().info")
     ok('Molde do leão realista gerado direto da malha esculpida, fechado',I['open']==0 and I['cast']>12000,f"{I['cast']/1000:.1f} ml")
+    for a in ['cervo','cobra']:
+        pg.click('#groups [data-g=animal]');pg.wait_for_timeout(400);pg.click(f'.anPick [data-an={a}]');pg.wait_for_function("document.getElementById('anMsg').textContent.includes('triângulos')",timeout=60000)
+        r=pg.evaluate("__HA.capFile('stl')");I=pg.evaluate("__HA.moldBuild().info")
+        ok(f'{a.capitalize()} realista: base de encaixe, exporta fechado e molde sem furar a parede',r['rep']['ok'] and r['rep']['parts']==2 and I['open']==0 and not I['pierce'],(r['rep']['sz'],I['cast']))
     pg.click('#groups [data-g=animal]');pg.wait_for_timeout(400);pg.click('.anPick [data-an=lobo]');pg.wait_for_timeout(800)
     ok('Outros animais seguem sem o estilo realista (só o leão por enquanto)',pg.evaluate("__HA.S.cap.est")!='realista' and pg.is_hidden('#anEst [data-e=realista]'))
     pg.set_viewport_size({'width':390,'height':844});pg.wait_for_timeout(500);ok('Cabe no celular',not pg.evaluate("document.documentElement.scrollWidth>innerWidth+1"))
