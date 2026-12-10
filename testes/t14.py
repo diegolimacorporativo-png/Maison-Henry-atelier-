@@ -13,7 +13,7 @@ with sync_playwright() as p:
     if pg.is_visible('#welcome'): pg.click('#welcome [data-go=free]')
     steps=pg.evaluate("[...document.querySelectorAll('#groups .gsteps button')].map(b=>[b.dataset.g,b.textContent])")
     ok('Menu com 6 passos em ordem e Imprimir por último',[s[0] for s in steps]==['caixa','pers','textos','extras','rot','imprimir'] and steps[-1][1].endswith('Imprimir'),[s[1] for s in steps])
-    ok('Ferramentas separadas dos passos (biblioteca, tampas, atalho, como montar, conferir, projetos)',pg.evaluate("[...document.querySelectorAll('#groups .gtools button:not([hidden])')].map(b=>b.dataset.g).join(',')")=='lib,cap,monte,tut,arq,proj')
+    ok('Ferramentas separadas dos passos (biblioteca, tampas, atalho, como montar, conferir, projetos)',pg.evaluate("[...document.querySelectorAll('#groups .gtools button:not([hidden])')].map(b=>b.dataset.g).join(',')")=='lib,cap,animal,monte,tut,arq,proj')
     ok('Todos os passos ficam visíveis, sem modo escondido',pg.evaluate("[...document.querySelectorAll('#groups .gsteps button')].every(b=>b.getBoundingClientRect().width>0)"))
     ok('Abre no passo 1 com "Passo 1 de 6"',pg.inner_text('#gHint').startswith('Passo 1 de 6'),pg.inner_text('#gHint')[:40])
     seen=[]
