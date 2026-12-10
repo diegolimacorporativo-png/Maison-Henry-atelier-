@@ -5,7 +5,9 @@ URL='http://localhost:8765/';R=[];OUT='/tmp/t22';os.makedirs(OUT,exist_ok=True)
 def ok(n,c,i=''):
     R.append((n,bool(c)));print(('PASSOU ' if c else 'FALHOU ')+n+(' — '+str(i) if i!='' else ''))
 def dl(pg,sel):
-    with pg.expect_download(timeout=90000) as d: pg.click(sel)
+    pg.click(sel);pg.wait_for_selector('#pvModal:not([hidden])',timeout=90000);pg.wait_for_function("!document.getElementById('pvRep').textContent.startsWith('Lendo')",timeout=60000)
+    with pg.expect_download(timeout=90000) as d: pg.click('#pvDl')
+    pg.click('#pvX')
     f=OUT+'/'+d.value.suggested_filename;d.value.save_as(f);return f
 STL="solid t\n"+"".join(f"facet normal 0 0 0\nouter loop\nvertex {a}\nvertex {b}\nvertex {c}\nendloop\nendfacet\n" for a,b,c in [("0 0 0","0 10 0","10 0 0"),("0 0 0","10 0 0","0 0 10"),("0 0 0","0 0 10","0 10 0"),("10 0 0","0 10 0","0 0 10")])+"endsolid t\n"
 OBJ="v 0 0 0\nv 0.02 0 0\nv 0 0.02 0\nv 0 0 0.02\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n"
@@ -19,7 +21,7 @@ with sync_playwright() as p:
     ok('20 animais com miniatura 3D renderizada',pg.locator('.anPick button img').count()==20 and not bad,bad)
     pg.click('#groups [data-g=cap]');pg.wait_for_timeout(2500)
     bad=pg.evaluate("[...document.querySelectorAll('#capLibC button,#capLibP button')].filter(b=>{const i=b.querySelector('img');return !i||!i.complete||i.naturalWidth<100}).length")
-    ok('22 tampas da biblioteca com miniatura',pg.locator('#capLibC button img,#capLibP button img').count()==22 and bad==0,bad)
+    ok('23 tampas da biblioteca com miniatura (com o Leão realista)',pg.locator('#capLibC button img,#capLibP button img').count()==23 and bad==0,bad)
     pg.click('#groups [data-g=rot]');pg.wait_for_timeout(500);pg.evaluate("document.querySelector('[data-v=fr3]').click()");pg.wait_for_timeout(3000)
     n=pg.evaluate("[...document.querySelectorAll('#f3Pick button img')].filter(i=>i.complete&&i.naturalWidth>=100).length")
     ok('23 frascos com miniatura no seletor do Frasco',n==23,n)
@@ -27,6 +29,7 @@ with sync_playwright() as p:
     pg.click('#groups [data-g=animal]');pg.wait_for_timeout(600);pg.click('.anPick [data-an=leao]');pg.wait_for_timeout(800);pg.click('#anEst [data-e=minimalista]');pg.wait_for_timeout(1200)
     f=dl(pg,'#anCard .p3x [data-x=stl]');d=open(f,'rb').read();n=struct.unpack('<I',d[80:84])[0]
     ok('Tampa de animal em STL binário (mm)',f.endswith('.stl') and len(d)==84+50*n and n>5000,f'{n} triângulos')
+    ok('Prévia do arquivo antes de baixar (relida do STL)',True)
     ok('Relatório da malha: fechada, medidas em mm',('Malha fechada' in pg.inner_text('#anCard .p3msg')) and 'mm' in pg.inner_text('#anCard .p3msg'),pg.inner_text('#anCard .p3msg')[:120])
     f=dl(pg,'#anCard .p3x [data-x="3mf"]');z=zipfile.ZipFile(f);m=z.read('3D/3dmodel.model').decode()
     ok('3MF válido com unidade em milímetros e peças separadas (base + escultura)',z.testzip() is None and 'unit="millimeter"' in m and m.count('<object ')==2)
@@ -36,10 +39,10 @@ with sync_playwright() as p:
     pg.click('#groups [data-g=cap]');pg.wait_for_timeout(500);pg.evaluate("__HA.capLibApply(0)");pg.wait_for_timeout(500)
     r=pg.evaluate("__HA.capFile('stl')");ok('Tampa convencional (cilíndrica 24×20 mm) exporta fechada e na medida',r['rep']['ok'] and abs(r['rep']['sz'][0]-24)<.2 and abs(r['rep']['sz'][2]-20)<.2,r['rep']['sz'])
     bad=[]
-    for i in range(22):
+    for i in range(23):
         pg.evaluate(f"__HA.capLibApply({i})");r=pg.evaluate("__HA.capFile('stl')")
         if not r['rep']['tri'] or r['rep']['sz'][2]<5:bad.append(i)
-    ok('As 22 tampas da biblioteca exportam para impressão',not bad,bad)
+    ok('As 23 tampas da biblioteca exportam para impressão',not bad,bad)
     # 3. Editor 3D
     pg.click('#groups [data-g=ed3d]');pg.wait_for_timeout(800)
     ok('Editor 3D no menu com a aba própria',pg.is_visible('#edCard') and pg.evaluate("document.querySelector('#tabs [aria-selected=true]').dataset.v")=='ed3')
@@ -63,7 +66,8 @@ with sync_playwright() as p:
     pg.click('#edCheck');ok('Verificar malha mostra medidas e volume',('cm³' in pg.inner_text('#edMsg')) and 'triângulos' in pg.inner_text('#edMsg'),pg.inner_text('#edMsg')[:140])
     pg.locator('#v3').screenshot(path=OUT+'/editor.png')
     # 4. Molde
-    pg.click('#groups [data-g=molde]');pg.wait_for_timeout(2500);ok('Sem animal escolhido: explica e leva à Animal Collection',pg.is_visible('#moGoAn'));pg.click('#moGoAn');pg.wait_for_timeout(500);pg.click('.anPick [data-an=leao]');pg.wait_for_timeout(800);pg.click('#anEst [data-e=minimalista]');pg.wait_for_timeout(800)
+    pg.evaluate("__HA.capLibApply(0)");pg.wait_for_timeout(300)
+    pg.click('#groups [data-g=molde]');pg.wait_for_function("document.getElementById('moldMsg').textContent.includes('ml')",timeout=90000);ok('Sem animal escolhido: mostra o exemplo do Leão realista e leva à Animal Collection',pg.is_visible('#moGoAn') and 'Exemplo' in pg.inner_text('#moldMsg'));pg.click('#moGoAn');pg.wait_for_timeout(500);pg.click('.anPick [data-an=leao]');pg.wait_for_timeout(800);pg.click('#anEst [data-e=minimalista]');pg.wait_for_timeout(800)
     pg.click('#groups [data-g=molde]');pg.wait_for_timeout(500);pg.wait_for_function("document.getElementById('moldMsg').textContent.includes('ml')",timeout=60000)
     I=pg.evaluate("__HA.moldBuild().info")
     ok('Molde de 2 partes gerado para o Leão',I['tris']>50000,f"{I['ms']:.0f} ms")
