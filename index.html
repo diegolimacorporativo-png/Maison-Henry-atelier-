@@ -432,7 +432,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    <div class="xcards">
     <div class="xc"><b>Em casa</b><small>Molde com linhas de corte e vinco, para imprimir em 100% e cortar à mão.</small><button class="btn" id="print">Imprimir</button><button class="btn sec" id="dlpdf">Baixar PDF (molde + arte)</button></div>
     <div class="xc"><b>Na gráfica</b><small>Arte com sangria e marcas de corte e, na página seguinte, a faca em vetor (corte e vinco nítidos).</small><button class="btn sec" id="pdfPro">PDF para gráfica</button></div>
-    <div class="xc"><b>Para editar</b><small>SVG em camadas (arte, corte, vinco, cola) para Illustrator, Inkscape ou CorelDRAW.</small><button class="btn sec" id="svgOut">SVG vetorial</button></div>
+    <div class="xc"><b>Para editar</b><small>SVG em camadas (arte, corte, vinco, cola) para Illustrator, Inkscape ou CorelDRAW.</small><button class="btn sec" id="svgOut">SVG vetorial</button></div><div class="xc"><b>Para a faca (corte e vinco)</b><small>DXF em milímetros com camadas CORTE, VINCO e COLA, para plotter de recorte, mesa de corte e quem faz a faca.</small><button class="btn sec" id="dxfOut">DXF para corte</button></div>
    </div>
    <p id="msg" role="status" style="margin:10px 0 0"></p>
    <details class="xopt" style="margin-top:12px"><summary>Opções de impressão</summary>
@@ -1568,6 +1568,7 @@ function autoGeomV(v){const H=S.rl*10,L=S.rw*10,D=S.rh*10;
    sideTxt(c,xa+D/2,Y0+H/2,H*.8,D,-Math.PI/2);sideTxt(c,xc+D/2,Y0+H/2,H*.8,D,-Math.PI/2);
    if(l){strokeLines(c,cut,fold);c.fillStyle='rgba(224,80,80,.12)';for(const q of glue){c.beginPath();q.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
     c.fillStyle='#888';c.font='500 2.4px Inter, sans-serif';c.textAlign='center';c.save();c.translate(X0-G/2,(yD+Y1)/2);c.rotate(-Math.PI/2);c.fillText('cola',0,1);c.restore();for(const x of[xb,xd])c.fillText('cola',x-dS*.3,Y1+dS*.72);if(v==='auto_alca')c.fillText('cola (alças juntas)',xb+L/2,Y0-Rf-Ha+Ha*.17)}}};
+ {const td=Math.atan2(D/2,Hr||1)*180/Math.PI;FOLDANG={m:v,L:v==='auto_aberta'?[[X0,Y0,xa,Y0,172],[xa,Y0,xb,Y0,172],[xb,Y0,xc,Y0,172],[xc,Y0,xd,Y0,172]]:v==='auto_alca'?[[X0,Y0,xa,Y0,td],[xb,Y0,xc,Y0,td],[X0,Y0-Rf,xa,Y0-Rf,-td],[xb,Y0-Rf,xc,Y0-Rf,-td]]:[]}}
  const X={v,H,L,D,G,Hf,Hh,Rm,Hr,Rf,Ha,yF,ov,tall,short,dS,X0,Y0,Y1,xa,xb,xc,xd,P,glue,items:[it]};X.pages=packPages(X.items);X.pname=paperNames(X.pages);
  X.info=`${NM} com fundo automático: ${fmt(H/10)} cm de altura, frente ${fmt(L/10)} cm, profundidade ${fmt(D/10)} cm`;X.sz=`Planificada: ${fmt((xd+3)/10)} × ${fmt((Y1+tall+3)/10)} cm · ${X.pname}`;
  const top2=v==='auto_expositor'?`frente baixa de ${fmt(Hf/10)} cm, laterais em diagonal e testeira de ${fmt(Hh/10)} cm atrás para a marca.`:v==='auto_aberta'?`topo aberto com borda de ${fmt(Rm/10)} cm dobrada para dentro (reforça e acaba a borda).`:`telhado de ${fmt(Hr/10)} cm e alça de ${fmt(Ha/10)} cm com furo para os dedos; as duas alças são coladas juntas.`;
@@ -2855,8 +2856,8 @@ function crop0(sh,[x,y,w,h],rot=0){const sw=Math.round(w*sh.px),shh=Math.round(h
 function matFrom(colCv,maskCv){const fin=S.finish,mt0=S.bgStyle==='metal',p={map:tex(colCv,true),roughness:fin==='brilho'?.32:mt0?.38:S.bgStyle==='veludo'?.95:S.bgStyle==='couro'?.62:S.bgStyle==='acetinado'?.45:.78,metalness:mt0?.55:0,envMapIntensity:fin==='brilho'?.9:mt0?1.1:.55};
  if(fin==='brilho')Object.assign(p,{clearcoat:1,clearcoatRoughness:.12});fxMat(p,colCv,maskCv);return new THREE.MeshPhysicalMaterial(p)}
 // ---------- Montagem animada: o molde 2D dobra até virar a caixa ----------
-var CAPT=null,FOLDT=1;
-const FOLDOK=['cartucho','automatico','luva','gaveta','hexagonal','livro','vitrine'];
+var CAPT=null,FOLDT=1,FOLDANG=null;
+const FOLDOK=['cartucho','automatico','auto_expositor','auto_aberta','auto_alca','luva','gaveta','hexagonal','livro','vitrine'];
 function netCap(fn,b){const[x0,y0,x1,y1]=b,px=2,cv=document.createElement('canvas');cv.width=Math.max(1,Math.ceil((x1-x0)*px));cv.height=Math.max(1,Math.ceil((y1-y0)*px));const c=cv.getContext('2d');c.setTransform(px,0,0,px,-x0*px,-y0*px);
  const rec={s:px,cut:[],fold:[],safe:[],bleed:[],glue:[],hide:true,txt:null,need:new Set()},v0=VMODE,k0=S.bleedHome;VMODE=1;S.bleedHome=true;CAPT=[];
  try{fn(vecWrap(c,rec))}finally{VMODE=v0;S.bleedHome=k0}const polys=CAPT;CAPT=null;const sh=p=>p.map(([x,y])=>[x+x0,y+y0]);
@@ -2887,7 +2888,8 @@ function netPanels(N,b,px){const[x0,y0,x1,y1]=b,W=Math.ceil((x1-x0)*px),H=Math.c
 // árvore de dobras + ângulos + ordem
 function foldPlan(NP,pose){const{P,E}=NP,big=P.filter(p=>p.area>=4),axis=f=>Math.abs(f.ux)>.999?'h':Math.abs(f.uy)>.999?'v':null;
  let ring=[];if(pose==='stand'){const G=new Map();for(const f of E){const ax=axis(f);if(!ax)continue;const k=ax==='h'?`h|${Math.round(Math.min(f.a[0],f.z[0])*2)}|${Math.round(Math.max(f.a[0],f.z[0])*2)}`:`v|${Math.round(Math.min(f.a[1],f.z[1])*2)}|${Math.round(Math.max(f.a[1],f.z[1])*2)}`;if(!G.has(k))G.set(k,[]);G.get(k).push(f)}
-  for(const g of G.values())if(g.length>ring.length||(g.length===ring.length&&g[0].len>ring[0].len))ring=g;if(ring.length<3)ring=[]}
+  for(const g of G.values())if(g.length>ring.length||(g.length===ring.length&&g[0].len>ring[0].len))ring=g;
+  if(ring.length<3&&FOLDANG&&FOLDANG.m===S.model){const G2=new Map();for(const f of E){if(axis(f)!=='v')continue;const k=Math.round(Math.max(f.a[1],f.z[1])*2);if(!G2.has(k))G2.set(k,[]);G2.get(k).push(f)}for(const g of G2.values())if(g.length>ring.length)ring=g}if(ring.length<3)ring=[]}
  const isR=new Set(ring),adj=new Map();for(const f of E){for(const[a,b]of[[f.p,f.q],[f.q,f.p]]){if(!adj.has(a))adj.set(a,[]);adj.get(a).push({to:b,f})}}
  const cand=ring.length?[...new Set(ring.flatMap(f=>[f.p,f.q]))].map(i=>P[i]):big;const root=cand.reduce((a,b)=>b.area>a.area+1e-6?b:a).id;
  const par=new Map([[root,null]]),order=[root];for(let i=0;i<order.length;i++){for(const{to,f}of adj.get(order[i])||[])if(!par.has(to)){par.set(to,{from:order[i],f});order.push(to)}}
@@ -2896,7 +2898,7 @@ function foldPlan(NP,pose){const{P,E}=NP,big=P.filter(p=>p.area>=4),axis=f=>Math
  const kids=new Map();for(const i of order)kids.set(i,[]);for(const i of order.slice(1))kids.get(par.get(i).from).push(i);
  const rb=P[root].mm,rmax=Math.max(rb[2]-rb[0],rb[3]-rb[1]),lev=new Map([[root,0]]),Fs=[];
  for(const i of order.slice(1)){const{from,f}=par.get(i),ringF=isR.has(f),l=lev.get(from)+(ringF?0:1);lev.set(i,l);const pm=P[i].mm,leaf=!kids.get(i).length,narrow=leaf&&Math.min(pm[2]-pm[0],pm[3]-pm[1])<.3*rmax;
-  const ang=ringF&&n>=3?360/n:axis(f)?90:0;Fs.push({i,from,f,ring:ringF,lev:l,leaf,ang:ang?ang+(narrow?2:0):0,narrow})}
+  let ang=ringF&&n>=3?360/n:axis(f)?90:0;if(!ringF&&FOLDANG&&FOLDANG.m===S.model)for(const[x1,y1,x2,y2,d]of FOLDANG.L){const near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<1.5;if((near(f.a,[x1,y1])&&near(f.z,[x2,y2]))||(near(f.a,[x2,y2])&&near(f.z,[x1,y1]))){ang=d;break}}Fs.push({i,from,f,ring:ringF,lev:l,leaf,ang:ang?ang+(narrow?2:0):0,narrow})}
  const ranks=[...new Set(Fs.filter(x=>!x.ring).map(x=>x.lev*2+(x.leaf?0:1)))].sort((a,b)=>a-b),r0=ring.length?.45:pose==='floor'?.3:0,span=1-r0;
  for(const x of Fs){if(x.ring){x.w=[0,.45];continue}const k=ranks.indexOf(x.lev*2+(x.leaf?0:1)),m=ranks.length,step=span/(m*.75+.25);x.w=[r0+k*step*.75,Math.min(1,r0+k*step*.75+step)]}
  const up=ring.length?(axis(ring[0])==='h'?[-1,0]:[0,-1]):[0,-1];return{root,order,par,Fs,n,up,kids}}
@@ -3068,6 +3070,14 @@ function svgText(L,n){if(!L||!L.length)return'';const f=v=>+v.toFixed(3);let def
    defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}">`+g.stops.map(([o,col])=>{const c=vcol(col);return`<stop offset="${o}" stop-color="rgb(${c.rgb.join(',')})"/>`}).join('')+'</linearGradient>';paint=`url(#${id})`}
   const op=(it.alpha??1)<1?` opacity="${f(it.alpha)}"`:'';body+=it.mode==='fill'?`<path d="${d}" fill="${paint}"${op}/>`:`<path d="${d}" fill="none" stroke="${paint}" stroke-width="${f(it.lw*Math.hypot(it.m[0],it.m[1]))}" stroke-linejoin="${it.join==='round'?'round':'miter'}"${op}/>`}
  return(defs?`<defs>${defs}</defs>`:'')+`<g id="textos-${n}" inkscape:groupmode="layer" inkscape:label="Textos em curvas ${n}">${body}</g>`}
+async function makeDxf(){const P=await vecPages(),gap=10,H=P.reduce((a,p)=>a+p.PH+gap,-gap),f=v=>(+v.toFixed(4)).toString(),O=[];
+ const L=[['CORTE',1,'CONTINUOUS'],['VINCO',5,'DASHED'],['COLA',3,'CONTINUOUS']];
+ O.push('0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$INSUNITS','70','4','9','$MEASUREMENT','70','1','0','ENDSEC','0','SECTION','2','TABLES',
+  '0','TABLE','2','LTYPE','70','2','0','LTYPE','2','CONTINUOUS','70','0','3','Contínua','72','65','73','0','40','0.0','0','LTYPE','2','DASHED','70','0','3','Tracejada (vinco)','72','65','73','2','40','6.0','49','4.0','49','-2.0','0','ENDTAB',
+  '0','TABLE','2','LAYER','70',String(L.length));for(const[n,c,t]of L)O.push('0','LAYER','2',n,'70','0','62',String(c),'6',t);O.push('0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES');
+ let y=0,n=0;for(const p of P){const rec=p.vec||{cut:[],fold:[]};for(const[lay,k]of[['CORTE','cut'],['VINCO','fold'],['COLA','glue']])for(const pl of rec[k]||[])for(let i=1;i<pl.length;i++){const a=pl[i-1],b=pl[i];if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-4)continue;
+   O.push('0','LINE','8',lay,'10',f(a[0]),'20',f(H-(y+a[1])),'30','0','11',f(b[0]),'21',f(H-(y+b[1])),'31','0');n++}y+=p.PH+gap}
+ O.push('0','ENDSEC','0','EOF');const t=O.join('\r\n')+'\r\n';return{t,n}}
 async function makeSvg(){const P=await vecPagesTxt(),FXP=fxActive()?fxPages():null,gap=10,W=Math.max(...P.map(p=>p.PW)),H=P.reduce((a,p)=>a+p.PH+gap,-gap),f=v=>+v.toFixed(3),esc=t=>String(t).replace(/[<>&"]/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[m]));
  const grp=(id,lab,k,L)=>{if(!L||!L.length)return'';const[cl,w,d]=VSTY[k];return`<g id="${id}" inkscape:groupmode="layer" inkscape:label="${lab}" fill="none" stroke="rgb(${cl.join(',')})" stroke-width="${w}"${d?` stroke-dasharray="${d.join(' ')}"`:''}>`+L.map(pl=>`<polyline points="${pl.map(q=>f(q[0])+','+f(q[1])).join(' ')}"/>`).join('')+'</g>'};
  let y=0,body='';P.forEach((p,i)=>{const rec=p.vec||{cut:[],fold:[],safe:[],bleed:[]},n=i+1;
@@ -3120,6 +3130,7 @@ async function outPro(kind){if(kind==='pdf'&&!window.jspdf){try{msg.textContent=
   await saveOut(dl,{filename:base+(kind==='pdf'?' grafica.pdf':' vetorial.svg'),data});msg.textContent=(kind==='pdf'?'PDF para gráfica salvo: cada folha tem a arte e, em seguida, a faca em vetor.':'SVG salvo: arte, corte, vinco e marcas em camadas separadas.')+(S.vText?(tf?' '+tf:' Os textos foram em curvas (vetor).'):'')}
  catch(e){msg.textContent=e&&e.code==='declined'?'Cancelado.':'Não foi possível gerar o arquivo.';console.error(e)}}
 $('pdfPro').addEventListener('click',()=>outPro('pdf'));$('svgOut').addEventListener('click',()=>outPro('svg'));
+$('dxfOut').addEventListener('click',async()=>{const V=showVal();if(V.E.length){msg.textContent='Não gerei o arquivo: '+V.E[0];return}try{msg.textContent='Gerando DXF…';await new Promise(r=>setTimeout(r,30));const{t,n}=await makeDxf(),base=`Caixa ${CATS[S.cat].n} ${(S.b1+' '+S.b2).trim()}${S.name.trim()?' '+S.name.trim():''}`.replace(/[^\p{L}\p{N} ._-]/gu,'');await saveOut(dl,{filename:base+' faca.dxf',data:new Blob([t],{type:'application/dxf'})});msg.textContent=`DXF salvo: ${n.toLocaleString('pt-BR')} linhas em milímetros, camadas CORTE (vermelho), VINCO (azul tracejado) e COLA (verde).`}catch(e){msg.textContent=e&&e.code==='declined'?'Cancelado.':'Não foi possível gerar o DXF.';console.error(e)}});
 }
 async function saveOut(dl,o){if(dl&&dl.save)return dl.save(o);const b=o.data instanceof Blob?o.data:new Blob([o.data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=o.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return{status:'saved'}}
 </script>
