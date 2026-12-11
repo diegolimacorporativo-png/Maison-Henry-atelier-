@@ -5,7 +5,7 @@ URL='http://localhost:8765/'
 R=[]
 def ok(n,c,i=''):
     R.append((n,bool(c)));print(('PASSOU ' if c else 'FALHOU ')+n+(' — '+str(i) if i!='' else ''))
-UXJS=open('/home/claude/mh/wz/ux.py').read().split('JS=r"""')[1].split('"""')[0]
+UX_SOURCE=open(__file__.replace('teste_etapa6.py','auditoria_celular.py'),encoding='utf-8').read()\nUXJS=re.search(r'JS=r"""(.*?)"""',UX_SOURCE,re.S).group(1)
 with sync_playwright() as p:
     for w,h,nome in [(390,844,'celular'),(768,1024,'tablet'),(1300,900,'computador')]:
         b=p.chromium.launch();pg=b.new_page(viewport={'width':w,'height':h},is_mobile=w<800,has_touch=w<800);pg.goto(URL);pg.wait_for_function('window.__HA')
