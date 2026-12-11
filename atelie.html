@@ -2945,7 +2945,7 @@ function edSet(f){const it=ED.items[ED.sel];if(!it)return;f(it);edApply(it);edUI
  let dn=null;$('c3').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});
  $('c3').addEventListener('pointerup',e=>{if(VIEW!=='ed3'||!dn||!R3||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const r=$('c3').getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,R3.cam);
   const hit=rc.intersectObjects(ED.items.map(i=>i.root),true)[0];if(!hit)return;const i=ED.items.findIndex(it=>{for(let q=hit.object;q;q=q.parent)if(q===it.root)return true;return false});if(i>=0&&i!==ED.sel)edSel(i)});
- edUI();edInitPersistence()})();
+ edUI();setTimeout(edInitPersistence,0)})();
 
 
 // ===== Persistência local do Editor 3D (schema versionado) =====
