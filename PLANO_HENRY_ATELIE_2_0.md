@@ -186,3 +186,12 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 - [x] Atualizar `ARQUITETURA.md` após concluir o inventário detalhado do editor 3D.
 
 **Limite desta auditoria:** o código e os scripts foram inspecionados no GitHub. Os executores foram corrigidos e preparados, mas a bateria ainda não foi executada nesta sessão. A montagem física de peças também não foi validada.
+
+
+### Evolução do gerador de fechamentos (branch de auditoria)
+
+- [x] Seletor entre rosca, pressão e rosca + O-ring visual.
+- [x] Presets dimensionais M18 × 2, M20 × 2 e M24 × 3 como referências nominais não certificadas.
+- [x] Teste E2E estendido para verificar os três modos e o carregamento do preset.
+- [ ] Executar teste no Chromium e validar visualmente as geometrias.
+- [ ] Conferir exportações em fatiador e testar protótipos físicos; não declarar vedação ou encaixe industrial sem essa validação.
