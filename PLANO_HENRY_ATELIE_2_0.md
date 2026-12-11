@@ -146,12 +146,12 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 ## 6. Próximas tarefas imediatas
 
 - [x] Atualizar `ARQUITETURA.md` com a estrutura real (`index.html` + `atelie.html`).
-- [ ] Inspecionar os módulos e pontos de entrada do editor 3D atual.
+- [x] Inspecionar os módulos e pontos de entrada do editor 3D atual.
 - [x] Corrigir `testes/run_all.sh` e `testes/rodar_todos.sh` para usar a pasta `testes/`; criar servidor local com as rewrites da Vercel.
 - [ ] Verificar dependências Playwright/Chromium e documentar instalação reproduzível.
 - [ ] Executar bateria completa e separar falhas reais de falhas ambientais.
 - [x] Criar `MAPA_MOTOR_3D.md` com o fluxo de renderização, frascos, tampas, Editor 3D, moldes, exportação P3 e persistência.
-- [x] Definir teste E2E para abrir, alterar, salvar e reabrir uma cena 3D (`testes/teste_persistencia_editor_3d.py`).
+- [x] Definir teste E2E para criar, alterar, salvar, abrir cena nomeada e recuperar após reload (`testes/teste_persistencia_editor_3d.py`).
 - [ ] Executar o novo teste E2E e a bateria de regressão no Chromium.
 
 ## 7. Regras de segurança da evolução
