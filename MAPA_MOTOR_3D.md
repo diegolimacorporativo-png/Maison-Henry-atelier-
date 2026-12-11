@@ -99,7 +99,7 @@ O catálogo de animais tem 12 arquivos GLB em `assets/modelos/`: águia, cavalo,
 
 ## 5. Editor 3D de composição
 
-O estado `ED` contém `items`, `sel` e `seq`. Cada item tem nome, raiz Three.js, posição, rotação, escala, material e cor.
+O estado `ED` contém `items`, `sel` e `seq`. Cada item tem nome, raiz Three.js, posição, rotação, escala, material, cor e visibilidade. A hierarquia permite selecionar, renomear, ocultar/exibir e excluir cada objeto individualmente.
 
 | Função | Responsabilidade |
 |---|---|
@@ -111,12 +111,13 @@ O estado `ED` contém `items`, `sel` e `seq`. Cada item tem nome, raiz Three.js,
 | `edScene()` | Clona os objetos para exportação |
 | `edImport(files)` | Importa STL/OBJ/GLB/GLTF e cena portátil JSON `.henry3d.json` |
 | `edAddPrim()`, `edAddCap()` | Adiciona primitivas e tampa |
-| `edSet()`, `edSel()`, `edUI()` | Atualização de propriedades e seleção |
+| `edSet()`, `edSel()`, `edUI()` | Atualização de propriedades, seleção e hierarquia de objetos |
+| `edDeleteItem()` | Exclui uma peça individual e corrige o índice de seleção |
 | `edSceneRecord()`, `edRestoreRecord()` | Serialização/restauração versionada da cena Three.js |
 | `edExportJson()` | Exporta a cena completa como arquivo JSON portátil (`.henry3d.json`) |
 | `P3.save()` / `P3.report()` | Exportação e relatório da cena |
 
-**Correção implementada na branch de trabalho:** o Editor 3D agora serializa a árvore Three.js de cada peça (`Object3D.toJSON`) e guarda a cena em IndexedDB, com schema `henry-atelier-3d-scene` versão 1. Há recuperação automática após recarregar a página e salvamento manual de cenas nomeadas, com abrir/excluir. As transformações, seleção, nome, acabamento e cor são armazenados; os materiais originais são preservados separadamente dos acabamentos aplicados pelo editor. O armazenamento 3D é independente de `atelie_projetos_v1`, portanto não altera o formato dos projetos 2D. **Exportação portátil implementada na branch:** o botão “Exportar cena (.json)” gera um arquivo `.henry3d.json` com schema/version, transformações, materiais, cores e árvore de objetos. O mesmo arquivo pode ser importado pelo seletor “Abrir modelo / cena JSON”; a importação restaura a cena e atualiza a recuperação automática local. O formato portátil de cena é separado do backup JSON antigo de embalagens. **Limites:** IndexedDB pertence ao navegador/aparelho; não há sincronização em nuvem. A regressão E2E cobre o ciclo exportar/importar e recuperação, mas ainda precisa ser rodada em Chromium.
+**Correção implementada na branch de trabalho:** o Editor 3D agora serializa a árvore Three.js de cada peça (`Object3D.toJSON`) e guarda a cena em IndexedDB, com schema `henry-atelier-3d-scene` versão 1. Há recuperação automática após recarregar a página e salvamento manual de cenas nomeadas, com abrir/excluir. As transformações, seleção, nome, visibilidade, acabamento e cor são armazenados; os materiais originais são preservados separadamente dos acabamentos aplicados pelo editor. O armazenamento 3D é independente de `atelie_projetos_v1`, portanto não altera o formato dos projetos 2D. **Exportação portátil implementada na branch:** o botão “Exportar cena (.json)” gera um arquivo `.henry3d.json` com schema/version, transformações, materiais, cores e árvore de objetos. O mesmo arquivo pode ser importado pelo seletor “Abrir modelo / cena JSON”; a importação restaura a cena e atualiza a recuperação automática local. O formato portátil de cena é separado do backup JSON antigo de embalagens. **Limites:** IndexedDB pertence ao navegador/aparelho; não há sincronização em nuvem. A regressão E2E cobre o ciclo exportar/importar e recuperação, mas ainda precisa ser rodada em Chromium.
 
 ## 6. Exportação e validação de fabricação — P3
 
@@ -177,7 +178,7 @@ Cada extração deve manter uma API explícita e ser seguida pela bateria de reg
 - Abrir e alternar entre todas as vistas sem erros JavaScript.
 - Verificar renderer único, resize, retorno de aba e liberação de geometrias/texturas.
 - Conferir dimensões em mm antes e depois de importar/exportar.
-- Salvar/reabrir cena do Editor 3D com várias peças, transformações e materiais (coberto por `testes/teste_persistencia_editor_3d.py`; execução pendente).
+- Salvar/reabrir cena do Editor 3D com várias peças, transformações, materiais, visibilidade e hierarquia (coberto por `testes/teste_persistencia_editor_3d.py`; execução pendente).
 - Importar GLB, GLTF, OBJ e STL; validar arquivos inválidos e limites de tamanho.
 - Exportar STL/OBJ/3MF/GLB e reabrir os arquivos em ferramentas externas.
 - Testar tampa/frascos e encaixes com tolerâncias positivas/negativas.
