@@ -42,6 +42,20 @@ with sync_playwright() as p:
     assert 'Par criado' in page.locator('#edThreadMsg').inner_text()
     assert page.locator('#edList button[data-i]').count() >= 3
 
+    # Testa fechamento por pressão, rosca com O-ring e preset dimensional.
+    page.locator("#edClosureType").select_option("pressure")
+    page.click("#edMakeThread")
+    page.wait_for_function("document.querySelector('#edThreadMsg').textContent.includes('pressão criado')")
+    assert "Gargalo para pressão" in page.locator("#edList").inner_text()
+    page.locator("#edClosureType").select_option("threadSeal")
+    page.click("#edMakeThread")
+    page.wait_for_function("document.querySelector('#edList').textContent.includes('Anel O-ring')")
+    assert "O-ring" in page.locator("#edThreadMsg").inner_text()
+    page.locator("#edClosureType").select_option("thread")
+    page.locator("#edThreadPreset").select_option("m20x2")
+    assert page.locator("#edThreadNeckD").input_value() == "20"
+    assert page.locator("#edThreadPitch").input_value() == "2"
+
     # Salva também uma cópia nomeada na biblioteca local de cenas.
     page.locator("#edSceneName").fill("Teste persistência 3D")
     page.click("#edSceneSave")
