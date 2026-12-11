@@ -103,10 +103,10 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 2. Separar cena, câmera, luzes, materiais, seleção e controles em módulos.
 3. Definir sistema único de unidades: milímetros no domínio, conversão explícita para unidades da cena.
 4. Implementar árvore de objetos e transformações numéricas.
-5. Adicionar salvamento/restauração de cena sem quebrar projetos existentes. **Implementado na branch:** IndexedDB schema v1, autosave, recuperação após reload e cenas nomeadas.
+5. Adicionar salvamento/restauração de cena sem quebrar projetos existentes. **Implementado na branch:** IndexedDB schema v1, autosave, recuperação após reload, cenas nomeadas e exportação/importação portátil `.henry3d.json`.
 6. Garantir operação em celular, tablet e desktop.
 
-**Critério de aceite:** abrir, editar, salvar, fechar e reabrir um projeto 3D com dimensões idênticas; testes de regressão aprovados.
+**Critério de aceite:** abrir, editar, salvar, fechar e reabrir um projeto 3D com dimensões idênticas; exportar/importar cena em outro aparelho; testes de regressão aprovados.
 
 ### Fase 3 — Frascos, tampas e encaixes
 1. Biblioteca paramétrica de frascos: cilíndrico, retangular, oval, quadrado, facetado e formatos especiais.
@@ -151,7 +151,8 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 - [ ] Verificar dependências Playwright/Chromium e documentar instalação reproduzível.
 - [ ] Executar bateria completa e separar falhas reais de falhas ambientais.
 - [x] Criar `MAPA_MOTOR_3D.md` com o fluxo de renderização, frascos, tampas, Editor 3D, moldes, exportação P3 e persistência.
-- [x] Definir teste E2E para criar, alterar, salvar, abrir cena nomeada e recuperar após reload (`testes/teste_persistencia_editor_3d.py`).
+- [x] Definir teste E2E para criar, alterar, salvar, abrir cena nomeada, exportar/importar JSON e recuperar após reload (`testes/teste_persistencia_editor_3d.py`).
+- [x] Implementar arquivo portátil de cena `.henry3d.json` sem alterar o backup antigo de embalagens.
 - [ ] Executar o novo teste E2E e a bateria de regressão no Chromium.
 
 ## 7. Regras de segurança da evolução
