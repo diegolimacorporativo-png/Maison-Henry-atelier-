@@ -195,3 +195,13 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 - [x] Teste E2E estendido para verificar os três modos e o carregamento do preset.
 - [ ] Executar teste no Chromium e validar visualmente as geometrias.
 - [ ] Conferir exportações em fatiador e testar protótipos físicos; não declarar vedação ou encaixe industrial sem essa validação.
+
+
+### Verificação geométrica dos fechamentos
+
+- [x] Corrigir o raio de raiz da rosca interna para considerar altura do filete e folga radial.
+- [x] Verificar analiticamente as duas folgas radiais teóricas do par roscado antes da criação.
+- [x] Calcular e exibir a interferência nominal do encaixe por pressão.
+- [x] Ampliar o E2E com as relações dimensionais esperadas e manter o cubo como peça selecionada nas verificações de persistência.
+- [ ] Executar E2E em Chromium; não foi localizado workflow de CI executado para este commit.
+- [ ] Inspecionar malhas exportadas no fatiador e testar protótipos físicos.
