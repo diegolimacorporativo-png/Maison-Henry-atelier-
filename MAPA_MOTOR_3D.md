@@ -114,7 +114,7 @@ O estado `ED` contém `items`, `sel` e `seq`. Cada item tem nome, raiz Three.js,
 | `edSet()`, `edSel()`, `edUI()` | Atualização de propriedades e seleção |
 | `P3.save()` / `P3.report()` | Exportação e relatório da cena |
 
-**Achado crítico:** `ED` é um estado em memória. A auditoria não encontrou serialização de `ED.items` para `localStorage`, backup de projetos ou restauração. Ao recarregar a página, a composição do Editor 3D pode ser perdida. Isso deve ser uma das primeiras correções do Laboratório 3D, com schema versionado e sem alterar o formato dos projetos 2D existentes.
+**Correção implementada na branch de trabalho:** o Editor 3D agora serializa a árvore Three.js de cada peça (`Object3D.toJSON`) e guarda a cena em IndexedDB, com schema `henry-atelier-3d-scene` versão 1. Há recuperação automática após recarregar a página e salvamento manual de cenas nomeadas, com abrir/excluir. As transformações, seleção, nome, acabamento e cor são armazenados; os materiais originais são preservados separadamente dos acabamentos aplicados pelo editor. O armazenamento 3D é independente de `atelie_projetos_v1`, portanto não altera o formato dos projetos 2D. **Limite:** IndexedDB pertence ao navegador/aparelho; ainda não é sincronização em nuvem nem parte do backup JSON antigo. A execução E2E foi adicionada, mas ainda precisa ser rodada em Chromium.
 
 ## 6. Exportação e validação de fabricação — P3
 
@@ -152,7 +152,7 @@ O cálculo usa malha volumétrica/SDF e resolução ajustável. O custo de memó
 - `atelie_projetos_v1` armazena projetos de embalagem com nome, data e estado.
 - `atelie_hist_v1` mantém versões recentes.
 - Backup JSON exporta estado atual e projetos.
-- `ED` e a cena 3D de composição não foram encontrados no mesmo mecanismo de persistência.
+- O Editor 3D usa IndexedDB (`henry_atelie_3d`, store `scenes`) com autosave e cenas nomeadas; projetos de embalagem continuam em `localStorage`.
 
 A camada de persistência futura deve oferecer uma interface independente do navegador e suportar migrações. Nesta fase, manter armazenamento local; nuvem e autenticação ficam para etapa posterior.
 
@@ -175,7 +175,7 @@ Cada extração deve manter uma API explícita e ser seguida pela bateria de reg
 - Abrir e alternar entre todas as vistas sem erros JavaScript.
 - Verificar renderer único, resize, retorno de aba e liberação de geometrias/texturas.
 - Conferir dimensões em mm antes e depois de importar/exportar.
-- Salvar/reabrir cena do Editor 3D com várias peças, transformações e materiais.
+- Salvar/reabrir cena do Editor 3D com várias peças, transformações e materiais (coberto por `testes/teste_persistencia_editor_3d.py`; execução pendente).
 - Importar GLB, GLTF, OBJ e STL; validar arquivos inválidos e limites de tamanho.
 - Exportar STL/OBJ/3MF/GLB e reabrir os arquivos em ferramentas externas.
 - Testar tampa/frascos e encaixes com tolerâncias positivas/negativas.
@@ -189,7 +189,8 @@ Cada extração deve manter uma API explícita e ser seguida pela bateria de reg
 - [x] Mapeadas as famílias de frascos, tampas, animais, editor e moldes.
 - [x] Mapeada a pipeline de exportação P3.
 - [x] Confirmado armazenamento de projetos de embalagem.
-- [x] Identificado que o estado do Editor 3D não está serializado no mecanismo de projetos observado.
+- [x] Identificada a ausência original de persistência do Editor 3D.
+- [x] Implementados autosave local em IndexedDB, recuperação após reload e cenas nomeadas (schema v1).
 - [ ] Executar os testes no navegador e registrar baseline real.
 - [ ] Validar arquivos exportados em fatiadores externos.
 - [ ] Validar encaixes e protótipos fisicamente.
