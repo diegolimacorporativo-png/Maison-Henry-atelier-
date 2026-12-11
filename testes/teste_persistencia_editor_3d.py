@@ -1,0 +1,42 @@
+# Regressão E2E: salvamento automático e recuperação de cenas do Editor 3D.
+from playwright.sync_api import sync_playwright
+
+URL = "http://localhost:8765/"
+errors = []
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto(URL)
+    page.wait_for_function("window.__HA", timeout=30000)
+    page.wait_for_timeout(500)
+
+    # Abre o Editor 3D e cria uma peça com posição diferente de zero.
+    page.evaluate("document.querySelector('[data-v=\\\"ed3d\\\"]').click()")
+    page.wait_for_timeout(500)
+    page.click('#edPrim button[data-p="cubo"]')
+    page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
+    page.locator("#edPx").fill("37")
+    page.locator("#edPx").dispatch_event("change")
+    page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
+
+    # Salva também uma cópia nomeada na biblioteca local de cenas.
+    page.locator("#edSceneName").fill("Teste persistência 3D")
+    page.click("#edSceneSave")
+    page.wait_for_function("document.querySelector('#edSaved').textContent.includes('Teste persistência 3D')", timeout=15000)
+
+    # A recarga deve reconstruir o objeto e suas transformações.
+    page.reload()
+    page.wait_for_function("window.__HA", timeout=30000)
+    page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('recuperada automaticamente')", timeout=20000)
+    page.evaluate("document.querySelector('[data-v=\\\"ed3d\\\"]').click()")
+    page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
+    restored_x = page.locator("#edPx").input_value()
+    assert restored_x == "37", f"posição X não foi recuperada: {restored_x!r}"
+
+    # Confirma que a cena nomeada também continua disponível depois do reload.
+    page.wait_for_function("document.querySelector('#edSaved').textContent.includes('Teste persistência 3D')")
+    assert not errors, f"erros JavaScript: {errors[:3]}"
+    print("PASSOU: cena 3D recuperada após reload, posição preservada e cena nomeada listada.")
+    browser.close()
