@@ -39,7 +39,8 @@ with sync_playwright() as p:
     # Gerador paramétrico: cria gargalo e tampa como objetos independentes.
     page.click('#edMakeThread')
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Gargalo roscado') && document.querySelector('#edList').textContent.includes('Tampa roscada')")
-    assert 'Par criado' in page.locator('#edThreadMsg').inner_text()
+    assert 'Par roscado criado' in page.locator('#edThreadMsg').inner_text()
+    assert 'Folga radial teórica nos flancos: 0,25 mm' in page.locator('#edThreadMsg').inner_text()
     assert page.locator('#edList button[data-i]').count() >= 3
 
     # Testa fechamento por pressão, rosca com O-ring e preset dimensional.
@@ -47,10 +48,12 @@ with sync_playwright() as p:
     page.click("#edMakeThread")
     page.wait_for_function("document.querySelector('#edThreadMsg').textContent.includes('pressão criado')")
     assert "Gargalo para pressão" in page.locator("#edList").inner_text()
+    assert "interferência geométrica nominal do ressalto: 0,04 mm" in page.locator("#edThreadMsg").inner_text()
     page.locator("#edClosureType").select_option("threadSeal")
     page.click("#edMakeThread")
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Anel O-ring')")
     assert "O-ring" in page.locator("#edThreadMsg").inner_text()
+    assert "canal, compressão e vedação não são calculados" in page.locator("#edThreadMsg").inner_text()
     page.locator("#edClosureType").select_option("thread")
     page.locator("#edThreadPreset").select_option("m20x2")
     assert page.locator("#edThreadNeckD").input_value() == "20"
