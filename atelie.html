@@ -2926,27 +2926,34 @@ function buildEdView(){const wrap=new THREE.Group(),scn=new THREE.Group();wrap.a
 function edBuildThreadPair(){
  const val=id=>Number($(id).value),D=val('edThreadNeckD'),NH=val('edThreadNeckH'),CH=val('edThreadCapH'),pitch=val('edThreadPitch'),th=val('edThreadHeight'),clear=val('edThreadClearance'),wall=val('edThreadWall'),type=$('edClosureType').value,msg=$('edThreadMsg');
  const vals=[D,NH,CH,clear,wall];if(vals.some(v=>!Number.isFinite(v))||D<8||D>40||NH<6||NH>35||CH<8||CH>40||clear<.1||clear>.8||wall<1||wall>3.5||(type!=='pressure'&&(!Number.isFinite(pitch)||!Number.isFinite(th)||pitch<.8||pitch>4||th<.3||th>1.5))){msg.textContent='Revise os valores: há medidas fora dos limites permitidos.';return}
- const G=THREE,neckR=D/2,neckWall=Math.min(1.5,Math.max(.8,D*.055)),innerR=neckR+clear,capOuterR=innerR+wall,capTop=Math.max(1.2,Math.min(3,wall*.9)),base=ED.items.length?Math.max(...ED.items.map(it=>edBox(it).max.x))+capOuterR+8:0;
- const tube=(radius,t,material,y)=>{const g=new G.TorusGeometry(radius,t,12,96);g.rotateX(Math.PI/2);const m=new G.Mesh(g,material);m.position.y=y;m.castShadow=true;return m};
+ const G=THREE,neckR=D/2,neckWall=Math.min(1.5,Math.max(.8,D*.055),neckR-1),pressure=type==='pressure',thread= !pressure,threadBoreR=neckR+th+clear,boreR=thread?threadBoreR:neckR+clear,capOuterR=boreR+wall,capTop=Math.max(1.2,Math.min(3,wall*.9)),base=ED.items.length?Math.max(...ED.items.map(it=>edBox(it).max.x))+capOuterR+8:0;
+ const torus=(radius,t,material,y)=>{const g=new G.TorusGeometry(radius,t,12,96);g.rotateX(Math.PI/2);const m=new G.Mesh(g,material);m.position.y=y;m.castShadow=true;return m};
  const neck=new G.Group(),cap=new G.Group(),neckMat=new G.MeshStandardMaterial({color:0xd7d2c8,roughness:.48}),threadMat=new G.MeshStandardMaterial({color:0xc9a45b,metalness:.55,roughness:.32}),rubber=new G.MeshStandardMaterial({color:0x252525,roughness:.9});
  const ng=new G.LatheGeometry([[Math.max(1,neckR-neckWall),0],[neckR,0],[neckR,NH],[Math.max(1,neckR-neckWall),NH],[Math.max(1,neckR-neckWall),0]].map(v=>new G.Vector2(v[0],v[1])),96),nm=new G.Mesh(ng,neckMat);nm.castShadow=true;neck.add(nm);
- const profile=[[innerR,0],[capOuterR,0],[capOuterR,CH],[0,CH],[0,CH-capTop],[innerR,CH-capTop],[innerR,0]],cg=new G.LatheGeometry(profile.map(v=>new G.Vector2(v[0],v[1])),96),cm=new G.Mesh(cg,capMaterial('ouro'));cm.castShadow=true;cap.add(cm);
- let capStart=0;
- if(type==='pressure'){
-  const bead=Math.min(.45,clear*.8);neck.add(tube(neckR+bead/2,.28,threadMat,NH-2.2));capStart=NH-CH+2;cap.add(tube(innerR-bead/2,.22,capMaterial('ouro'),CH-4.2));
-  msg.textContent='Encaixe por pressão criado. Folga radial nominal: '+fmt(clear)+' mm; ressaltos simplificados. Teste inserção e extração no material final.';
+ const profile=[[boreR,0],[capOuterR,0],[capOuterR,CH],[0,CH],[0,CH-capTop],[boreR,CH-capTop],[boreR,0]],cg=new G.LatheGeometry(profile.map(v=>new G.Vector2(v[0],v[1])),96),cm=new G.Mesh(cg,capMaterial('ouro'));cm.castShadow=true;cap.add(cm);
+ let capStart=0,report='';
+ if(pressure){
+  const beadH=clear*.75,lipH=clear*.4,interference=beadH+lipH-clear;
+  neck.add(torus(neckR+beadH/2,beadH/2,threadMat,NH-2.2));
+  capStart=NH-CH+2;
+  cap.add(torus(boreR-lipH/2,lipH/2,capMaterial('ouro'),CH-4.2));
+  report='Folga do corpo: '+fmt(clear)+' mm · interferência geométrica nominal do ressalto: '+fmt(interference)+' mm. Flexibilidade do material não simulada.';
+  msg.textContent='Encaixe por pressão criado. '+report;
  }else{
   const span=Math.min(NH-3,CH-3);if(span<pitch*1.5){msg.textContent='A altura útil é curta para esta rosca. Aumente o gargalo/tampa ou reduza o passo.';return}
   if(2*th+clear>=D*.22){msg.textContent='O filete está grande em relação ao gargalo. Reduza a altura do filete.';return}
+  const maleCrest=neckR+th,femaleRoot=boreR,femaleCrest=boreR-th,crestToRoot=femaleRoot-maleCrest,rootToCrest=femaleCrest-neckR;
+  if(Math.abs(crestToRoot-clear)>.001||Math.abs(rootToCrest-clear)>.001||wall<1){msg.textContent='Falha na verificação dimensional da rosca. Nenhuma peça foi criada.';return}
   const steps=Math.max(96,Math.ceil(span/pitch*64)),helix=(radius,y0)=>{const pts=[];for(let i=0;i<=steps;i++){const q=i/steps,y=y0+span*q,ang=2*Math.PI*span*q/pitch;pts.push(new G.Vector3(Math.cos(ang)*radius,y,Math.sin(ang)*radius))}return new G.TubeGeometry(new G.CatmullRomCurve3(pts),steps,th/2,10,false)};
   const male=new G.Mesh(helix(neckR+th/2,NH-span-2),threadMat);male.castShadow=true;neck.add(male);
-  const female=new G.Mesh(helix(innerR-th/2,1),capMaterial('ouro'));female.castShadow=true;cap.add(female);capStart=NH-span-3;
-  msg.textContent='Par roscado criado: Ø '+fmt(D)+' mm · passo '+fmt(pitch)+' mm · folga radial '+fmt(clear)+' mm.';
-  if(type==='threadSeal'){const ring=new G.Group();ring.add(tube(neckR+.45,.65,rubber,0));edAdd(ring,'Anel O-ring (referência)',{at:[base,NH-.7,0],mat:'original'});msg.textContent+=' O-ring visual separado adicionado. Canal e compressão não são calculados.'}
+  const female=new G.Mesh(helix(boreR-th/2,1),steps?capMaterial('ouro'):capMaterial('ouro'));female.castShadow=true;cap.add(female);capStart=NH-span-3;
+  report='Folga radial teórica nos flancos: '+fmt(clear)+' mm · parede nominal da tampa: '+fmt(wall)+' mm.';
+  msg.textContent='Par roscado criado. '+report;
+  if(type==='threadSeal'){const ring=new G.Group();ring.add(torus(neckR+.45,.65,rubber,0));edAdd(ring,'Anel O-ring (referência)',{at:[base,NH-.7,0],mat:'original'});msg.textContent+=' O-ring visual separado adicionado; canal, compressão e vedação não são calculados.'}
  }
- edAdd(neck,type==='pressure'?'Gargalo para pressão':'Gargalo roscado',{at:[base,0,0],mat:'original'});
- edAdd(cap,type==='pressure'?'Tampa de pressão':'Tampa roscada',{at:[base,capStart,0],mat:'original'});
- msg.textContent+=' Exporte as peças separadamente para prototipagem; geometria ainda não validada para fabricação.';
+ edAdd(neck,pressure?'Gargalo para pressão':'Gargalo roscado',{at:[base,0,0],mat:'original'});
+ edAdd(cap,pressure?'Tampa de pressão':'Tampa roscada',{at:[base,capStart,0],mat:'original'});
+ msg.textContent+=' Peças separadas para inspeção. Validação de impressão, resistência e montagem física ainda necessária.';
  edView();edQueueAutoSave();
 }
 function edSel(i){ED.sel=i;edUI();edView();edQueueAutoSave()}
