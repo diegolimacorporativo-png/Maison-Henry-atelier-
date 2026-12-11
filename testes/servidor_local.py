@@ -4,13 +4,13 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 import argparse, os
 
-ROUTES = {"/criar","/biblioteca","/rotulos","/tampas","/animais","/editor-3d","/molde","/conferir","/projetos","/como-montar"}
+HOME_MODE = False\n\nROUTES = {"/criar","/biblioteca","/rotulos","/tampas","/animais","/editor-3d","/molde","/conferir","/projetos","/como-montar"}
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed=urlsplit(self.path)
         path=parsed.path.rstrip("/") or "/"
-        if path in ROUTES:
+        if path == "/" and not HOME_MODE:\n            self.path = "/atelie.html"\n        elif path in ROUTES:
             self.path="/atelie.html"+(("?"+parsed.query) if parsed.query else "")
         elif path=="/inicio":
             self.path="/"
