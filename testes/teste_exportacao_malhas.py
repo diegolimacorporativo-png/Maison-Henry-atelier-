@@ -11,7 +11,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(URL)
     page.wait_for_function("window.__HA", timeout=30000)
-    page.evaluate("window.__HA.sg('ed3d');document.querySelector('[data-g=\\\"ed3d\\\"]').click()")
+    page.evaluate("window.__HA.sg('ed3d')")
     page.wait_for_timeout(500)
     page.evaluate("window.__HA.edAddPrim('cubo')")
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
