@@ -1,7 +1,7 @@
 # Etapa 7: gera amostras reais de todos os modelos e confere as medidas dentro dos arquivos
 import re, zlib, json, os, xml.etree.ElementTree as ET
 from playwright.sync_api import sync_playwright
-URL='http://localhost:8765/';OUT='/home/claude/amostras'
+URL='http://localhost:8765/';OUT=os.environ.get('HA_TEST_OUTPUT','/tmp/henry-atelier-amostras')\nos.makedirs(OUT,exist_ok=True)
 MODELS=[('cartucho','Cartucho',"dh:11.5,dw:5.8,dd:3.6"),('cilindrica','Cilindrica',"cd:6,ch:10,clh:3"),('rigida','Rigida',"rl:12,rw:8,rh:5"),('luva','Luva',"rl:10,rw:7,rh:4"),('gaveta','Gaveta',"rl:10,rw:7,rh:4"),('travesseiro','Travesseiro',"rl:10,rw:7,rh:4"),('hexagonal','Hexagonal',"rl:6,rw:6,rh:10"),('livro','Caixa livro',"rl:12,rw:8,rh:4"),('vitrine','Vitrine',"rl:12,rw:8,rh:4"),('automatico','Fundo automatico',"rl:11.5,rw:5.8,rh:3.6")]
 def bbox(pls):
     xs=[x for pl in pls for x,y in pl];ys=[y for pl in pls for x,y in pl];return (min(xs),min(ys),max(xs),max(ys))
