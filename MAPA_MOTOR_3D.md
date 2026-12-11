@@ -109,12 +109,14 @@ O estado `ED` contém `items`, `sel` e `seq`. Cada item tem nome, raiz Three.js,
 | `edBox()` | Calcula bounding box do item |
 | `buildEdView()` | Monta cena, grade e caixa de seleção |
 | `edScene()` | Clona os objetos para exportação |
-| `edImport(files)` | Importa STL/OBJ/GLB/GLTF |
+| `edImport(files)` | Importa STL/OBJ/GLB/GLTF e cena portátil JSON `.henry3d.json` |
 | `edAddPrim()`, `edAddCap()` | Adiciona primitivas e tampa |
 | `edSet()`, `edSel()`, `edUI()` | Atualização de propriedades e seleção |
+| `edSceneRecord()`, `edRestoreRecord()` | Serialização/restauração versionada da cena Three.js |
+| `edExportJson()` | Exporta a cena completa como arquivo JSON portátil (`.henry3d.json`) |
 | `P3.save()` / `P3.report()` | Exportação e relatório da cena |
 
-**Correção implementada na branch de trabalho:** o Editor 3D agora serializa a árvore Three.js de cada peça (`Object3D.toJSON`) e guarda a cena em IndexedDB, com schema `henry-atelier-3d-scene` versão 1. Há recuperação automática após recarregar a página e salvamento manual de cenas nomeadas, com abrir/excluir. As transformações, seleção, nome, acabamento e cor são armazenados; os materiais originais são preservados separadamente dos acabamentos aplicados pelo editor. O armazenamento 3D é independente de `atelie_projetos_v1`, portanto não altera o formato dos projetos 2D. **Limites:** IndexedDB pertence ao navegador/aparelho; ainda não é sincronização em nuvem e as cenas 3D ainda não entram no backup JSON antigo de embalagens. A execução E2E foi adicionada, mas ainda precisa ser rodada em Chromium.
+**Correção implementada na branch de trabalho:** o Editor 3D agora serializa a árvore Three.js de cada peça (`Object3D.toJSON`) e guarda a cena em IndexedDB, com schema `henry-atelier-3d-scene` versão 1. Há recuperação automática após recarregar a página e salvamento manual de cenas nomeadas, com abrir/excluir. As transformações, seleção, nome, acabamento e cor são armazenados; os materiais originais são preservados separadamente dos acabamentos aplicados pelo editor. O armazenamento 3D é independente de `atelie_projetos_v1`, portanto não altera o formato dos projetos 2D. **Exportação portátil implementada na branch:** o botão “Exportar cena (.json)” gera um arquivo `.henry3d.json` com schema/version, transformações, materiais, cores e árvore de objetos. O mesmo arquivo pode ser importado pelo seletor “Abrir modelo / cena JSON”; a importação restaura a cena e atualiza a recuperação automática local. O formato portátil de cena é separado do backup JSON antigo de embalagens. **Limites:** IndexedDB pertence ao navegador/aparelho; não há sincronização em nuvem. A regressão E2E cobre o ciclo exportar/importar e recuperação, mas ainda precisa ser rodada em Chromium.
 
 ## 6. Exportação e validação de fabricação — P3
 
