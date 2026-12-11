@@ -1,0 +1,181 @@
+# Mapa técnico do motor 3D — Henry Ateliê
+
+**Referência auditada:** branch `chore/henry-atelier-2-0-phase-1-audit`  
+**Arquivo principal:** `atelie.html`  
+**Biblioteca:** Three.js r128, carregada sob demanda por `js/carregador.js`  
+**Unidade de projeto/fabricação:** milímetros (mm), com conversões locais para a escala da cena.
+
+Este documento descreve o que existe no código hoje. Não significa que todos os caminhos foram executados em navegador nesta auditoria.
+
+## 1. Visão geral do fluxo
+
+```text
+Interface / seleção de ferramenta
+        |
+        v
+VIEW (3d | fr3 | cap3 | ed3 | mold3)
+        |
+        v
+build3d() -> build3d0()
+        |
+        +--> cria/reutiliza WebGLRenderer, Scene, Camera, Lights, Environment
+        |
+        +--> constrói o objeto conforme VIEW
+               |-- 3d: caixa / embalagem + berço
+               |-- fr3: frasco de biblioteca, foto ou arquivo importado
+               |-- cap3: tampa paramétrica ou escultura animal/importada
+               |-- ed3: cena com objetos e primitivas
+               |-- mold3: molde de fundição em duas partes
+        |
+        v
+R3.mesh dentro de R3.grp
+        |
+        +--> controles de câmera e render loop
+        +--> auditoria dimensional/visual
+        +--> P3: preparar, validar e exportar STL / OBJ / 3MF / GLB
+```
+
+## 2. Núcleo de renderização
+
+| Símbolo | Linha aproximada | Responsabilidade |
+|---|---:|---|
+| `is3V(v)` | 2817 | Identifica as vistas 3D |
+| `R3` | 3204 | Estado compartilhado do renderer, cena, câmera, grupo, mesh e piso |
+| `studioEnv(r)` | 3210 | Gera ambiente de iluminação/reflexos via CanvasTexture e PMREM |
+| `build3d()` | 3216 | Entrada de reconstrução da vista; preserva estado da animação de dobra |
+| `build3d0()` | 3217 | Cria/reutiliza WebGLRenderer, Scene, Camera, luzes, chão e loop; escolhe o construtor da vista |
+| `faceCanvas()`, `sheetCv()`, `crop()` | 3206+, 1340+ | Convertem arte 2D em texturas para faces 3D |
+| `audit3d()`, `audit3dMsg()` | após 3250 | Conferem medidas de faces curvas e compatibilidade do berço |
+| `dropRig()`, `foldUI()`, `setFold()` | 3D packaging | Montagem animada da embalagem |
+
+**Observação:** existe um único estado global `R3` compartilhado pelas ferramentas 3D. O loop usa `requestAnimationFrame` continuamente, mas só renderiza quando a área 3D está visível. A limpeza do objeto anterior ocorre em `build3d0()`; a gestão do ciclo de vida do renderer merece teste específico ao alternar muitas vezes entre ferramentas.
+
+## 3. Frascos
+
+| Função/estado | Responsabilidade |
+|---|---|
+| `BOT`, `BSZ`, `GLASS`, `CAPC`, `LIQ` | Catálogo de formatos, dimensões-base, vidro, tampa e líquido |
+| `botFace()`, `botFit()` | Área útil frontal/curva e ajuste do rótulo |
+| `buildBottleLib()` | Geometria paramétrica dos frascos e acabamentos |
+| `placeLabel()`, `finishGrp()` | Aplicação do rótulo e escala da visualização |
+| `analyzePhoto()`, `buildPhoto()` | Extração de silhueta e geração de frasco aproximado a partir de foto |
+| `buildImported()`, `import3d(file)` | Carregamento de GLB/GLTF/OBJ para a vista de frasco |
+| `exp3d(kind)` | Exportação da vista de frasco em STL/GLB |
+
+**Ponto a validar:** o modelo obtido de foto é uma aproximação derivada da silhueta, não uma digitalização dimensional do objeto real. A interface deve deixar isso claro antes de tratar o modelo como fabricável.
+
+## 4. Tampas e esculturas
+
+| Função/estado | Responsabilidade |
+|---|---|
+| `CAPDEF`, `CAPFORM`, `CAPMAT` | Parâmetros, formatos e materiais |
+| `capBody()`, `capLathe()`, `capMaterial()` | Geometria e acabamento de tampas convencionais |
+| `ANMOD`, `ANGLB`, `anModel()` | Catálogo/cache e carregamento dos modelos GLB animais |
+| `anRealGeo()`, `anRealClosed()`, `anRealMat()` | Ajuste dimensional, fechamento volumétrico e material das esculturas realistas |
+| `capImport(file)` | Importa escultura externa |
+| `buildAnimalCap()`, `buildCap()`, `buildCapView()` | Montagem da tampa e visualização |
+| `capOnBottle()` | Posiciona a tampa no frasco |
+| `capExport(kind, box)` | Valida e exporta tampa |
+
+O catálogo de animais tem 12 arquivos GLB em `assets/modelos/`: águia, cavalo, cervo, cobra, elefante, gorila, leão, porco, rinoceronte, tigre, touro e urso.
+
+**Ponto a validar:** a rotina `anRealClosed()` cria uma malha fechada por volume/SDF para exportação; isso precisa de validação geométrica e comparação em fatiadores, especialmente em esculturas finas.
+
+## 5. Editor 3D de composição
+
+O estado `ED` contém `items`, `sel` e `seq`. Cada item tem nome, raiz Three.js, posição, rotação, escala, material e cor.
+
+| Função | Responsabilidade |
+|---|---|
+| `edPrimGeo()` | Primitivas: cubo, cilindro, esfera, cone, toro, pirâmide e placa |
+| `edAdd()` | Normaliza origem/apoio e adiciona objeto à cena |
+| `edApply()` | Aplica transformações e material |
+| `edBox()` | Calcula bounding box do item |
+| `buildEdView()` | Monta cena, grade e caixa de seleção |
+| `edScene()` | Clona os objetos para exportação |
+| `edImport(files)` | Importa STL/OBJ/GLB/GLTF |
+| `edAddPrim()`, `edAddCap()` | Adiciona primitivas e tampa |
+| `edSet()`, `edSel()`, `edUI()` | Atualização de propriedades e seleção |
+| `P3.save()` / `P3.report()` | Exportação e relatório da cena |
+
+**Achado crítico:** `ED` é um estado em memória. A auditoria não encontrou serialização de `ED.items` para `localStorage`, backup de projetos ou restauração. Ao recarregar a página, a composição do Editor 3D pode ser perdida. Isso deve ser uma das primeiras correções do Laboratório 3D, com schema versionado e sem alterar o formato dos projetos 2D existentes.
+
+## 6. Exportação e validação de fabricação — P3
+
+O objeto `P3` concentra:
+
+- `tris()`: coleta triângulos das malhas visíveis e aplica matrizes de mundo.
+- `prep()`: agrupa por peça, orienta Z para cima, centraliza e apoia na mesa.
+- `weld()`: une vértices coincidentes para análise de arestas.
+- `check()`: calcula triângulos, bordas abertas, arestas não-manifold, volume e bounding box.
+- `stl()`: gera STL binário.
+- `obj()`: gera OBJ.
+- `tmf()`: cria pacote 3MF com unidade em milímetros e objetos separados.
+- `glb()`: usa GLTFExporter.
+- `file()`, `save()`: produzem arquivo e abrem prévia.
+- `report()`, `txt()`: geram diagnóstico de malha e texto para interface.
+
+**Limites do validador atual:** a checagem de arestas não equivale a uma certificação completa de fabricação. Ainda precisamos cobrir orientação consistente das faces, auto-interseções, componentes desconectados, espessura mínima, tolerâncias de encaixe e unidades/importação em fatiadores. O relatório não deve usar “pronto para fabricar” como garantia absoluta.
+
+## 7. Molde de fundição
+
+| Função | Responsabilidade |
+|---|---|
+| `MOLDDEF`, `moldS()` | Configuração de espessura, pinos, canais, folga e resolução voxel |
+| `moldBuild()` | Gera volumes e malhas das metades A/B, pinos e canais |
+| `moldGroup(print)` | Organiza as metades para visualização ou impressão |
+| `buildMoldView()` | Cena de molde explodida/fechada |
+| `moldUI()`, `moldSet()` | Controles de fabricação |
+| `moldExport(kind)` | Exportação via P3 |
+
+O cálculo usa malha volumétrica/SDF e resolução ajustável. O custo de memória/tempo depende da resolução voxel e do tamanho do molde; a interface deve mostrar progresso, estimativa e limites em dispositivos móveis.
+
+## 8. Persistência atual
+
+- `save()` grava o estado de embalagem em `atelie_caixas_v1`.
+- `atelie_projetos_v1` armazena projetos de embalagem com nome, data e estado.
+- `atelie_hist_v1` mantém versões recentes.
+- Backup JSON exporta estado atual e projetos.
+- `ED` e a cena 3D de composição não foram encontrados no mesmo mecanismo de persistência.
+
+A camada de persistência futura deve oferecer uma interface independente do navegador e suportar migrações. Nesta fase, manter armazenamento local; nuvem e autenticação ficam para etapa posterior.
+
+## 9. Plano de modularização recomendado
+
+Não mover funções de uma vez. Ordem segura:
+
+1. **Core geométrico 3D:** helpers puros de conversão, bounds, validação e unidades.
+2. **P3 exportação:** separar coleta/preparação/relatório/exportadores e cobrir com testes.
+3. **Editor 3D:** estado serializável, cena, itens, seleção e propriedades.
+4. **Frascos:** catálogo paramétrico, foto e importação.
+5. **Tampas e animais:** geometria, materiais e assets.
+6. **Moldes:** cálculo volumétrico, visualização e exportação.
+7. **Renderização compartilhada:** ciclo de vida do renderer, resize, controles e descarte de recursos.
+
+Cada extração deve manter uma API explícita e ser seguida pela bateria de regressão.
+
+## 10. Matriz mínima de testes para o Laboratório 3D
+
+- Abrir e alternar entre todas as vistas sem erros JavaScript.
+- Verificar renderer único, resize, retorno de aba e liberação de geometrias/texturas.
+- Conferir dimensões em mm antes e depois de importar/exportar.
+- Salvar/reabrir cena do Editor 3D com várias peças, transformações e materiais.
+- Importar GLB, GLTF, OBJ e STL; validar arquivos inválidos e limites de tamanho.
+- Exportar STL/OBJ/3MF/GLB e reabrir os arquivos em ferramentas externas.
+- Testar tampa/frascos e encaixes com tolerâncias positivas/negativas.
+- Validar malha aberta, não-manifold, componentes desconectados e escala.
+- Testar frascos e moldes em desktop, tablet e celular.
+- Testar falhas de CDN, arquivos ausentes e cancelamento de exportação.
+
+## 11. Estado da auditoria
+
+- [x] Identificadas as entradas e o estado compartilhado do renderizador.
+- [x] Mapeadas as famílias de frascos, tampas, animais, editor e moldes.
+- [x] Mapeada a pipeline de exportação P3.
+- [x] Confirmado armazenamento de projetos de embalagem.
+- [x] Identificado que o estado do Editor 3D não está serializado no mecanismo de projetos observado.
+- [ ] Executar os testes no navegador e registrar baseline real.
+- [ ] Validar arquivos exportados em fatiadores externos.
+- [ ] Validar encaixes e protótipos fisicamente.
+
+**Não foi executado teste de navegador ou fabricação física nesta auditoria.**
