@@ -64,6 +64,7 @@ TESTS=(
   testes/teste_etapa7_amostras.py
   testes/teste_refino_3d.py
   testes/teste_persistencia_editor_3d.py
+  testes/teste_exportacao_malhas.py
   testes/teste_refino_modulos.py
   testes/teste_refino_papel_sangria.py
   testes/teste_fundo_automatico.py
