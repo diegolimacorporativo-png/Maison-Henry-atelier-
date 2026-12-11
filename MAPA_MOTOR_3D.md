@@ -183,7 +183,7 @@ Cada extração deve manter uma API explícita e ser seguida pela bateria de reg
 - Importar GLB, GLTF, OBJ e STL; validar arquivos inválidos e limites de tamanho.
 - Exportar STL/OBJ/3MF/GLB e reabrir os arquivos em ferramentas externas.
 - Testar tampa/frascos e encaixes com tolerâncias positivas/negativas. O gerador de rosca é geométrico/conceitual; verificar interferência, folga efetiva, malha e protótipo físico antes de produção.
-- Validar malha aberta, não-manifold, faces degeneradas, orientação das arestas e escala (teste automatizado de exportação STL/OBJ/3MF adicionado; execução em Chromium ainda pendente).
+- Validar malha aberta, não-manifold, faces degeneradas, orientação das arestas e escala. O teste Playwright `teste_exportacao_malhas.py` foi executado em Chromium e passou: confere o STL binário (contagem e comprimento), o OBJ (vértices, faces e índices) e o 3MF (estrutura ZIP, XML, unidade em milímetros e índices). A recuperação automática após reload também passou em smoke test com posição X=37 mm. A suíte E2E completa de persistência e a regressão geral ainda precisam ser concluídas.
 - Testar frascos e moldes em desktop, tablet e celular.
 - Testar falhas de CDN, arquivos ausentes e cancelamento de exportação.
 
