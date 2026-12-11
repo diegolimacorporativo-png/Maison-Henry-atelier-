@@ -13,7 +13,7 @@ with sync_playwright() as p:
     page.wait_for_function("window.__HA", timeout=30000)
     page.evaluate("window.__HA.sg('ed3d');document.querySelector('[data-g=\\\"ed3d\\\"]').click()")
     page.wait_for_timeout(500)
-    page.click('#edPrim button[data-p="cubo"]')
+    page.evaluate("window.__HA.edAddPrim('cubo')")
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
 
     for kind, signature in (("stl", [72, 101, 110, 114]), ("obj", [35, 32, 72, 101]), ("3mf", [80, 75, 3, 4])):
