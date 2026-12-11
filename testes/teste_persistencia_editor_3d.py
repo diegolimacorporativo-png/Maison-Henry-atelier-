@@ -21,6 +21,7 @@ with sync_playwright() as p:
     print('E2E: cubo criado', flush=True)
     page.locator("#edPx").fill("37")
     page.locator("#edPx").dispatch_event("change")
+    page.wait_for_timeout(900)  # aguarda a janela de debounce do autosave (650 ms)
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
     print('E2E: autosave inicial', flush=True)
 
@@ -82,6 +83,7 @@ with sync_playwright() as p:
     # Abrir uma cena nomeada deve atualizar também a recuperação automática.
     page.locator("#edPx").fill("55")
     page.locator("#edPx").dispatch_event("change")
+    page.wait_for_timeout(900)  # aguarda a janela de debounce do autosave (650 ms)
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
     page.locator('#edSaved button[data-edact="open"]').click()
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('aberta')", timeout=15000)
@@ -95,6 +97,7 @@ with sync_playwright() as p:
     assert download.suggested_filename.endswith(".henry3d.json")
     page.locator("#edPx").fill("55")
     page.locator("#edPx").dispatch_event("change")
+    page.wait_for_timeout(900)  # aguarda a janela de debounce do autosave (650 ms)
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
     page.locator("#edFile").set_input_files(json_path)
     page.wait_for_function("document.querySelector('#edMsg').textContent.includes('importada')", timeout=20000)
