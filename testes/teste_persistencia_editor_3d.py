@@ -36,6 +36,12 @@ with sync_playwright() as p:
     assert "Cubo principal" in page.locator("#edList").inner_text()
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
 
+    # Gerador paramétrico: cria gargalo e tampa como objetos independentes.
+    page.click('#edMakeThread')
+    page.wait_for_function("document.querySelector('#edList').textContent.includes('Gargalo roscado') && document.querySelector('#edList').textContent.includes('Tampa roscada')")
+    assert 'Par criado' in page.locator('#edThreadMsg').inner_text()
+    assert page.locator('#edList button[data-i]').count() >= 3
+
     # Salva também uma cópia nomeada na biblioteca local de cenas.
     page.locator("#edSceneName").fill("Teste persistência 3D")
     page.click("#edSceneSave")
