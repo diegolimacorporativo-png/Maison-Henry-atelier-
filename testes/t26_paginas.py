@@ -23,5 +23,20 @@ with sync_playwright() as p:
     pg.goto(U+'atelie.html#ir=cap');pg.wait_for_timeout(2500);ok('Link antigo #ir=cap leva para /tampas','/tampas' in pg.url,pg.url)
     pg.goto(U);pg.wait_for_timeout(1500);pg.click('.tools a[href="/animais"]');pg.wait_for_timeout(2500);ok('Início: ferramenta abre a sua página','/animais' in pg.url,pg.url)
     m=b.new_page(viewport={'width':390,'height':844});m.goto(U+'tampas');m.wait_for_function('window.__HA');m.wait_for_timeout(1500);m.screenshot(path='/tmp/pg_mob.png')
+
+    # troca de página pelo menu sem recarregar
+    pg.goto(U+'criar');pg.wait_for_function('window.__HA');pg.wait_for_timeout(1200);pg.evaluate("window.__marca=1")
+    pg.click('#pmSide a[data-p=rotulos]');pg.wait_for_timeout(600)
+    r=pg.evaluate("[window.__marca===1,location.pathname,[...document.querySelectorAll('section.card[data-g]')].filter(s=>!s.hidden).map(s=>s.dataset.g)[0],document.querySelector('header.top h1').textContent]")
+    ok('Menu troca de página na hora, sem recarregar',r[0] and r[1]=='/rotulos' and r[2]=='rot',r)
+    pg.click('#pmSide a[data-p=tampas]');pg.wait_for_timeout(600);pg.go_back();pg.wait_for_timeout(600)
+    r=pg.evaluate("[window.__marca===1,location.pathname,[...document.querySelectorAll('section.card[data-g]')].filter(s=>!s.hidden).map(s=>s.dataset.g)[0]]");ok('Botão voltar do navegador volta para a página anterior',r[1]=='/rotulos' and r[2]=='rot',r)
+    pg2=b.new_page();fl=[]
+    pg2.goto(U+'tampas',wait_until='commit')
+    for i in range(30):
+        try:fl.append(pg2.evaluate("(()=>{const h=document.querySelector('header.top h1');return h&&getComputedStyle(h).visibility!=='hidden'?h.textContent:null})()"))
+        except Exception:pass
+        pg2.wait_for_timeout(100)
+    vis=[x for x in fl if x];ok('Ao abrir /tampas não aparece a página Criar antes',vis and all(x=='Cap Designer 3D' for x in vis),set(vis))
     ok('Sem erros de JavaScript',not E,E[:3]);b.close()
 print(f'{sum(R)}/{len(R)}')

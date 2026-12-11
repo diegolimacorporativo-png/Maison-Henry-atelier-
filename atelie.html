@@ -49,7 +49,7 @@ body.pm.pm-nocat #cats{display:none}
 @media(max-width:820px){body.pm{padding-left:0;padding-bottom:64px}
  #pmSide{top:auto;height:62px;width:100%;flex-direction:row;overflow:hidden}.pmBrand,.pmSeal,.pmMenu a.x{display:none}
  .pmMenu{flex-direction:row;width:100%;justify-content:space-around;gap:0}.pmMenu a{flex:1;flex-direction:column;gap:3px;font-size:10px;padding:8px 2px;margin:0;border-radius:0;text-align:center}}
-.hbar{display:flex;align-items:center;gap:18px;padding:10px max(4vw,14px);background:radial-gradient(80% 200% at 0% 100%,#3a2c1f 0%,transparent 60%),var(--side);color:#e9dfd2;position:relative;overflow:hidden}
+html.pmLoad header.top,html.pmLoad .wrap{visibility:hidden}html.pmLoad body::after{content:"Carregando…";position:fixed;left:50%;top:45%;transform:translateX(-50%);font:600 22px "Cormorant Garamond",serif;color:#a9783a;letter-spacing:.06em}@media(min-width:821px){html.pmLoad body::after{left:calc(50% + 104px)}}.hbar{display:flex;align-items:center;gap:18px;padding:10px max(4vw,14px);background:radial-gradient(80% 200% at 0% 100%,#3a2c1f 0%,transparent 60%),var(--side);color:#e9dfd2;position:relative;overflow:hidden}
 .hbar::after{content:"";position:absolute;right:-60px;bottom:-80px;width:420px;height:160px;background:repeating-radial-gradient(ellipse at 80% 120%,transparent 0 10px,rgba(214,174,107,.12) 10px 11px);pointer-events:none}
 .hlogo{display:flex;align-items:center;gap:10px;color:#d6ae6b;text-decoration:none;font-family:"Cormorant Garamond",Georgia,serif}
 .hlogo b{font-size:40px;font-weight:600;line-height:1}.hlogo span{font-size:14px;letter-spacing:.14em;line-height:1.05;font-weight:600}
@@ -65,7 +65,7 @@ h2{font:600 21px/1.2 "Cormorant Garamond",Georgia,serif!important;letter-spacing
 .card h2,.stage h2{color:var(--ink)}
 
 </style>
-</head>
+<script>(()=>{const k=location.pathname.replace(/^\/+|\/+$/g,"");if(["criar", "biblioteca", "rotulos", "tampas", "animais", "editor-3d", "molde", "conferir", "projetos", "como-montar"].includes(k))document.documentElement.classList.add("pmLoad")})()</script></head>
 <body>
 <style>
 .top{padding:20px max(4vw,14px) 0;max-width:1240px;margin:0 auto}
@@ -3584,17 +3584,25 @@ document.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',wi
  if(ir){const b=document.querySelector('#groups [data-g="'+ir+'"]');if(b){b.click();setTimeout(()=>b.scrollIntoView({block:'nearest',inline:'center'}),60)}}
  if(pj){const p=document.querySelector('#groups [data-g="proj"]');if(p)p.click();try{const L=JSON.parse(localStorage.getItem('atelie_projetos_v1')||'[]'),i=L.findIndex(x=>x.id===pj);if(i>=0){const it=document.querySelectorAll('#plist .pitem')[i];const o=it&&[...it.querySelectorAll('button')].find(x=>x.textContent==='Abrir');if(o)o.click()}}catch(e){}}
  history.replaceState(null,'',location.pathname)};const t=setInterval(()=>{if(window.__HA){clearInterval(t);setTimeout(go,400)}},100);addEventListener('hashchange',go)})()</script>
-<script>(()=>{const PG=[["criar", "Criar embalagem", "Crie a sua embalagem", "Monte a caixa em 6 passos, veja montada e imprima o molde em tamanho real.", ["caixa", "pers", "textos", "extras", "rot", "imprimir", "monte"], "caixa"], ["biblioteca", "Biblioteca", "Biblioteca de modelos", "Escolha um modelo pronto e personalize com a sua marca.", ["lib"], "lib"], ["rotulos", "Rótulos e tags", "Rótulos e tags", "Crie o rótulo do frasco e a tag de presente, e teste no frasco 3D.", ["rot"], "rot"], ["tampas", "Cap Designer 3D", "Cap Designer 3D", "Tampas de frasco com geometria real, prontas para exportar em 3D.", ["cap"], "cap"], ["animais", "Coleção Animal", "Coleção Animal", "Esculturas realistas de animais para tampas e decoração.", ["animal"], "animal"], ["editor-3d", "Editor 3D", "Editor 3D", "Importe, combine, confira e exporte modelos 3D.", ["ed3d"], "ed3d"], ["molde", "Molde de fundição", "Molde de fundição", "Molde bipartido da tampa, com canal de entrada e respiros.", ["molde"], "molde"], ["conferir", "Conferir arquivo", "Conferir arquivo", "Confira medidas, sangria e cores antes de mandar para a gráfica.", ["arq"], "arq"], ["projetos", "Meus projetos", "Meus projetos", "Os projetos salvos neste aparelho.", ["proj"], "proj"], ["como-montar", "Como montar", "Como montar", "O passo a passo da sua caixa, do corte à colagem.", ["tut"], "tut"]],path=location.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,''),cur=PG.find(p=>p[0]===path);
- const pageOf=g=>(PG.find(p=>p[4].includes(g))||PG[0])[0];window.__HAPAGE=cur?cur[0]:null;
- // ateliê completo (atelie.html): os atalhos #ir= agora levam às páginas
- if(!cur){const h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir');if(ir&&PG.some(p=>p[4].includes(ir))){location.replace('/'+pageOf(ir)+(ir!==(PG.find(p=>p[4].includes(ir))[5])?'#ir='+ir:''));}return}
- const[k,nm,h1,sub,G,first]=cur;document.body.classList.add('pm','pm-'+k);if(G.length===1)document.body.classList.add('pm-solo');if(!['criar','rotulos'].includes(k))document.body.classList.add('pm-nocat');
- document.title=nm+' · Henry Ateliê';const side=document.getElementById('pmSide');side.hidden=false;side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.p===k));
- const H=document.querySelector('header.top h1');if(H)H.textContent=h1;const sb=document.querySelector('header.top .sub');if(sb)sb.textContent=sub;
- const w=document.getElementById('welcome');if(w){w.hidden=true;new MutationObserver(()=>{if(!w.hidden)w.hidden=true}).observe(w,{attributes:true})}
- window.__pmGuard=g=>{if(G.includes(g)||!PG.some(p=>p[4].includes(g)))return false;try{save()}catch(e){}location.href='/'+pageOf(g)+(g===(PG.find(p=>p[4].includes(g))[5])?'':'#ir='+g);return true};
- const t=setInterval(()=>{if(!window.__HA||typeof showGroup!=='function')return;clearInterval(t);const og=showGroup;
-  const h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir'),pj=h.get('projeto');const md=h.get('modelo'),g0=md&&G.includes('pers')?'pers':ir&&G.includes(ir)?ir:first;
-  setTimeout(()=>{og(g0);document.querySelectorAll('#groups button[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g0));if(location.hash&&!pj&&!md)history.replaceState(null,'',location.pathname)},350)},80)})()</script>
+<script>(()=>{const PG=[["criar", "Criar embalagem", "Crie a sua embalagem", "Monte a caixa em 6 passos, veja montada e imprima o molde em tamanho real.", ["caixa", "pers", "textos", "extras", "rot", "imprimir", "monte"], "caixa"], ["biblioteca", "Biblioteca", "Biblioteca de modelos", "Escolha um modelo pronto e personalize com a sua marca.", ["lib"], "lib"], ["rotulos", "Rótulos e tags", "Rótulos e tags", "Crie o rótulo do frasco e a tag de presente, e teste no frasco 3D.", ["rot"], "rot"], ["tampas", "Cap Designer 3D", "Cap Designer 3D", "Tampas de frasco com geometria real, prontas para exportar em 3D.", ["cap"], "cap"], ["animais", "Coleção Animal", "Coleção Animal", "Esculturas realistas de animais para tampas e decoração.", ["animal"], "animal"], ["editor-3d", "Editor 3D", "Editor 3D", "Importe, combine, confira e exporte modelos 3D.", ["ed3d"], "ed3d"], ["molde", "Molde de fundição", "Molde de fundição", "Molde bipartido da tampa, com canal de entrada e respiros.", ["molde"], "molde"], ["conferir", "Conferir arquivo", "Conferir arquivo", "Confira medidas, sangria e cores antes de mandar para a gráfica.", ["arq"], "arq"], ["projetos", "Meus projetos", "Meus projetos", "Os projetos salvos neste aparelho.", ["proj"], "proj"], ["como-montar", "Como montar", "Como montar", "O passo a passo da sua caixa, do corte à colagem.", ["tut"], "tut"]],clean=()=>location.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,''),find=k=>PG.find(p=>p[0]===k);
+ const pageOf=g=>(PG.find(p=>p[4].includes(g))||PG[0])[0],firstOf=g=>(PG.find(p=>p[4].includes(g))||PG[0])[5];let cur=find(clean());
+ if(!cur){document.documentElement.classList.remove('pmLoad');const h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir');if(ir&&PG.some(p=>p[4].includes(ir))){location.replace('/'+pageOf(ir)+(ir!==firstOf(ir)?'#ir='+ir:''))}return}
+ const side=document.getElementById('pmSide'),w=document.getElementById('welcome');side.hidden=false;
+ if(w){w.hidden=true;new MutationObserver(()=>{if(!w.hidden)w.hidden=true}).observe(w,{attributes:true})}
+ let og=null;
+ function deco(){const[k,nm,h1,sub,G]=cur;const B=document.body.classList;[...B].filter(c=>c.startsWith('pm-')).forEach(c=>B.remove(c));B.add('pm','pm-'+k);if(G.length===1)B.add('pm-solo');if(!['criar','rotulos'].includes(k))B.add('pm-nocat');
+  document.title=nm+' · Henry Ateliê';side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.p===k));
+  const H=document.querySelector('header.top h1');if(H)H.textContent=h1;const sb=document.querySelector('header.top .sub');if(sb)sb.textContent=sub;window.__HAPAGE=k}
+ function show(g){og(g);document.querySelectorAll('#groups button[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g))}
+ // troca de página sem recarregar o site
+ function go(k,g,push){const p=find(k);if(!p)return false;try{save()}catch(e){}cur=p;if(push)history.pushState({k},'','/'+k);deco();show(g&&p[4].includes(g)?g:p[5]);scrollTo({top:0});return true}
+ window.__pmGuard=g=>{if(!og||cur[4].includes(g)||!PG.some(p=>p[4].includes(g)))return false;go(pageOf(g),g,true);return true};
+ side.addEventListener('click',e=>{const a=e.target.closest('a[data-p]');if(!a||!a.dataset.p||e.ctrlKey||e.metaKey||e.shiftKey||!og)return;e.preventDefault();if(a.dataset.p!==cur[0])go(a.dataset.p,null,true)});
+ addEventListener('popstate',()=>{const p=find(clean());if(p&&og)go(p[0],null,false);else location.reload()});
+ deco();
+ const t=setInterval(()=>{if(!window.__HA||typeof showGroup!=='function')return;clearInterval(t);og=showGroup;
+  const h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir'),pj=h.get('projeto'),md=h.get('modelo'),G=cur[4],g0=md&&G.includes('pers')?'pers':ir&&G.includes(ir)?ir:cur[5];
+  setTimeout(()=>{show(g0);document.documentElement.classList.remove('pmLoad');if(location.hash&&!pj&&!md)history.replaceState(null,'',location.pathname)},300)},50);
+ setTimeout(()=>document.documentElement.classList.remove('pmLoad'),6000)})()</script>
 </body>
 </html>
