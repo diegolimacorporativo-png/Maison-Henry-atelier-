@@ -59,6 +59,9 @@ with sync_playwright() as p:
     assert page.locator("#edThreadNeckD").input_value() == "20"
     assert page.locator("#edThreadPitch").input_value() == "2"
 
+    # Mantém o cubo selecionado para as verificações de posição e recuperação.
+    page.locator('#edList button[data-i="0"]').click()
+
     # Salva também uma cópia nomeada na biblioteca local de cenas.
     page.locator("#edSceneName").fill("Teste persistência 3D")
     page.click("#edSceneSave")
