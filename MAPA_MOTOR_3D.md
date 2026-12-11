@@ -50,6 +50,22 @@ R3.mesh dentro de R3.grp
 
 **Observação:** existe um único estado global `R3` compartilhado pelas ferramentas 3D. O loop usa `requestAnimationFrame` continuamente, mas só renderiza quando a área 3D está visível. A limpeza do objeto anterior ocorre em `build3d0()`; a gestão do ciclo de vida do renderer merece teste específico ao alternar muitas vezes entre ferramentas.
 
+## 2.1 Geometria 3D das embalagens
+
+Além da vista principal do cartucho, há construtores específicos para as demais estruturas:
+
+| Função | Responsabilidade |
+|---|---|
+| `build3dNew()` | Monta geometrias especiais, incluindo maleta, expositores e caixas com bandejas/berços |
+| `trayMesh()` (interna a `build3dNew`) | Constrói base, paredes e laterais inclinadas de bandejas |
+| `build3dX()` | Constrói modelos com mais de uma peça, aplicando texturas às faces e ao berço |
+| `build3dOther()` | Despacha modelos não-cartucho, incluindo cilíndrica, rígida e outras estruturas |
+| `dropRig()` | Descarta a malha temporária da animação de montagem |
+| `setFold(t)` | Alterna entre caixa montada e rig de montagem, atualizando câmera |
+| `foldUI()` | Mostra/oculta os controles de montagem conforme a vista e o modelo |
+
+A construção 3D usa arte 2D como textura nas faces. Isso mantém a identidade visual da embalagem sincronizada com o editor 2D, mas significa que parte das geometrias é uma representação de visualização, não necessariamente um sólido pronto para impressão 3D.
+
 ## 3. Frascos
 
 | Função/estado | Responsabilidade |
