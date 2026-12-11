@@ -427,6 +427,17 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   </section>
   <section class="card" data-g="rot"><h2>Rótulo do frasco</h2>
    <p class="sub" style="margin-bottom:10px">Adesivo com a mesma arte da caixa, repetido numa folha A4.</p>
+   <div class="smart" id="smartLabel" style="margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px">
+    <h3 style="margin:0 0 5px;font-size:17px">✦ Rótulo inteligente</h3>
+    <p class="sub" style="margin:0 0 10px">Escolha o produto e o frasco. O Ateliê usa as medidas do modelo para sugerir um rótulo proporcional e já prepara a prévia 3D.</p>
+    <div class="grid">
+     <div class="f"><label for="slProduct">Tipo de produto</label><select id="slProduct"><option value="perfume">Perfume</option><option value="splash">Body splash / body mist</option><option value="vela">Vela</option><option value="sabonete">Sabonete</option><option value="difusor">Difusor de ambiente</option><option value="creme">Creme / hidratante</option></select></div>
+     <div class="f"><label for="slBottle">Formato do frasco / embalagem</label><select id="slBottle"></select></div>
+     <div class="f"><label for="slSize">Volume ou peso</label><select id="slSize"></select></div>
+    </div>
+    <div class="row" style="margin-top:10px;align-items:center"><button type="button" class="btn" id="slApply">Sugerir tamanho e aplicar no frasco</button><span class="sub" id="slStatus" role="status" style="margin:0"></span></div>
+    <p class="sub" style="margin:8px 0 0">As medidas da biblioteca são referências. Para um encaixe preciso, confira a largura e a altura reais do seu recipiente nos campos de medidas do frasco 3D antes de imprimir.</p>
+   </div>
    <label class="tg"><input type="checkbox" id="labOn"> Incluir rótulos no PDF</label>
    <div class="rlEdit" id="rlEdit"><h3 style="margin:6px 0 4px;font-size:16px">Editar textos e ícone do rótulo</h3><p class="sub" style="margin:0 0 8px">Muda na hora no rótulo, nas tags e na caixa.</p>
     <div class="grid"><div class="f"><label for="rl_name">Nome da fragrância</label><input type="text" id="rl_name" placeholder="ex.: Rosa Mosqueta"></div><div class="f"><label for="rl_type">Tipo</label><input type="text" id="rl_type" placeholder="ex.: Eau de Parfum"></div>
@@ -3114,6 +3125,46 @@ $('f3_glass').innerHTML=Object.entries(GLASS).map(([k,v])=>`<option value="${k}"
 $('f3Sz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=BSZ[S.botK][+b.dataset.i];Object.assign(S,{bH:z[1],bW:z[2],bD:z[3]});f3Auto();sync();upd(false)});
 function f3Auto(){const f=botFit(),r1=v=>Math.round(v)/10;S.labH=r1(f.maxH*.8);S.labW=r1(Math.min(f.maxW*.92,f.round?f.circ*.45:f.maxW*.92))}
 $('f3Fit').onclick=()=>{const f=botFit(),r1=v=>Math.round(v)/10;S.labH=r1(f.maxH*.8);S.labW=r1(Math.min(f.maxW*.92,f.round?f.circ*.45:f.maxW*.92));sync();upd(false);msg.textContent=`Rótulo ajustado para ${fmt(S.labW)} × ${fmt(S.labH)} cm.`};
+// ---------- Rótulo inteligente: presets por categoria e geometria do recipiente ----------
+const SMART_MODELS={
+ perfume:['retangular','facetado','quadrado','redondo','oval','gota','cilindro'],
+ splash:['splash','splash_cil','splash_bomba'],
+ vela:['pote','ambar','lata','copo'],
+ sabonete:['sabonete'],
+ difusor:['difusor','ambar','cilindro'],
+ creme:['ambar','pote']
+};
+const SMART_LABELS={perfume:'PERFUME',splash:'BODY SPLASH',vela:'VELA AROMÁTICA',sabonete:'SABONETE ARTESANAL',difusor:'DIFUSOR DE AMBIENTE',creme:'HIDRATANTE'};
+function smartFillModels(){
+ const cat=$('slProduct').value,sel=$('slBottle');sel.innerHTML='';
+ for(const k of SMART_MODELS[cat]){if(!BOT[k])continue;const o=document.createElement('option');o.value=k;o.textContent=BOT[k].n;sel.append(o)}
+ smartFillSizes();
+}
+function smartFillSizes(){
+ const k=$('slBottle').value,sel=$('slSize');sel.innerHTML='';
+ const arr=BSZ[k]||[];
+ if(arr.length){arr.forEach((z,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=z[0];sel.append(o)})}
+ else {const o=document.createElement('option');o.value='custom';o.textContent='Medidas personalizadas';sel.append(o)}
+}
+function smartApply(){
+ const cat=$('slProduct').value,k=$('slBottle').value,arr=BSZ[k]||[],idx=$('slSize').value;
+ if(!BOT[k])return;
+ S.cat=({difusor:'splash',creme:'sabonete'})[cat]||cat;S.botK=k;S.f3Mode='modelo';
+ if(idx!=='custom'&&arr[+idx]){const z=arr[+idx];S.bH=z[1];S.bW=z[2];S.bD=z[3];S.vol=z[0].toUpperCase()}
+ // Atualiza o texto/tipo sem apagar o nome da fragrância que o usuário já digitou.
+ S.type=SMART_LABELS[cat]||S.type;
+ const f=botFit(),r1=v=>Math.round(v)/10;
+ S.labH=Math.max(1.5,r1(f.maxH*.78));
+ S.labW=Math.max(1.5,r1(Math.min(f.maxW*.88,f.round?f.circ*.42:f.maxW*.88)));
+ S.labOn=true;S.f3PhotoLab=false;
+ sync();upd(false);
+ $('slStatus').textContent=`Sugestão: ${fmt(S.labW)} × ${fmt(S.labH)} cm · confira as medidas reais antes de imprimir.`;
+ $('labMsg').textContent=`Rótulo inteligente aplicado: ${fmt(S.labW)} × ${fmt(S.labH)} cm para ${BOT[k].n.toLowerCase()}.`;
+}
+$('slProduct').addEventListener('change',smartFillModels);
+$('slBottle').addEventListener('change',smartFillSizes);
+$('slApply').addEventListener('click',smartApply);
+smartFillModels();
 $('f3View').onclick=()=>$('tabs').querySelector('[data-v="fr3"]').click();
 $('wzF3').onclick=()=>{showGroup('rot');$('tabs').querySelector('[data-v="fr3"]').click();$('f3Card').scrollIntoView({behavior:'smooth',block:'start'})};
 document.querySelectorAll('.lgGrp').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LGGRP=b.dataset.g;document.querySelectorAll('.lgGrp button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===LGGRP));for(const id of['lgc','wzLgc'])if($(id)&&!$(id).closest('section').hidden)lgRender(id)}));
