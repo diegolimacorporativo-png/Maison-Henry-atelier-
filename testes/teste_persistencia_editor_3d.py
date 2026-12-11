@@ -10,6 +10,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(URL)
     page.wait_for_function("window.__HA", timeout=30000)
+    print('E2E: página carregada', flush=True)
     page.wait_for_timeout(500)
 
     # Abre o Editor 3D e cria uma peça com posição diferente de zero.
@@ -17,9 +18,11 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     page.click('#edPrim button[data-p="cubo"]')
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
+    print('E2E: cubo criado', flush=True)
     page.locator("#edPx").fill("37")
     page.locator("#edPx").dispatch_event("change")
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
+    print('E2E: autosave inicial', flush=True)
 
     # Hierarquia: renomear, ocultar/mostrar e excluir objetos individualmente.
     page.locator("#edNome").fill("Cubo principal")
@@ -36,6 +39,7 @@ with sync_playwright() as p:
     assert "Cubo principal" in page.locator("#edList").inner_text()
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
 
+    print('E2E: hierarquia validada', flush=True)
     # Gerador paramétrico: cria gargalo e tampa como objetos independentes.
     page.click('#edMakeThread')
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Gargalo roscado') && document.querySelector('#edList').textContent.includes('Tampa roscada')")
@@ -43,6 +47,7 @@ with sync_playwright() as p:
     assert 'Folga radial teórica nos flancos: 0,25 mm' in page.locator('#edThreadMsg').inner_text()
     assert page.locator('#edList button[data-i]').count() >= 3
 
+    print('E2E: rosca criada', flush=True)
     # Testa fechamento por pressão, rosca com O-ring e preset dimensional.
     page.locator("#edClosureType").select_option("pressure")
     page.click("#edMakeThread")
@@ -59,9 +64,11 @@ with sync_playwright() as p:
     assert page.locator("#edThreadNeckD").input_value() == "20"
     assert page.locator("#edThreadPitch").input_value() == "2"
 
+    print('E2E: fechamentos testados', flush=True)
     # Mantém o cubo selecionado para as verificações de posição e recuperação.
     page.locator('#edList button[data-i="0"]').click()
 
+    print('E2E: cubo selecionado', flush=True)
     # Salva também uma cópia nomeada na biblioteca local de cenas.
     page.locator("#edSceneName").fill("Teste persistência 3D")
     page.click("#edSceneSave")
@@ -88,6 +95,7 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#edMsg').textContent.includes('importada')", timeout=20000)
     assert page.locator("#edPx").input_value() == "37", "o JSON não restaurou a posição exportada"
 
+    print('E2E: JSON importado', flush=True)
     # A recarga deve reconstruir o objeto e suas transformações.
     page.reload()
     page.wait_for_function("window.__HA", timeout=30000)
