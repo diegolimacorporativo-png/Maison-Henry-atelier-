@@ -13,7 +13,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
 
     # Abre o Editor 3D e cria uma peça com posição diferente de zero.
-    page.evaluate("window.__HA.sg('ed3d');document.querySelector('[data-g=\\\"ed3d\\\"]').click()")
+    page.evaluate("window.__HA.sg('ed3d')")
     page.wait_for_timeout(500)
     page.click('#edPrim button[data-p="cubo"]')
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
