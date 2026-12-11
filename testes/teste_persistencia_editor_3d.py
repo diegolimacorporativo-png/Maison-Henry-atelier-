@@ -21,6 +21,21 @@ with sync_playwright() as p:
     page.locator("#edPx").dispatch_event("change")
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
 
+    # Hierarquia: renomear, ocultar/mostrar e excluir objetos individualmente.
+    page.locator("#edNome").fill("Cubo principal")
+    page.locator("#edNome").dispatch_event("change")
+    assert "Cubo principal" in page.locator("#edList").inner_text()
+    page.locator("#edList button[data-edvis]").click()
+    assert page.locator("#edList button[data-edvis]").inner_text() == "Exibir"
+    page.locator("#edList button[data-edvis]").click()
+    assert page.locator("#edList button[data-edvis]").inner_text() == "Ocultar"
+    page.click('#edPrim button[data-p="esfera"]')
+    page.wait_for_function("document.querySelector('#edList').textContent.includes('Esfera')")
+    page.locator("#edList button[data-eddel]").last.click()
+    assert "Esfera" not in page.locator("#edList").inner_text()
+    assert "Cubo principal" in page.locator("#edList").inner_text()
+    page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
+
     # Salva também uma cópia nomeada na biblioteca local de cenas.
     page.locator("#edSceneName").fill("Teste persistência 3D")
     page.click("#edSceneSave")
