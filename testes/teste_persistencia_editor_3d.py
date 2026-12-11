@@ -6,7 +6,7 @@ errors = []
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
-    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(URL)
     page.wait_for_function("window.__HA", timeout=30000)
@@ -34,6 +34,19 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('aberta')", timeout=15000)
     assert page.locator("#edPx").input_value() == "37", "a cena nomeada não restaurou a posição original"
 
+    # Exporta a cena portátil e importa o mesmo arquivo depois de alterar a peça.
+    with page.expect_download() as download_info:
+        page.click("#edExportJson")
+    download = download_info.value
+    json_path = download.path()
+    assert download.suggested_filename.endswith(".henry3d.json")
+    page.locator("#edPx").fill("55")
+    page.locator("#edPx").dispatch_event("change")
+    page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
+    page.locator("#edFile").set_input_files(json_path)
+    page.wait_for_function("document.querySelector('#edMsg').textContent.includes('importada')", timeout=20000)
+    assert page.locator("#edPx").input_value() == "37", "o JSON não restaurou a posição exportada"
+
     # A recarga deve reconstruir o objeto e suas transformações.
     page.reload()
     page.wait_for_function("window.__HA", timeout=30000)
@@ -46,5 +59,5 @@ with sync_playwright() as p:
     # Confirma que a cena nomeada também continua disponível depois do reload.
     page.wait_for_function("document.querySelector('#edSaved').textContent.includes('Teste persistência 3D')")
     assert not errors, f"erros JavaScript: {errors[:3]}"
-    print("PASSOU: cena 3D recuperada após reload, posição preservada e cena nomeada listada.")
+    print("PASSOU: cena nomeada, exportação/importação JSON e recuperação após reload.")
     browser.close()
