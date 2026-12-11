@@ -34,6 +34,16 @@ with sync_playwright() as p:
             f='/tmp/'+d.value.suggested_filename;d.value.save_as(f);ok('Caixa de envio: PDF do molde',os.path.getsize(f)>20000)
             with pg.expect_download(timeout=120000) as d: pg.evaluate("document.getElementById('dxfOut').click()")
             f='/tmp/'+d.value.suggested_filename;d.value.save_as(f);t=open(f,encoding='utf-8',newline='').read();ok('Caixa de envio: DXF da faca',t.count('\nLINE\r')>40)
+        if vw==1300:
+            pg.evaluate("__HA.set({model:'cilindrica',cd:6,ch:10.5,clh:3})");pg.evaluate("document.querySelector('#groups [data-g=caixa]').click()");pg.wait_for_timeout(400)
+            for t,nm in [('pescoco','Pescoço interno'),('pescoco_vis','Pescoço aparente')]:
+                pg.evaluate(f"document.querySelector('#cyTipo [data-t={t}]').click()");pg.wait_for_timeout(500)
+                C=pg.evaluate("(()=>{const C=__HA.cyl();return{n:C.items.length,Dn:C.Dn,D:C.D,Dl:C.Dl,H:C.H,Hl:C.Hl,Hn:C.Hn,out:C.out,inB:C.inB,gv:C.gv,tk:C.tk}})()")
+                okg=C['n']==4 and C['Dl']==C['D'] and C['Dn']<C['D']-2*C['tk'] and abs(C['H']+C['Hl']+C['gv']-105)<1 and abs(C['out']-(C['Hl']-C['tk']-.5+C['gv']))<.01
+                ok(f'Tubo {nm}: 3 peças, base e tampa com o mesmo Ø, pescoço menor e na medida',okg,C)
+            pg.evaluate("document.querySelector('[data-v=\"3d\"]').click()");pg.wait_for_timeout(2000)
+            ok('Tubo com pescoço montado em 3D',pg.evaluate("(()=>{let n=0;__HA.r3().mesh.traverse(o=>{if(o.isMesh&&o.geometry.type==='CylinderGeometry')n++});return n})()")>=4)
+            pg.evaluate("document.querySelector('#cyTipo [data-t=telescopio]').click()");pg.wait_for_timeout(300)
         ok(f'[{vw}px] Sem erros e sem sair da largura',not errs and pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),errs[:1]);pg.close()
     b.close()
 print(f"{sum(c for _,c in R)}/{len(R)} testes passaram")
