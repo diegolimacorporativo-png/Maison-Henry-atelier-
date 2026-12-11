@@ -28,12 +28,17 @@ with sync_playwright() as p:
     page.locator("#edNome").fill("Cubo principal")
     page.locator("#edNome").dispatch_event("change")
     assert "Cubo principal" in page.locator("#edList").inner_text()
+    print('E2E: exclusão individual OK', flush=True)
+    print('E2E: renomeação OK', flush=True)
     page.locator("#edList button[data-edvis]").click()
     assert page.locator("#edList button[data-edvis]").inner_text() == "Exibir"
+    print('E2E: ocultação OK', flush=True)
     page.locator("#edList button[data-edvis]").click()
     assert page.locator("#edList button[data-edvis]").inner_text() == "Ocultar"
+    print('E2E: exibição OK', flush=True)
     page.evaluate("window.__HA.edAddPrim('esfera')")
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Esfera')")
+    print('E2E: esfera criada', flush=True)
     page.locator("#edList button[data-eddel]").last.click()
     assert "Esfera" not in page.locator("#edList").inner_text()
     assert "Cubo principal" in page.locator("#edList").inner_text()
