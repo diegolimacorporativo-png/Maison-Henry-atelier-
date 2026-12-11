@@ -246,6 +246,20 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   <section class="card" data-g="ed3d" id="edCard" hidden><h2>Editor 3D</h2>
    <p class="sub" style="margin-bottom:10px">Abra modelos 3D (.glb, .gltf, .obj, .stl), junte com a sua tampa ou com formas básicas, ajuste tudo em milímetros e exporte para impressão 3D (STL, 3MF, OBJ) ou para apresentação (GLB com cores). Toque numa peça na visualização para selecionar.</p>
    <div class="row" style="flex-wrap:wrap;gap:8px"><label class="btn" style="cursor:pointer">Abrir modelo / cena JSON<input type="file" id="edFile" accept=".glb,.gltf,.obj,.stl,.json" multiple hidden></label><button class="btn sec" id="edAddCap" type="button">Adicionar a tampa atual</button><button class="btn sec" id="edExportJson" type="button">Exportar cena (.json)</button></div>
+    <details style="margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:10px" open><summary style="font-weight:600;cursor:pointer">Gerador paramétrico · gargalo e tampa com rosca</summary>
+     <p class="sub" style="margin:6px 0">Informe as medidas reais do gargalo. O gerador cria duas peças separadas e alinhadas para inspeção do encaixe.</p>
+     <div class="grid">
+      <div class="f"><label for="edThreadNeckD">Diâmetro externo do gargalo (mm)</label><input id="edThreadNeckD" type="number" min="8" max="40" step="0.1" value="18"></div>
+      <div class="f"><label for="edThreadNeckH">Altura do gargalo (mm)</label><input id="edThreadNeckH" type="number" min="6" max="35" step="0.1" value="12"></div>
+      <div class="f"><label for="edThreadCapH">Altura da tampa (mm)</label><input id="edThreadCapH" type="number" min="8" max="40" step="0.1" value="15"></div>
+      <div class="f"><label for="edThreadPitch">Passo da rosca (mm)</label><input id="edThreadPitch" type="number" min="0.8" max="4" step="0.1" value="2"></div>
+      <div class="f"><label for="edThreadHeight">Altura do filete (mm)</label><input id="edThreadHeight" type="number" min="0.3" max="1.5" step="0.05" value="0.6"></div>
+      <div class="f"><label for="edThreadClearance">Folga radial (mm)</label><input id="edThreadClearance" type="number" min="0.1" max="0.8" step="0.05" value="0.25"></div>
+      <div class="f"><label for="edThreadWall">Parede da tampa (mm)</label><input id="edThreadWall" type="number" min="1" max="3.5" step="0.1" value="2"></div>
+     </div>
+     <button class="btn" id="edMakeThread" type="button" style="margin-top:8px">Gerar gargalo + tampa roscada</button>
+     <p class="sub" id="edThreadMsg" style="margin:6px 0 0">Medidas iniciais ilustrativas. Confirme o gargalo com paquímetro antes de fabricar.</p>
+    </details>
    <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><input id="edSceneName" type="text" maxlength="60" placeholder="Nome da cena 3D" style="flex:1 1 180px"><button class="btn" id="edSceneSave" type="button">Salvar cena</button></div>
    <p class="sub" id="edPersistMsg" style="margin:6px 0">Salvamento automático ativado neste aparelho.</p>
    <label>Cenas 3D salvas neste aparelho</label><div class="plist" id="edSaved"></div>
@@ -2907,6 +2921,24 @@ function buildEdView(){const wrap=new THREE.Group(),scn=new THREE.Group();wrap.a
  const it=ED.items[ED.sel];if(it&&it.root.visible!==false){const h=new THREE.BoxHelper(it.root,0xc9a227);h.userData.noExport=true;h.userData.ed=1;scn.add(h)}
  R3.mesh=wrap;R3.grp.add(wrap);R3.ty=Math.min(sz.y,span)*s*.45;R3.dist=4.4;
  $('h3').textContent=empty?'Cena vazia: abra um arquivo 3D ou adicione uma forma. Grade de 1 cm.':`${visible.length} ${visible.length>1?'peças visíveis':'peça visível'} de ${ED.items.length} · cena de ${fmt(sz.x/10)} × ${fmt(sz.z/10)} × ${fmt(sz.y/10)} cm · grade de 1 cm · toque numa peça para selecionar`}
+function edBuildThreadPair(){
+ const val=id=>Number($(id).value),D=val('edThreadNeckD'),NH=val('edThreadNeckH'),CH=val('edThreadCapH'),pitch=val('edThreadPitch'),th=val('edThreadHeight'),clear=val('edThreadClearance'),wall=val('edThreadWall'),msg=$('edThreadMsg');
+ const vals=[D,NH,CH,pitch,th,clear,wall];if(vals.some(v=>!Number.isFinite(v))||D<8||D>40||NH<6||NH>35||CH<8||CH>40||pitch<.8||pitch>4||th<.3||th>1.5||clear<.1||clear>.8||wall<1||wall>3.5){msg.textContent='Revise os valores: há medidas fora dos limites permitidos.';return}
+ const span=Math.min(NH-3,CH-3);if(span<pitch*1.5){msg.textContent='A altura útil é curta para esta rosca. Aumente o gargalo/tampa ou reduza o passo.';return}
+ if(2*th+clear>=D*.22){msg.textContent='O filete está grande em relação ao gargalo. Reduza a altura do filete.';return}
+ const G=THREE,neckR=D/2,neckWall=Math.min(1.5,Math.max(.8,D*.055)),innerR=neckR+2*th+clear,capOuterR=innerR+wall,capStart=NH-span-3,steps=Math.max(96,Math.ceil(span/pitch*64));
+ const helix=(radius,y0)=>{const pts=[];for(let i=0;i<=steps;i++){const q=i/steps,y=y0+span*q,a=2*Math.PI*span*q/pitch;pts.push(new G.Vector3(Math.cos(a)*radius,y,Math.sin(a)*radius))}return new G.TubeGeometry(new G.CatmullRomCurve3(pts),steps,th/2,10,false)};
+ const neck=new G.Group(),neckMat=new G.MeshStandardMaterial({color:0xd7d2c8,roughness:.48}),threadMat=new G.MeshStandardMaterial({color:0xc9a45b,metalness:.55,roughness:.32});
+ const ng=new G.LatheGeometry([[neckR-neckWall,0],[neckR,0],[neckR,NH],[neckR-neckWall,NH],[neckR-neckWall,0]].map(v=>new G.Vector2(v[0],v[1])),96),nm=new G.Mesh(ng,neckMat);nm.castShadow=true;neck.add(nm);
+ const male=new G.Mesh(helix(neckR+th/2,NH-span-2),threadMat);male.castShadow=true;male.userData.thread='male';neck.add(male);
+ const cap=new G.Group(),capTop=Math.max(1.2,Math.min(3,wall*.9)),profile=[[innerR,0],[capOuterR,0],[capOuterR,CH],[0,CH],[0,CH-capTop],[innerR,CH-capTop],[innerR,0]];
+ const cg=new G.LatheGeometry(profile.map(v=>new G.Vector2(v[0],v[1])),96),cm=new G.Mesh(cg,capMaterial('ouro'));cm.castShadow=true;cap.add(cm);
+ const female=new G.Mesh(helix(innerR-th/2,1),capMaterial('ouro'));female.castShadow=true;female.userData.thread='female';cap.add(female);
+ const base=ED.items.length?Math.max(...ED.items.map(it=>edBox(it).max.x))+capOuterR+8:0;
+ edAdd(neck,'Gargalo roscado',{at:[base,0,0],mat:'original'});edAdd(cap,'Tampa roscada',{at:[base,capStart,0],mat:'original'});
+ msg.textContent='Par criado: gargalo Ø '+fmt(D)+' mm · passo '+fmt(pitch)+' mm · folga radial '+fmt(clear)+' mm · '+fmt(span/pitch)+' voltas aproximadas. Exporte gargalo e tampa separadamente para prototipar.';
+ edView();edQueueAutoSave();
+}
 function edSel(i){ED.sel=i;edUI();edView();edQueueAutoSave()}
 function edDeleteItem(i){if(!Number.isInteger(i)||i<0||i>=ED.items.length)return;const it=ED.items.splice(i,1)[0];if(it.root.parent)it.root.parent.remove(it.root);if(ED.sel===i)ED.sel=Math.min(i,ED.items.length-1);else if(ED.sel>i)ED.sel--;edUI();edView();edQueueAutoSave()}
 function edScene(){const g=new THREE.Group();for(const it of ED.items){if(it.root.visible===false)continue;edApply(it);const c=it.root.clone(true);c.userData.part=it.name;g.add(c)}return g}
@@ -2928,6 +2960,7 @@ async function edAddCap(){await loadLib('three');const C=capS(),g=buildCap();edA
 function edSet(f){const it=ED.items[ED.sel];if(!it)return;f(it);edApply(it);edUI();edView();edQueueAutoSave()}
 (function edWire(){if(!$('edCard'))return;
  $('edFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)edImport(f)});
+ $('edMakeThread').addEventListener('click',()=>edBuildThreadPair());
  $('edSceneSave').addEventListener('click',edSaveNamed);
  $('edExportJson').addEventListener('click',edExportJson);
  $('edSaved').addEventListener('click',e=>{const b=e.target.closest('[data-edact]');if(!b)return;if(b.dataset.edact==='open')edOpenSaved(b.dataset.id);else if(b.dataset.edact==='delete'){if(!confirm('Excluir esta cena 3D salva?'))return;edDbDelete(b.dataset.id).then(edRenderSaved).catch(()=>{$('edPersistMsg').textContent='Não foi possível excluir a cena.'})}});
