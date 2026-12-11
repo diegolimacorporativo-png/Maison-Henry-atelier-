@@ -25,7 +25,7 @@ PIDS=()
 cleanup() { for pid in "${PIDS[@]:-}"; do kill "$pid" 2>/dev/null || true; done; }
 trap cleanup EXIT INT TERM
 for port in 8765 8768 8769; do
-  "$PYTHON" testes/servidor_local.py --port "$port" >"$LOG_DIR/server-$port.log" 2>&1 &
+  if [ "$port" -eq 8765 ]; then\n    "$PYTHON" testes/servidor_local.py --port "$port" >"$LOG_DIR/server-$port.log" 2>&1 &\n  else\n    "$PYTHON" testes/servidor_local.py --port "$port" --home >"$LOG_DIR/server-$port.log" 2>&1 &\n  fi
   PIDS+=("$!")
 done
 "$PYTHON" - <<'PY'
