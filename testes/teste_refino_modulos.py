@@ -1,7 +1,8 @@
 # Refinamento 5: primeiros módulos separados (carregador, geometria e vetor)
 import re, urllib.request, math
 from playwright.sync_api import sync_playwright
-BASE='http://localhost:8765/'\nURL=BASE+'atelie.html'
+BASE='http://localhost:8765/'
+URL=BASE+'atelie.html'
 R=[]
 def ok(n,c,i=''):
     R.append((n,bool(c)));print(('PASSOU ' if c else 'FALHOU ')+n+(' — '+str(i) if i!='' else ''))
