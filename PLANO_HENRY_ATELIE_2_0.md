@@ -111,7 +111,7 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 ### Fase 3 — Frascos, tampas e encaixes
 1. Biblioteca paramétrica de frascos: cilíndrico, retangular, oval, quadrado, facetado e formatos especiais.
 2. Gargalos e bocas com dimensões configuráveis.
-3. Tampas com encaixe, folga e profundidade configuráveis.
+3. Tampas com encaixe, folga e profundidade configuráveis. **Primeira entrega implementada na branch:** gerador paramétrico de par gargalo macho + tampa fêmea com diâmetro, altura, passo, altura do filete, folga radial e parede configuráveis; as duas peças entram separadas na hierarquia do Editor 3D.
 4. Componentes decorativos e tampas escultóricas (incluindo modelos animais).
 5. Medição de altura, largura, profundidade, volume aproximado e folgas.
 6. Pré-visualização de montagem e interferências.
@@ -156,6 +156,7 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 - [x] Implementar hierarquia de objetos com seleção, renomeação, visibilidade e exclusão individual.
 - [x] Ampliar o teste E2E para cobrir as ações da hierarquia (execução pendente).
 - [ ] Executar o novo teste E2E e a bateria de regressão no Chromium.
+- [x] Criar gerador paramétrico inicial de gargalo e tampa roscados (teste E2E adicionado; execução pendente).
 
 ## 7. Regras de segurança da evolução
 
