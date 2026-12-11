@@ -26,6 +26,14 @@ with sync_playwright() as p:
     page.click("#edSceneSave")
     page.wait_for_function("document.querySelector('#edSaved').textContent.includes('Teste persistência 3D')", timeout=15000)
 
+    # Abrir uma cena nomeada deve atualizar também a recuperação automática.
+    page.locator("#edPx").fill("55")
+    page.locator("#edPx").dispatch_event("change")
+    page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
+    page.locator('#edSaved button[data-edact="open"]').click()
+    page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('aberta')", timeout=15000)
+    assert page.locator("#edPx").input_value() == "37", "a cena nomeada não restaurou a posição original"
+
     # A recarga deve reconstruir o objeto e suas transformações.
     page.reload()
     page.wait_for_function("window.__HA", timeout=30000)
