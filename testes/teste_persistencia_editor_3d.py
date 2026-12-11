@@ -1,7 +1,7 @@
 # Regressão E2E: salvamento automático e recuperação de cenas do Editor 3D.
 from playwright.sync_api import sync_playwright
 
-URL = "http://localhost:8765/"
+URL = "http://127.0.0.1:8765/"
 errors = []
 
 with sync_playwright() as p:
