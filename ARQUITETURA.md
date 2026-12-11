@@ -28,10 +28,11 @@ Three.js r128 e seus loaders/exporters são carregados sob demanda. Também exis
 - `atelie_caixas_v1`: estado atual do editor de embalagens.
 - `atelie_projetos_v1`: projetos salvos de embalagens.
 - `atelie_hist_v1`: versões recentes.
+- `henry_atelie_3d` (IndexedDB, store `scenes`): recuperação automática e cenas nomeadas do Editor 3D (schema v1).
 - `henry_lib_mode`, `henry_seen` e outras chaves de interface: preferências locais.
 - Backup JSON: estado atual e projetos de embalagem.
 
-Não foi identificado backend, banco de dados, login ou sincronização em nuvem. O estado do Editor 3D (`ED.items`) é mantido em memória e não foi encontrado serializado no sistema atual de projetos.
+Não há backend, login ou sincronização em nuvem. O Editor 3D possui persistência local independente em IndexedDB: autosave da última cena, recuperação após recarregar e cenas nomeadas que podem ser abertas ou excluídas. Isso não altera o schema de `atelie_projetos_v1` e não sincroniza entre aparelhos.
 
 ## Editor 3D
 
@@ -39,7 +40,7 @@ O motor usa um estado de renderização compartilhado `R3`, com Three.js Rendere
 
 A pipeline `P3` coleta triângulos, prepara orientação e escala em milímetros, analisa arestas e gera STL, OBJ, 3MF e GLB. O relatório atual é uma verificação básica de malha, não certificação completa de fabricação.
 
-O mapa de funções, linhas aproximadas, riscos e plano de modularização está em [`MAPA_MOTOR_3D.md`](MAPA_MOTOR_3D.md).
+O mapa de funções, riscos, persistência e plano de modularização está em [`MAPA_MOTOR_3D.md`](MAPA_MOTOR_3D.md). A regressão E2E da persistência está em `testes/teste_persistencia_editor_3d.py`.
 
 ## Testes
 
