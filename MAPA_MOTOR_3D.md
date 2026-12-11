@@ -110,7 +110,8 @@ O estado `ED` contém `items`, `sel` e `seq`. Cada item tem nome, raiz Three.js,
 | `buildEdView()` | Monta cena, grade e caixa de seleção |
 | `edScene()` | Clona os objetos para exportação |
 | `edImport(files)` | Importa STL/OBJ/GLB/GLTF e cena portátil JSON `.henry3d.json` |
-| `edAddPrim()`, `edAddCap()` | Adiciona primitivas e tampa |
+| `edAddPrim()`, `edAddCap()` | Adiciona primitivas e tampa atual |
+| `edBuildThreadPair()` | Gera gargalo macho e tampa fêmea paramétricos com passo, filete, folga radial e parede configuráveis; cria duas peças independentes |
 | `edSet()`, `edSel()`, `edUI()` | Atualização de propriedades, seleção e hierarquia de objetos |
 | `edDeleteItem()` | Exclui uma peça individual e corrige o índice de seleção |
 | `edSceneRecord()`, `edRestoreRecord()` | Serialização/restauração versionada da cena Three.js |
@@ -181,7 +182,7 @@ Cada extração deve manter uma API explícita e ser seguida pela bateria de reg
 - Salvar/reabrir cena do Editor 3D com várias peças, transformações, materiais, visibilidade e hierarquia (coberto por `testes/teste_persistencia_editor_3d.py`; execução pendente).
 - Importar GLB, GLTF, OBJ e STL; validar arquivos inválidos e limites de tamanho.
 - Exportar STL/OBJ/3MF/GLB e reabrir os arquivos em ferramentas externas.
-- Testar tampa/frascos e encaixes com tolerâncias positivas/negativas.
+- Testar tampa/frascos e encaixes com tolerâncias positivas/negativas. O gerador de rosca é geométrico/conceitual; verificar interferência, folga efetiva, malha e protótipo físico antes de produção.
 - Validar malha aberta, não-manifold, componentes desconectados e escala.
 - Testar frascos e moldes em desktop, tablet e celular.
 - Testar falhas de CDN, arquivos ausentes e cancelamento de exportação.
@@ -197,5 +198,6 @@ Cada extração deve manter uma API explícita e ser seguida pela bateria de reg
 - [ ] Executar os testes no navegador e registrar baseline real.
 - [ ] Validar arquivos exportados em fatiadores externos.
 - [ ] Validar encaixes e protótipos fisicamente.
+- [x] Adicionar gerador paramétrico inicial de gargalo/tampa roscados no Editor 3D (validação em navegador e física pendentes).
 
 **Não foi executado teste de navegador ou fabricação física nesta auditoria.**
