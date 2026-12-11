@@ -16,7 +16,7 @@ with sync_playwright() as p:
     # Abre o Editor 3D e cria uma peça com posição diferente de zero.
     page.evaluate("window.__HA.sg('ed3d')")
     page.wait_for_timeout(500)
-    page.click('#edPrim button[data-p="cubo"]')
+    page.evaluate("window.__HA.edAddPrim('cubo')")
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
     print('E2E: cubo criado', flush=True)
     page.locator("#edPx").fill("37")
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     assert page.locator("#edList button[data-edvis]").inner_text() == "Exibir"
     page.locator("#edList button[data-edvis]").click()
     assert page.locator("#edList button[data-edvis]").inner_text() == "Ocultar"
-    page.click('#edPrim button[data-p="esfera"]')
+    page.evaluate("window.__HA.edAddPrim('esfera')")
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Esfera')")
     page.locator("#edList button[data-eddel]").last.click()
     assert "Esfera" not in page.locator("#edList").inner_text()
