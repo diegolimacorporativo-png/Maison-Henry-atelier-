@@ -14,3 +14,6 @@ python3 wz/t18.py 2>&1 | grep -E 'FALHOU|testes passaram'
 python3 wz/t19.py 2>&1 | grep -E 'FALHOU|testes passaram'
 python3 wz/t20.py 2>&1 | grep -E 'FALHOU|testes passaram'
 python3 wz/t21.py 2>&1 | grep -E 'FALHOU|testes passaram'
+python3 wz/t22.py 2>&1 | grep -E "FALHOU|testes passaram"
+python3 wz/t23.py 2>&1 | grep -E "FALHOU|testes passaram"
+python3 wz/t24.py 2>&1 | grep -E "FALHOU|testes passaram"
