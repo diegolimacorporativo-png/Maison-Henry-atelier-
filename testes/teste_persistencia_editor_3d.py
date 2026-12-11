@@ -12,6 +12,9 @@ with sync_playwright() as p:
     page.wait_for_function("window.__HA", timeout=30000)
     print('E2E: página carregada', flush=True)
     page.wait_for_timeout(500)
+    if page.locator('#welcome').is_visible():
+        page.locator('#welcome [data-go="free"]').click()
+        page.wait_for_function("document.querySelector('#welcome').hidden", timeout=5000)
 
     # Abre o Editor 3D e cria uma peça com posição diferente de zero.
     page.evaluate("window.__HA.sg('ed3d')")
