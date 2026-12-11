@@ -32,7 +32,7 @@ Three.js r128 e seus loaders/exporters são carregados sob demanda. Também exis
 - `henry_lib_mode`, `henry_seen` e outras chaves de interface: preferências locais.
 - Backup JSON: estado atual e projetos de embalagem.
 
-Não há backend, login ou sincronização em nuvem. O Editor 3D possui persistência local independente em IndexedDB: autosave da última cena, recuperação após recarregar e cenas nomeadas que podem ser abertas ou excluídas. Isso não altera o schema de `atelie_projetos_v1`, não sincroniza entre aparelhos e ainda não está incluído no backup JSON antigo de embalagens.
+Não há backend, login ou sincronização em nuvem. O Editor 3D possui persistência local independente em IndexedDB: autosave da última cena, recuperação após recarregar e cenas nomeadas que podem ser abertas ou excluídas. Também exporta/importa cenas completas em arquivos portáteis `.henry3d.json`, com schema versionado. Esse formato é separado do backup JSON antigo de embalagens; não altera `atelie_projetos_v1` e não sincroniza entre aparelhos.
 
 ## Editor 3D
 
@@ -40,7 +40,7 @@ O motor usa um estado de renderização compartilhado `R3`, com Three.js Rendere
 
 A pipeline `P3` coleta triângulos, prepara orientação e escala em milímetros, analisa arestas e gera STL, OBJ, 3MF e GLB. O relatório atual é uma verificação básica de malha, não certificação completa de fabricação.
 
-O mapa de funções, riscos, persistência e plano de modularização está em [`MAPA_MOTOR_3D.md`](MAPA_MOTOR_3D.md). A regressão E2E da persistência está em `testes/teste_persistencia_editor_3d.py`.
+O mapa de funções, riscos, persistência e plano de modularização está em [`MAPA_MOTOR_3D.md`](MAPA_MOTOR_3D.md). A regressão E2E de persistência e ciclo JSON exportar/importar está em `testes/teste_persistencia_editor_3d.py`.
 
 ## Testes
 
