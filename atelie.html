@@ -2847,13 +2847,20 @@ const P3={
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9;for(const p of parts){const a=p.a;for(let i=0;i<a.length;i+=3){const y=a[i+1],z=a[i+2];a[i+1]=-z;a[i+2]=y;if(a[i]<x0)x0=a[i];if(a[i]>x1)x1=a[i];if(-z<y0)y0=-z;if(-z>y1)y1=-z;if(y<z0)z0=y}}
   const cx=(x0+x1)/2,cy=(y0+y1)/2;for(const p of parts){const a=p.a;for(let i=0;i<a.length;i+=3){a[i]-=cx;a[i+1]-=cy;a[i+2]-=z0}}return parts},
  weld(a){const m=new Map(),V=[],F=[],q=x=>Math.round(x*1e3);for(let i=0;i+8<a.length;i+=9){const t=[0,1,2].map(k=>{const x=a[i+k*3],y=a[i+k*3+1],z=a[i+k*3+2],key=q(x)+','+q(y)+','+q(z);let id=m.get(key);if(id===undefined){id=V.length/3;V.push(x,y,z);m.set(key,id)}return id});if(t[0]!==t[1]&&t[1]!==t[2]&&t[0]!==t[2])F.push(t[0],t[1],t[2])}return{V,F}},
- check(parts){let tri=0,open=0,nm=0,vol=0;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
-  for(const p of parts){const{V,F}=P3.weld(p.a),N=V.length/3,E=new Map();tri+=F.length/3;
-   for(let i=0;i<F.length;i+=3){for(let k=0;k<3;k++){const a=F[i+k],b=F[i+(k+1)%3],key=a<b?a*N+b:b*N+a;E.set(key,(E.get(key)||0)+1)}
-    const A=F[i]*3,B=F[i+1]*3,C=F[i+2]*3;vol+=(V[A]*(V[B+1]*V[C+2]-V[B+2]*V[C+1])-V[A+1]*(V[B]*V[C+2]-V[B+2]*V[C])+V[A+2]*(V[B]*V[C+1]-V[B+1]*V[C]))/6}
-   for(const c of E.values()){if(c===1)open++;else if(c>2)nm++}
-   for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){if(V[i+k]<lo[k])lo[k]=V[i+k];if(V[i+k]>hi[k])hi[k]=V[i+k]}}
-  const sz=tri?[0,1,2].map(k=>hi[k]-lo[k]):[0,0,0];return{tri,open,nm,vol:Math.abs(vol),sz,ok:tri>0&&open===0,parts:parts.length}},
+ check(parts){let tri=0,open=0,nm=0,deg=0,orient=0,vol=0;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(const p of parts){const{V,F}=P3.weld(p.a),N=V.length/3,E=new Map();let partVol=0;
+   for(let i=0;i<F.length;i+=3){const ids=[F[i],F[i+1],F[i+2]],A=ids[0]*3,B=ids[1]*3,C=ids[2]*3;
+    const ux=V[B]-V[A],uy=V[B+1]-V[A+1],uz=V[B+2]-V[A+2],vx=V[C]-V[A],vy=V[C+1]-V[A+1],vz=V[C+2]-V[A+2];
+    const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;if(!Number.isFinite(cx+cy+cz)||cx*cx+cy*cy+cz*cz<1e-16)deg++;
+    for(let k=0;k<3;k++){const x=ids[k],y=ids[(k+1)%3],key=x<y?x*N+y:y*N+x,e=E.get(key)||{count:0,balance:0};e.count++;e.balance+=x<y?1:-1;E.set(key,e)}
+    partVol+=(V[A]*(V[B+1]*V[C+2]-V[B+2]*V[C+1])-V[A+1]*(V[B]*V[C+2]-V[B+2]*V[C])+V[A+2]*(V[B]*V[C+1]-V[B+1]*V[C]))/6;
+   }
+   tri+=F.length/3;vol+=Math.abs(partVol);
+   for(const e of E.values()){if(e.count===1)open++;else if(e.count>2)nm++;if(e.count===2&&e.balance!==0)orient++}
+   for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){if(!Number.isFinite(V[i+k]))deg++;if(V[i+k]<lo[k])lo[k]=V[i+k];if(V[i+k]>hi[k])hi[k]=V[i+k]}
+  }
+  const sz=tri?[0,1,2].map(k=>hi[k]-lo[k]):[0,0,0],ok=tri>0&&open===0&&nm===0&&deg===0&&orient===0;
+  return{tri,open,nm,deg,orient,vol,sz,ok,parts:parts.length}},
  stl(parts){let n=0;for(const p of parts)n+=Math.floor(p.a.length/9);const b=new ArrayBuffer(84+50*n),d=new DataView(b),h='Henry Atelie - unidades em mm';for(let i=0;i<h.length;i++)d.setUint8(i,h.charCodeAt(i));d.setUint32(80,n,true);let o=84;
   for(const p of parts){const a=p.a;for(let i=0;i+8<a.length;i+=9){const ux=a[i+3]-a[i],uy=a[i+4]-a[i+1],uz=a[i+5]-a[i+2],vx=a[i+6]-a[i],vy=a[i+7]-a[i+1],vz=a[i+8]-a[i+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
    d.setFloat32(o,nx/l,true);d.setFloat32(o+4,ny/l,true);d.setFloat32(o+8,nz/l,true);for(let k=0;k<9;k++)d.setFloat32(o+12+k*4,a[i+k],true);o+=50}}return b},
@@ -2874,7 +2881,8 @@ const P3={
  async file(obj,kind,one){if(kind==='glb')return new Blob([await P3.glb(obj)],{type:'model/gltf-binary'});const parts=P3.prep(obj,one);if(kind==='stl')return new Blob([P3.stl(parts)],{type:'model/stl'});if(kind==='obj')return new Blob([P3.obj(parts)],{type:'text/plain'});return P3.tmf(parts)},
  async save(obj,kind,name,one){const nm=(name||'modelo 3D').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'modelo 3D',data=await P3.file(obj,kind,one);await p3Preview(data,kind,nm+'.'+kind,obj,one);return data},
  report(obj){return P3.check(P3.prep(obj,false))},
- txt(r){const f=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});if(!r.tri)return'Nada para exportar ainda.';return`${r.ok?'✔ Malha fechada, pronta para o fatiador':'⚠ '+r.open.toLocaleString('pt-BR')+' bordas abertas: o fatiador pode precisar reparar'} · ${f(r.sz[0])} × ${f(r.sz[1])} × ${f(r.sz[2])} mm (L × P × A) · volume ≈ ${f(r.vol/1000)} cm³ · ${r.tri.toLocaleString('pt-BR')} triângulos · ${r.parts} ${r.parts>1?'peças':'peça'}`}
+ txt(r){const f=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});if(!r.tri)return'Nada para exportar ainda.';const issues=[];if(r.open)issues.push(r.open.toLocaleString('pt-BR')+' bordas abertas');if(r.nm)issues.push(r.nm.toLocaleString('pt-BR')+' arestas não-manifold');if(r.deg)issues.push(r.deg.toLocaleString('pt-BR')+' triângulos degenerados/coordenadas inválidas');if(r.orient)issues.push(r.orient.toLocaleString('pt-BR')+' arestas com orientação inconsistente');return`${r.ok?'✓ Malha fechada e orientada (checagem básica)':'⚠ '+issues.join('; ')} · ${f(r.sz[0])} × ${f(r.sz[1])} × ${f(r.sz[2])} mm (L × P × A) · volume ≈ ${f(r.vol/1000)} cm³ · ${r.tri.toLocaleString('pt-BR')} triângulos · ${r.parts} ${r.parts>1?'peças':'peça'}. Não verifica auto-interseções nem espessura mínima.`}
+
 };
 
 // Prévia do arquivo gerado (relido do próprio arquivo quando é STL ou GLB) antes de baixar
