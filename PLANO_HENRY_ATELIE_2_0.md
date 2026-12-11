@@ -102,7 +102,7 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 1. Auditar o editor 3D já existente e suas funções públicas.
 2. Separar cena, câmera, luzes, materiais, seleção e controles em módulos.
 3. Definir sistema único de unidades: milímetros no domínio, conversão explícita para unidades da cena.
-4. Implementar árvore de objetos e transformações numéricas.
+4. Implementar árvore de objetos e transformações numéricas. **Implementado na branch:** hierarquia com seleção, renomeação, ocultar/exibir e exclusão individual, mantendo a visibilidade no salvamento e na importação/exportação JSON.
 5. Adicionar salvamento/restauração de cena sem quebrar projetos existentes. **Implementado na branch:** IndexedDB schema v1, autosave, recuperação após reload, cenas nomeadas e exportação/importação portátil `.henry3d.json`.
 6. Garantir operação em celular, tablet e desktop.
 
@@ -153,6 +153,8 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 - [x] Criar `MAPA_MOTOR_3D.md` com o fluxo de renderização, frascos, tampas, Editor 3D, moldes, exportação P3 e persistência.
 - [x] Definir teste E2E para criar, alterar, salvar, abrir cena nomeada, exportar/importar JSON e recuperar após reload (`testes/teste_persistencia_editor_3d.py`).
 - [x] Implementar arquivo portátil de cena `.henry3d.json` sem alterar o backup antigo de embalagens.
+- [x] Implementar hierarquia de objetos com seleção, renomeação, visibilidade e exclusão individual.
+- [x] Ampliar o teste E2E para cobrir as ações da hierarquia (execução pendente).
 - [ ] Executar o novo teste E2E e a bateria de regressão no Chromium.
 
 ## 7. Regras de segurança da evolução
