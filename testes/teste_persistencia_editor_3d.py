@@ -13,7 +13,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
 
     # Abre o Editor 3D e cria uma peça com posição diferente de zero.
-    page.evaluate("window.__HA.sg('ed3d');document.querySelector('[data-v=\\\"ed3d\\\"]').click()")
+    page.evaluate("window.__HA.sg('ed3d');document.querySelector('[data-g=\\\"ed3d\\\"]').click()")
     page.wait_for_timeout(500)
     page.click('#edPrim button[data-p="cubo"]')
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     page.reload()
     page.wait_for_function("window.__HA", timeout=30000)
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('recuperada automaticamente')", timeout=20000)
-    page.evaluate("window.__HA.sg('ed3d');document.querySelector('[data-v=\\\"ed3d\\\"]').click()")
+    page.evaluate("window.__HA.sg('ed3d');document.querySelector('[data-g=\\\"ed3d\\\"]').click()")
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
     restored_x = page.locator("#edPx").input_value()
     assert restored_x == "37", f"posição X não foi recuperada: {restored_x!r}"
