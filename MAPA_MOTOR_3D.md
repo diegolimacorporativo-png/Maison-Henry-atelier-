@@ -201,3 +201,8 @@ Cada extração deve manter uma API explícita e ser seguida pela bateria de reg
 - [x] Adicionar gerador paramétrico inicial de gargalo/tampa roscados no Editor 3D (validação em navegador e física pendentes).
 
 **Não foi executado teste de navegador ou fabricação física nesta auditoria.**
+
+
+## 12. Sistemas de fechamento paramétricos
+
+O Editor 3D oferece três modos iniciais: rosca helicoidal visual, encaixe por pressão com ressaltos de retenção e rosca acompanhada de um O-ring visual separado. O modo roscado inclui presets dimensionais de referência M18 × 2, M20 × 2 e M24 × 3; eles apenas preenchem diâmetro e passo e **não representam conformidade com perfil ISO, GPI, PP ou outra norma industrial**. O modo pressão usa folga radial nominal e ressaltos simplificados. O modo O-ring cria um anel separado para visualização; não calcula compressão, dureza, canal ou vedação certificada. Todos exigem protótipo, inspeção de malha e validação com o material e processo de fabricação reais.
