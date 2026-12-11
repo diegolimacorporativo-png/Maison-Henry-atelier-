@@ -163,7 +163,7 @@ h2.sec a{font-family:Inter,sans-serif;font-size:14px;font-weight:500;color:var(-
 
 <div id="ov" role="dialog" aria-modal="true" aria-labelledby="ovH">
  <div id="ovImg"><img id="ovPic" alt=""><div id="ovGrid"></div></div>
- <div id="ovTx"><div id="ovK"></div><h2 id="ovH"></h2><p id="ovD"></p><a class="cta" href="/criar">Personalizar esta caixa →</a></div>
+ <div id="ovTx"><div id="ovK"></div><h2 id="ovH"></h2><p id="ovD"></p><a class="cta" id="ovGo" href="/criar">Personalizar esta caixa →</a></div>
  <button id="ovX">FECHAR ✕</button>
 </div>
 
@@ -218,8 +218,9 @@ function pick(x,y){let best=null;for(const c of cards){if(!c.vis)continue;const 
 function hover(x,y){const h=ovOpen?null:pick(x,y);for(const c of cards)c.hov=c===h?1:0;cv.classList.toggle('hov',!!h)}
 const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',rb=n=>Array.from({length:n},()=>AZ[Math.random()*36|0]).join('');
 let ovOpen=false;const ovG=$('ovGrid');for(let i=0;i<35;i++)ovG.appendChild(document.createElement('b'));
-function openOv(k){ovOpen=true;$('ovPic').src='img/'+D[k][0]+'.jpg';$('ovPic').alt=D[k][1];$('ovK').textContent='MODELO '+String(k+1).padStart(2,'0')+' DA BIBLIOTECA';$('ovH').textContent=D[k][1].charAt(0)+D[k][1].slice(1).toLowerCase();$('ovD').textContent=D[k][2];
- for(const b of ovG.children){b.style.opacity=1;setTimeout(()=>b.style.opacity=0,300+Math.random()*700)}$('ov').classList.add('open');setTimeout(()=>$('ovX').focus(),50)}
+D.forEach(([f])=>{const i=new Image();i.src='img/'+f+'.jpg'});
+function openOv(k){ovOpen=true;$('ovGo').href='/criar#modelo='+D[k][0];$('ovPic').src='img/'+D[k][0]+'.jpg';$('ovPic').alt=D[k][1];$('ovK').textContent='MODELO '+String(k+1).padStart(2,'0')+' DA BIBLIOTECA';$('ovH').textContent=D[k][1].charAt(0)+D[k][1].slice(1).toLowerCase();$('ovD').textContent=D[k][2];
+ const rev=()=>{for(const b of ovG.children)setTimeout(()=>b.style.opacity=0,200+Math.random()*600)};for(const b of ovG.children)b.style.opacity=1;const im=$('ovPic');if(im.complete&&im.naturalWidth)rev();else{im.onload=rev;im.onerror=rev;setTimeout(rev,2500)}$('ov').classList.add('open');setTimeout(()=>$('ovX').focus(),50)}
 const closeOv=()=>{ovOpen=false;$('ov').classList.remove('open')};$('ovX').onclick=closeOv;addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
 addEventListener('resize',()=>{W=box.clientWidth;H=box.clientHeight;ren.setSize(W,H,false)});
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;frame++;
