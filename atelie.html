@@ -2926,7 +2926,7 @@ function buildEdView(){const wrap=new THREE.Group(),scn=new THREE.Group();wrap.a
 function edBuildThreadPair(){
  const val=id=>Number($(id).value),D=val('edThreadNeckD'),NH=val('edThreadNeckH'),CH=val('edThreadCapH'),pitch=val('edThreadPitch'),th=val('edThreadHeight'),clear=val('edThreadClearance'),wall=val('edThreadWall'),type=$('edClosureType').value,msg=$('edThreadMsg');
  const vals=[D,NH,CH,clear,wall];if(vals.some(v=>!Number.isFinite(v))||D<8||D>40||NH<6||NH>35||CH<8||CH>40||clear<.1||clear>.8||wall<1||wall>3.5||(type!=='pressure'&&(!Number.isFinite(pitch)||!Number.isFinite(th)||pitch<.8||pitch>4||th<.3||th>1.5))){msg.textContent='Revise os valores: há medidas fora dos limites permitidos.';return}
- const G=THREE,neckR=D/2,neckWall=Math.min(1.5,Math.max(.8,D*.055),neckR-1),pressure=type==='pressure',thread= !pressure,threadBoreR=neckR+th+clear,boreR=thread?threadBoreR:neckR+clear,capOuterR=boreR+wall,capTop=Math.max(1.2,Math.min(3,wall*.9)),base=ED.items.length?Math.max(...ED.items.map(it=>edBox(it).max.x))+capOuterR+8:0;
+ const f2=v=>(+v).toFixed(2).replace('.',','),G=THREE,neckR=D/2,neckWall=Math.min(1.5,Math.max(.8,D*.055),neckR-1),pressure=type==='pressure',thread= !pressure,threadBoreR=neckR+th+clear,boreR=thread?threadBoreR:neckR+clear,capOuterR=boreR+wall,capTop=Math.max(1.2,Math.min(3,wall*.9)),base=ED.items.length?Math.max(...ED.items.map(it=>edBox(it).max.x))+capOuterR+8:0;
  const torus=(radius,t,material,y)=>{const g=new G.TorusGeometry(radius,t,12,96);g.rotateX(Math.PI/2);const m=new G.Mesh(g,material);m.position.y=y;m.castShadow=true;return m};
  const neck=new G.Group(),cap=new G.Group(),neckMat=new G.MeshStandardMaterial({color:0xd7d2c8,roughness:.48}),threadMat=new G.MeshStandardMaterial({color:0xc9a45b,metalness:.55,roughness:.32}),rubber=new G.MeshStandardMaterial({color:0x252525,roughness:.9});
  const ng=new G.LatheGeometry([[Math.max(1,neckR-neckWall),0],[neckR,0],[neckR,NH],[Math.max(1,neckR-neckWall),NH],[Math.max(1,neckR-neckWall),0]].map(v=>new G.Vector2(v[0],v[1])),96),nm=new G.Mesh(ng,neckMat);nm.castShadow=true;neck.add(nm);
@@ -2937,7 +2937,7 @@ function edBuildThreadPair(){
   neck.add(torus(neckR+beadH/2,beadH/2,threadMat,NH-2.2));
   capStart=NH-CH+2;
   cap.add(torus(boreR-lipH/2,lipH/2,capMaterial('ouro'),CH-4.2));
-  report='Folga do corpo: '+fmt(clear)+' mm · interferência geométrica nominal do ressalto: '+fmt(interference)+' mm. Flexibilidade do material não simulada.';
+  report='Folga do corpo: '+f2(clear)+' mm · interferência geométrica nominal do ressalto: '+f2(interference)+' mm. Flexibilidade do material não simulada.';
   msg.textContent='Encaixe por pressão criado. '+report;
  }else{
   const span=Math.min(NH-3,CH-3);if(span<pitch*1.5){msg.textContent='A altura útil é curta para esta rosca. Aumente o gargalo/tampa ou reduza o passo.';return}
@@ -2946,8 +2946,8 @@ function edBuildThreadPair(){
   if(Math.abs(crestToRoot-clear)>.001||Math.abs(rootToCrest-clear)>.001||wall<1){msg.textContent='Falha na verificação dimensional da rosca. Nenhuma peça foi criada.';return}
   const steps=Math.max(96,Math.ceil(span/pitch*64)),helix=(radius,y0)=>{const pts=[];for(let i=0;i<=steps;i++){const q=i/steps,y=y0+span*q,ang=2*Math.PI*span*q/pitch;pts.push(new G.Vector3(Math.cos(ang)*radius,y,Math.sin(ang)*radius))}return new G.TubeGeometry(new G.CatmullRomCurve3(pts),steps,th/2,10,false)};
   const male=new G.Mesh(helix(neckR+th/2,NH-span-2),threadMat);male.castShadow=true;neck.add(male);
-  const female=new G.Mesh(helix(boreR-th/2,1),steps?capMaterial('ouro'):capMaterial('ouro'));female.castShadow=true;cap.add(female);capStart=NH-span-3;
-  report='Folga radial teórica nos flancos: '+fmt(clear)+' mm · parede nominal da tampa: '+fmt(wall)+' mm.';
+  const female=new G.Mesh(helix(boreR-th/2,1),capMaterial('ouro'));female.castShadow=true;cap.add(female);capStart=NH-span-3;
+  report='Folga radial teórica nos flancos: '+fmt(clear)+' mm · parede nominal da tampa: '+f2(wall)+' mm.';
   msg.textContent='Par roscado criado. '+report;
   if(type==='threadSeal'){const ring=new G.Group();ring.add(torus(neckR+.45,.65,rubber,0));edAdd(ring,'Anel O-ring (referência)',{at:[base,NH-.7,0],mat:'original'});msg.textContent+=' O-ring visual separado adicionado; canal, compressão e vedação não são calculados.'}
  }
