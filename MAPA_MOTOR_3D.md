@@ -206,3 +206,10 @@ Cada extração deve manter uma API explícita e ser seguida pela bateria de reg
 ## 12. Sistemas de fechamento paramétricos
 
 O Editor 3D oferece três modos iniciais: rosca helicoidal visual, encaixe por pressão com ressaltos de retenção e rosca acompanhada de um O-ring visual separado. O modo roscado inclui presets dimensionais de referência M18 × 2, M20 × 2 e M24 × 3; eles apenas preenchem diâmetro e passo e **não representam conformidade com perfil ISO, GPI, PP ou outra norma industrial**. O modo pressão usa folga radial nominal e ressaltos simplificados. O modo O-ring cria um anel separado para visualização; não calcula compressão, dureza, canal ou vedação certificada. Todos exigem protótipo, inspeção de malha e validação com o material e processo de fabricação reais.
+
+
+## 13. Verificações geométricas analíticas dos fechamentos
+
+O gerador verifica, antes de criar as peças, a igualdade da folga radial teórica nos dois lados do par de rosca: raiz interna menos crista externa e crista interna menos raiz do gargalo. A geometria reserva o diâmetro interno da tampa para a altura do filete e a folga informada, mantendo a parede nominal configurada. No encaixe por pressão, calcula a interferência radial nominal entre o ressalto do gargalo e o ressalto interno da tampa a partir da folga escolhida. Os valores são exibidos com duas casas decimais.
+
+Essas são verificações dimensionais analíticas do modelo paramétrico, não uma análise de interseção de triângulos, espessura real em toda a malha, deformação, fadiga, força de abertura ou estanqueidade. O O-ring segue como peça visual sem canal calculado. A validação final exige abrir os STL/3MF em um fatiador, inspecionar as malhas e fabricar protótipos no material pretendido.
