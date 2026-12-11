@@ -1,0 +1,44 @@
+{
+ "rewrites": [
+  {
+   "source": "/criar",
+   "destination": "/atelie.html"
+  },
+  {
+   "source": "/biblioteca",
+   "destination": "/atelie.html"
+  },
+  {
+   "source": "/rotulos",
+   "destination": "/atelie.html"
+  },
+  {
+   "source": "/tampas",
+   "destination": "/atelie.html"
+  },
+  {
+   "source": "/animais",
+   "destination": "/atelie.html"
+  },
+  {
+   "source": "/editor-3d",
+   "destination": "/atelie.html"
+  },
+  {
+   "source": "/molde",
+   "destination": "/atelie.html"
+  },
+  {
+   "source": "/conferir",
+   "destination": "/atelie.html"
+  },
+  {
+   "source": "/projetos",
+   "destination": "/atelie.html"
+  },
+  {
+   "source": "/como-montar",
+   "destination": "/atelie.html"
+  }
+ ]
+}
