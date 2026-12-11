@@ -2933,7 +2933,7 @@ function edBuildThreadPair(){
  const profile=[[innerR,0],[capOuterR,0],[capOuterR,CH],[0,CH],[0,CH-capTop],[innerR,CH-capTop],[innerR,0]],cg=new G.LatheGeometry(profile.map(v=>new G.Vector2(v[0],v[1])),96),cm=new G.Mesh(cg,capMaterial('ouro'));cm.castShadow=true;cap.add(cm);
  let capStart=0;
  if(type==='pressure'){
-  const bead=Math.min(.45,clear*.8);neck.add(tube(neckR+bead/2,.28,threadMat,NH-2.2));cap.add(tube(innerR-bead/2,.22,capMaterial('ouro'),1.2));capStart=NH-CH+2;
+  const bead=Math.min(.45,clear*.8);neck.add(tube(neckR+bead/2,.28,threadMat,NH-2.2));capStart=NH-CH+2;cap.add(tube(innerR-bead/2,.22,capMaterial('ouro'),CH-4.2));
   msg.textContent='Encaixe por pressão criado. Folga radial nominal: '+fmt(clear)+' mm; ressaltos simplificados. Teste inserção e extração no material final.';
  }else{
   const span=Math.min(NH-3,CH-3);if(span<pitch*1.5){msg.textContent='A altura útil é curta para esta rosca. Aumente o gargalo/tampa ou reduza o passo.';return}
