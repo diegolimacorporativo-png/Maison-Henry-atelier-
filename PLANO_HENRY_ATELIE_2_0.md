@@ -103,7 +103,7 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 2. Separar cena, câmera, luzes, materiais, seleção e controles em módulos.
 3. Definir sistema único de unidades: milímetros no domínio, conversão explícita para unidades da cena.
 4. Implementar árvore de objetos e transformações numéricas.
-5. Adicionar salvamento/restauração de cena sem quebrar projetos existentes.
+5. Adicionar salvamento/restauração de cena sem quebrar projetos existentes. **Implementado na branch:** IndexedDB schema v1, autosave, recuperação após reload e cenas nomeadas.
 6. Garantir operação em celular, tablet e desktop.
 
 **Critério de aceite:** abrir, editar, salvar, fechar e reabrir um projeto 3D com dimensões idênticas; testes de regressão aprovados.
@@ -151,7 +151,8 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 - [ ] Verificar dependências Playwright/Chromium e documentar instalação reproduzível.
 - [ ] Executar bateria completa e separar falhas reais de falhas ambientais.
 - [x] Criar `MAPA_MOTOR_3D.md` com o fluxo de renderização, frascos, tampas, Editor 3D, moldes, exportação P3 e persistência.
-- [ ] Definir testes de referência para abrir, alterar, salvar e reabrir modelos 3D.
+- [x] Definir teste E2E para abrir, alterar, salvar e reabrir uma cena 3D (`testes/teste_persistencia_editor_3d.py`).
+- [ ] Executar o novo teste E2E e a bateria de regressão no Chromium.
 
 ## 7. Regras de segurança da evolução
 
@@ -176,7 +177,8 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 - [x] Identificados os módulos JavaScript existentes.
 - [x] Identificada divergência entre documentação e estrutura atual.
 - [x] Identificados caminhos obsoletos nos scripts de teste.
-- [ ] Corrigir e executar a bateria completa de testes.
-- [ ] Atualizar `ARQUITETURA.md` após concluir o inventário detalhado do editor 3D.
+- [x] Corrigir os scripts e incluir teste E2E para persistência do Editor 3D.
+- [ ] Executar a bateria completa de testes.
+- [x] Atualizar `ARQUITETURA.md` após concluir o inventário detalhado do editor 3D.
 
 **Limite desta auditoria:** o código e os scripts foram inspecionados no GitHub. Os executores foram corrigidos e preparados, mas a bateria ainda não foi executada nesta sessão. A montagem física de peças também não foi validada.
