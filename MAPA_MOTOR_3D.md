@@ -135,7 +135,7 @@ O objeto `P3` concentra:
 - `file()`, `save()`: produzem arquivo e abrem prévia.
 - `report()`, `txt()`: geram diagnóstico de malha e texto para interface.
 
-**Limites do validador atual:** a checagem de arestas não equivale a uma certificação completa de fabricação. Ainda precisamos cobrir orientação consistente das faces, auto-interseções, componentes desconectados, espessura mínima, tolerâncias de encaixe e unidades/importação em fatiadores. O relatório não deve usar “pronto para fabricar” como garantia absoluta.
+**Limites do validador atual:** a checagem de arestas não equivale a uma certificação completa de fabricação. Ainda precisamos cobrir orientação consistente das faces, auto-interseções, componentes desconectados, espessura mínima, tolerâncias de encaixe e unidades/importação em fatiadores. A checagem básica agora também conta triângulos degenerados/coordenadas inválidas e arestas com orientação inconsistente; calcula o volume absoluto por peça para evitar cancelamento entre sólidos. O resultado não deve ser apresentado como “pronto para fabricar”: mesmo uma malha fechada e orientada ainda pode conter auto-interseções, paredes finas, folgas incorretas ou problemas de processo.
 
 ## 7. Molde de fundição
 
@@ -183,7 +183,7 @@ Cada extração deve manter uma API explícita e ser seguida pela bateria de reg
 - Importar GLB, GLTF, OBJ e STL; validar arquivos inválidos e limites de tamanho.
 - Exportar STL/OBJ/3MF/GLB e reabrir os arquivos em ferramentas externas.
 - Testar tampa/frascos e encaixes com tolerâncias positivas/negativas. O gerador de rosca é geométrico/conceitual; verificar interferência, folga efetiva, malha e protótipo físico antes de produção.
-- Validar malha aberta, não-manifold, componentes desconectados e escala.
+- Validar malha aberta, não-manifold, faces degeneradas, orientação das arestas e escala (teste automatizado de exportação STL/OBJ/3MF adicionado; execução em Chromium ainda pendente).
 - Testar frascos e moldes em desktop, tablet e celular.
 - Testar falhas de CDN, arquivos ausentes e cancelamento de exportação.
 
