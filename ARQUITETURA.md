@@ -32,7 +32,7 @@ Three.js r128 e seus loaders/exporters são carregados sob demanda. Também exis
 - `henry_lib_mode`, `henry_seen` e outras chaves de interface: preferências locais.
 - Backup JSON: estado atual e projetos de embalagem.
 
-Não há backend, login ou sincronização em nuvem. O Editor 3D possui persistência local independente em IndexedDB: autosave da última cena, recuperação após recarregar e cenas nomeadas que podem ser abertas ou excluídas. Isso não altera o schema de `atelie_projetos_v1` e não sincroniza entre aparelhos.
+Não há backend, login ou sincronização em nuvem. O Editor 3D possui persistência local independente em IndexedDB: autosave da última cena, recuperação após recarregar e cenas nomeadas que podem ser abertas ou excluídas. Isso não altera o schema de `atelie_projetos_v1`, não sincroniza entre aparelhos e ainda não está incluído no backup JSON antigo de embalagens.
 
 ## Editor 3D
 
