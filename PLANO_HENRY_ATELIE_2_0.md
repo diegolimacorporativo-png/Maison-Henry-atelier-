@@ -145,12 +145,12 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 
 ## 6. Próximas tarefas imediatas
 
-- [ ] Atualizar `ARQUITETURA.md` com a estrutura real (`index.html` + `atelie.html`).
+- [x] Atualizar `ARQUITETURA.md` com a estrutura real (`index.html` + `atelie.html`).
 - [ ] Inspecionar os módulos e pontos de entrada do editor 3D atual.
-- [ ] Corrigir `testes/run_all.sh` e `testes/rodar_todos.sh` para usar a pasta `testes/`.
+- [x] Corrigir `testes/run_all.sh` e `testes/rodar_todos.sh` para usar a pasta `testes/`; criar servidor local com as rewrites da Vercel.
 - [ ] Verificar dependências Playwright/Chromium e documentar instalação reproduzível.
 - [ ] Executar bateria completa e separar falhas reais de falhas ambientais.
-- [ ] Criar mapa de funções 3D existentes antes de extrair qualquer código.
+- [x] Criar `MAPA_MOTOR_3D.md` com o fluxo de renderização, frascos, tampas, Editor 3D, moldes, exportação P3 e persistência.
 - [ ] Definir testes de referência para abrir, alterar, salvar e reabrir modelos 3D.
 
 ## 7. Regras de segurança da evolução
@@ -179,4 +179,4 @@ Nesta fase, `workspaceId` é apenas uma fronteira lógica local, não uma creden
 - [ ] Corrigir e executar a bateria completa de testes.
 - [ ] Atualizar `ARQUITETURA.md` após concluir o inventário detalhado do editor 3D.
 
-**Limite desta auditoria:** o código foi inspecionado no GitHub. Os testes automatizados não foram executados nesta etapa, e a montagem física de peças não foi validada.
+**Limite desta auditoria:** o código e os scripts foram inspecionados no GitHub. Os executores foram corrigidos e preparados, mas a bateria ainda não foi executada nesta sessão. A montagem física de peças também não foi validada.
