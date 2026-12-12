@@ -696,8 +696,8 @@ queueMicrotask(()=>{try{loadTex()}catch(e){console.error('Falha ao inicializar t
 {const T=document.createElement('div');T.id='toast';T.setAttribute('aria-hidden','true');document.body.append(T);let tt=0;
  new MutationObserver(()=>{const t=msg.textContent.trim();if(!t)return;const r=msg.getBoundingClientRect(),seen=r.top>=0&&r.bottom<=innerHeight&&r.height>0&&!msg.closest('[hidden]');if(seen&&getComputedStyle(msg).display!=='none')return;T.textContent=t;T.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>T.classList.remove('on'),t.length>90?7000:4500)}).observe(msg,{childList:true,characterData:true,subtree:true})}
 {const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));idle(()=>{loadLib('jspdf').catch(()=>{});setTimeout(()=>loadLib('three').catch(()=>{}),800)})}
-{let errT=0;const oops=()=>{const now=Date.now();if(now-errT<15000)return;errT=now;try{msg.textContent='Algo não saiu como esperado. Seu projeto continua salvo neste aparelho; se algo parecer errado, recarregue a página.'}catch(e){}};
- addEventListener('error',e=>{if(e&&e.target&&e.target!==window)return;oops()});addEventListener('unhandledrejection',oops)}
+{let errT=0;const oops=ev=>{console.error(ev&&(ev.error||ev.reason||ev.message));const det=String(ev&&(ev.message||ev.reason&&(ev.reason.message||ev.reason))||'').slice(0,90);const now=Date.now();if(now-errT<15000)return;errT=now;try{msg.textContent='Algo não saiu como esperado. Seu projeto continua salvo neste aparelho; se algo parecer errado, recarregue a página.'+(det?' ['+det+']':'')}catch(e){}};
+ addEventListener('error',e=>{if(e&&e.target&&e.target!==window)return;oops(e)});addEventListener('unhandledrejection',oops)}
 function colorize(){colorInto(marbleCv,S.base);if(S.two)colorInto(marbleCv2,S.base2)}
 function colorInto(marbleCv,baseHex){
  if(!texData)return;marbleCv.width=texData.width;marbleCv.height=texData.height;
@@ -2899,11 +2899,10 @@ function libRenderOne3DPreview(p,canvas){
  finally{
   const restored=JSON.parse(before);for(const k of Object.keys(S))if(!(k in restored))delete S[k];Object.assign(S,restored);GEO=oldG;logoImg=oldLogo;
   try{
-   drawSizes();geom();sync();if(S.bgStyle==='marmore')loadTex();else colorize();prepLogo();render();
-   VIEW='3d';build3d0();
+   VIEW=oldView;drawSizes();geom();sync();if(S.bgStyle==='marmore')loadTex();else colorize();prepLogo();render();
    if(R3&&R3.r&&oldSize){R3.r.setPixelRatio(oldSize.pixelRatio);R3.r.setSize(oldSize.w,oldSize.h,false);if(oldCam){R3.cam.position.copy(oldCam.p);R3.cam.quaternion.copy(oldCam.q);R3.cam.aspect=oldCam.aspect;R3.cam.updateProjectionMatrix()}R3.grp.rotation.y=oldRot}
-   VIEW=oldView;
-  }catch(e){VIEW=oldView}
+  }catch(e){console.warn(e)}
+  VIEW=oldView;if(is3V(VIEW))try{build3d()}catch(e){console.warn(e)}
  }
 }
 function libPaint3DPreviews(items){
@@ -3467,7 +3466,7 @@ function studioEnv(r){const cv=document.createElement('canvas');cv.width=512;cv.
  c.fillStyle='rgba(255,255,255,.95)';c.fillRect(60,40,90,60);c.fillRect(330,30,130,50);c.fillStyle='rgba(255,244,225,.7)';c.fillRect(200,90,60,30);
  const t=new THREE.CanvasTexture(cv);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;const pm=new THREE.PMREMGenerator(r),e=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();return e}
 let B3T=null;function build3dSoon(){clearTimeout(B3T);B3T=setTimeout(()=>{B3T=null;if(is3V(VIEW))build3d()},140)}
-function build3d(){build3d0();if(R3&&R3.mesh){R3.d0=R3.dist;R3.ty0=R3.ty;dropRig();foldUI();if(FOLDT<.999)setFold(FOLDT)}if(R3&&R3.wake)R3.wake()}
+function build3d(){try{build3d0();if(R3&&R3.mesh){R3.d0=R3.dist;R3.ty0=R3.ty;dropRig();foldUI();if(FOLDT<.999)setFold(FOLDT)}}finally{if(R3&&R3.wake)R3.wake()}}
 function build3d0(){
  if(!window.THREE){$('h3').textContent='Carregando o 3D…';loadLib('three').then(()=>{if(is3V(VIEW))build3d()},()=>{$('h3').textContent='O 3D não carregou. Confira a internet e toque de novo em Caixa montada.'});return}
  const cv=$('c3'),wpx=cv.clientWidth||400;
@@ -3483,7 +3482,7 @@ function build3d0(){
   let drag=null,dirty=true;R3.wake=()=>{dirty=true};addEventListener('resize',()=>{dirty=true});cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];auto=false;dirty=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
   cv.addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-drag[0])*.01;elev=Math.max(.02,Math.min(1.3,elev+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];dirty=true});
   cv.addEventListener('pointerup',()=>{drag=null;dirty=true;cv.style.cursor='grab'});cv.addEventListener('pointercancel',()=>{drag=null;dirty=true});
-  const loop=()=>{if(!$('v3').hidden&&!document.hidden&&(auto||drag||dirty)){if(auto)rotY+=.005;grp.rotation.y=rotY;const d=R3.dist||4.4,ty=R3.ty||0;cam.position.set(0,ty+d*Math.sin(elev),d*Math.cos(elev));cam.lookAt(0,ty,0);const pr=Math.min(auto||drag?2:3,devicePixelRatio||1);if(r.getPixelRatio()!==pr){r.setPixelRatio(pr);const w=cv.clientWidth||400;r.setSize(w,w,false)}r.render(sc,cam);dirty=false}requestAnimationFrame(loop)};loop()}
+  const loop=()=>{requestAnimationFrame(loop);if(!$('v3').hidden&&!document.hidden&&(auto||drag||dirty)){if(auto)rotY+=.005;grp.rotation.y=rotY;const d=R3.dist||4.4,ty=R3.ty||0;cam.position.set(0,ty+d*Math.sin(elev),d*Math.cos(elev));cam.lookAt(0,ty,0);const pr=Math.min(auto||drag?2:3,devicePixelRatio||1);if(r.getPixelRatio()!==pr){r.setPixelRatio(pr);const w=cv.clientWidth||400;r.setSize(w,w,false)}r.render(sc,cam);dirty=false}};loop()}
  R3.r.setPixelRatio(Math.min(3,devicePixelRatio||1));R3.r.setSize(wpx,wpx,false);
  if(R3.mesh){R3.grp.remove(R3.mesh);R3.mesh.traverse(o=>{if(!o.isMesh||o.userData.keep)return;[].concat(o.material).forEach(m=>{for(const k of['map','roughnessMap','metalnessMap'])m[k]&&m[k].dispose();m.dispose()});o.geometry.dispose()})}
  if(VIEW==='fr3'){buildBottle();return}
