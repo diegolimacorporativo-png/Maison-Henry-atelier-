@@ -82,3 +82,18 @@ Base: commit `f425c5f2be3bc83ca7b0661ee06dc138eedc3883`
 - Preferir módulos e funções isoladas; manter o arquivo atual como ponto de entrada até existir uma migração testada.
 - Antes de cada entrega: regressão existente, testes novos da biblioteca e comparação do comportamento do editor.
 - Não fazer deploy de produção sem validação e aprovação explícita.
+
+
+## Verificação da biblioteca — 2026-12-12
+
+- Os 65 registros do catálogo possuem IDs únicos.
+- Os 65 arquivos de imagem esperados em `assets/biblioteca/{id}.jpg` existem no repositório.
+- Não foram encontrados arquivos de imagem órfãos na pasta da biblioteca.
+- Esta é uma conferência estática de correspondência de nomes; não substitui a inspeção visual de cada imagem no navegador.
+
+## Incremento seguinte — filtros da biblioteca
+
+- Adicionado o botão **Limpar filtros**, exibido somente quando há busca, filtro ou visualização especial ativa.
+- A ação restaura busca, produto, estilo, formato, acabamento, material e visualização para o padrão, sem alterar favoritos, histórico, projeto atual ou motor geométrico.
+- Adicionado teste Playwright em `testes/t28_biblioteca_filtros.py` para busca, filtros combinados, reset, carregamento das imagens visíveis e erros JavaScript.
+- O teste foi incluído no repositório, mas ainda precisa ser executado em navegador no ambiente de teste antes de qualquer integração em produção.
