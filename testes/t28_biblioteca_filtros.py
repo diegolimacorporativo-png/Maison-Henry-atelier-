@@ -26,7 +26,14 @@ with sync_playwright() as p:
     ok("Busca filtra modelos por texto", "86 de 86" not in filtered, filtered)
     ok("Botão limpar filtros aparece quando há busca", page.locator("#libClear").is_visible())
 
-    page.locator("#libProd").select_option(label="Vela")
+    # Os filtros avançados ficam dentro de <details> recolhido por padrão.
+    # Abra a seção antes de selecionar uma opção para não confundir invisibilidade
+    # intencional com falha funcional do seletor.
+    more_filters = page.locator("details.libMore")
+    more_filters.locator("summary").click()
+    product_filter = page.locator("#libProd")
+    product_filter.wait_for(state="visible")
+    product_filter.select_option(label="Vela")
     page.wait_for_timeout(200)
     ok("Filtro de produto combina com a busca", page.locator("#libCount").inner_text() != initial)
 
