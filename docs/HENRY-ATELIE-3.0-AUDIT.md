@@ -2,8 +2,8 @@
 
 Data da auditoria: 2026-12-12  
 Repositório: `diegolimacorporativo-png/Maison-Henry-atelier-`  
-Branch de trabalho: `feature/henry-atelier-3-0-library`  
-Base: commit `f425c5f2be3bc83ca7b0661ee06dc138eedc3883`
+Branch de trabalho: `fix/estabilizacao-biblioteca`  
+Base: branch `main` no momento da criação desta branch de correção
 
 ## Decisões de produto
 
@@ -19,7 +19,7 @@ Base: commit `f425c5f2be3bc83ca7b0661ee06dc138eedc3883`
 - Site estático servido pela Vercel; não há backend nem etapa de build.
 - `index.html` é a página inicial; `atelie.html` contém a aplicação principal.
 - A navegação inclui criar embalagem, biblioteca, rótulos, tampas 3D, coleção animal, editor 3D, molde, conferência, projetos e instruções.
-- A biblioteca já tem 65 modelos em `LIB`, com filtros de produto, estilo, formato, acabamento e material; favoritos e itens recentes são guardados localmente.
+- A biblioteca tem 86 modelos em `LIB`, com filtros de produto, estilo, formato, acabamento e material; favoritos e itens recentes são guardados localmente.
 - A aplicação já possui motor de caixas, berços, rótulos/tags, PDF/SVG/DXF, projetos locais, frascos/tampas e editor 3D.
 - O editor 3D tem persistência local em IndexedDB e formato portátil `.henry3d.json`, independente dos projetos 2D.
 - Há testes Playwright em `testes/` e documentação técnica do motor 3D.
@@ -47,7 +47,7 @@ Base: commit `f425c5f2be3bc83ca7b0661ee06dc138eedc3883`
 ## Plano de implementação 3.0
 
 ### Fase 1 — Biblioteca comercial
-- Validar os 65 registros e a correspondência de imagens.
+- Validar os 86 registros e a correspondência de imagens.
 - Padronizar nome comercial, categoria, estrutura, dimensões, material e acabamento.
 - Incluir descrição de aplicação e indicação de uso sem inventar dados técnicos.
 - Melhorar navegação por categorias, filtros combinados, busca e favoritos.
@@ -86,8 +86,8 @@ Base: commit `f425c5f2be3bc83ca7b0661ee06dc138eedc3883`
 
 ## Verificação da biblioteca — 2026-12-12
 
-- Os 65 registros do catálogo possuem IDs únicos.
-- Os 65 arquivos de imagem esperados em `assets/biblioteca/{id}.jpg` existem no repositório.
+- Os 86 registros atuais do catálogo possuem IDs únicos.
+- Os 86 arquivos de imagem correspondentes aos registros atuais existem no repositório.
 - Não foram encontrados arquivos de imagem órfãos na pasta da biblioteca.
 - Esta é uma conferência estática de correspondência de nomes; não substitui a inspeção visual de cada imagem no navegador.
 
@@ -101,10 +101,21 @@ Base: commit `f425c5f2be3bc83ca7b0661ee06dc138eedc3883`
 
 ## Expansão da biblioteca — 2026-12-12
 
-- Catálogo ampliado de 65 para 82 modelos (17 novos modelos).
+- Registro histórico: catálogo ampliado de 65 para 82 modelos (17 novos modelos).
 - Novas estruturas aproveitam geometrias já existentes no motor: gaveta, luva, caixa com alça, vitrine, cilíndrica, hexagonal, expositor, bandeja, travesseiro, livro, rígida, cubo com frente, pétala e cartucho.
 - Cada modelo novo possui configuração própria de dimensões iniciais, paleta, acabamento, estilo e opções de berço quando aplicável; permanece editável pelo fluxo normal de personalização.
 - Criadas 17 miniaturas SVG dedicadas; os 65 JPEG existentes permanecem intactos. O carregador da biblioteca respeita a extensão individual informada no registro.
-- Verificação estática: 82 IDs únicos, 82 arquivos de imagem correspondentes, nenhuma imagem ausente; os 7 scripts inline passaram na compilação sintática.
+- Verificação estática histórica: 82 IDs únicos, 82 arquivos de imagem correspondentes, nenhuma imagem ausente; os 7 scripts inline passaram na compilação sintática.
 - Não executado teste visual/Playwright nem teste físico de corte, montagem ou fechamento. A compatibilidade dimensional precisa ser validada no preview 3D e em protótipo impresso antes de produção.
 - Nenhuma função geométrica, algoritmo de faca, editor 3D ou exportador foi alterado.
+
+
+## Estabilização da biblioteca — branch fix/estabilizacao-biblioteca — 2026-12-12
+
+- Estado atual conferido na branch `main`: 86 registros em `LIB`, com 86 IDs únicos.
+- O teste T28 foi atualizado para esperar 86 modelos na carga inicial e após limpar filtros.
+- O teste T27 agora falha explicitamente se o preset `natal_noel` não existir, não tiver configurações ou não aplicar todos os valores esperados.
+- O executor `testes/run_all.sh` inclui T27 e T28 e fornece a URL/porta correta para cada teste (T27 na porta 8765 com `ha-test`; T28 na porta 8768).
+- A seção de 65 para 82 modelos permanece como histórico; não representa mais a contagem atual.
+- Esta branch não altera `main`, não cria pull request e não aciona deploy.
+- A execução real da suíte ainda depende do ambiente com Playwright, Chromium e dependências externas instaladas.
