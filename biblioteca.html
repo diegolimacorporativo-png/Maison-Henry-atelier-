@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c1a17">
+<title>Biblioteca de estruturas | Henry Ateliê</title>
+<meta name="description" content="Explore as estruturas de embalagens disponíveis no Henry Ateliê e encontre o formato ideal para seu projeto.">
+<style>
+:root{color-scheme:light;--ink:#24211d;--muted:#777168;--paper:#f7f5f0;--card:#fff;--line:#e7e1d7;--gold:#b18a4b;--green:#246b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#211e1a;color:#fff;padding:30px max(22px,calc((100% - 1120px)/2));border-bottom:3px solid var(--gold)}
+header small{letter-spacing:.16em;text-transform:uppercase;color:#d6bd91;font-size:11px;font-weight:700}
+h1{font-family:Georgia,serif;font-size:clamp(30px,5vw,46px);font-weight:500;margin:8px 0}
+header p{max-width:650px;color:#d5d0c8;margin:0}
+main{max-width:1120px;margin:28px auto;padding:0 20px 56px}
+.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:14px;align-items:center;margin-bottom:16px}
+input[type=search]{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
+.filter{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;cursor:pointer}
+.filter[aria-pressed=true]{background:#29251f;color:#fff;border-color:#29251f}
+.count{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;min-height:174px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.symbol{width:38px;height:38px;border-radius:11px;background:#f2eadc;color:#76572b;display:grid;place-items:center;font-size:19px}
+.tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--green);font-weight:800}
+h2{font:600 19px Georgia,serif;margin:14px 0 5px}
+article p{margin:0;color:var(--muted);font-size:13px}
+.meta{margin-top:auto;padding-top:16px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;background:#f4f1eb;color:#635d53;border-radius:6px;padding:4px 7px}
+.empty{padding:35px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;padding:18px;background:#ede7dc;border-radius:14px}
+.actions p{margin:0;color:#625b50;font-size:13px}
+a.cta{display:inline-block;background:#29251f;color:#fff;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:650;white-space:nowrap}
+footer{max-width:1120px;margin:auto;padding:0 20px 28px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.toolbar{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}article{min-height:150px}.actions{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><small>Henry Ateliê · 3.0</small><h1>Biblioteca de estruturas</h1><p>Encontre a estrutura de embalagem adequada ao seu produto. Esta biblioteca reúne os modelos já disponíveis no motor atual do Henry Ateliê.</p></header>
+<main>
+<div class="toolbar"><input id="search" type="search" placeholder="Buscar por nome ou aplicação…" aria-label="Buscar estruturas"><span id="total" class="count" aria-live="polite">Carregando catálogo…</span></div>
+<nav class="filters" id="filters" aria-label="Filtrar por categoria"></nav>
+<section class="grid" id="grid" aria-live="polite"></section>
+<div class="actions"><p>Encontrou a estrutura ideal? Abra o editor para configurar medidas, personalização e arquivos de produção.</p><a class="cta" href="/criar">Abrir editor de embalagens →</a></div>
+</main>
+<footer>Os modelos exibidos correspondem aos identificadores já presentes no motor. A biblioteca é informativa e não altera geometrias, cálculos ou projetos salvos.</footer>
+<script>
+const labels={perfumaria:"Perfumaria",cosmeticos:"Cosméticos",alimenticios:"Alimentícios",presentes:"Presentes",velas:"Velas",joalheria:"Joalheria",varejo:"Varejo",ecommerce:"E-commerce",kits:"Kits"};
+const symbols={dobravel:"▱",tubular:"◯",rigida:"▣",deslizante:"⇆",poligonal:"⬡",display:"▤",envio:"▰",especial:"✧"};
+let models=[],active="todos";
+const grid=document.querySelector("#grid"),search=document.querySelector("#search"),filters=document.querySelector("#filters"),total=document.querySelector("#total");
+function renderFilters(){const cats=[...new Set(models.flatMap(m=>m.categories))];filters.innerHTML="";[["todos","Todas"],...cats.map(c=>[c,labels[c]||c])].forEach(([id,label])=>{const b=document.createElement("button");b.className="filter";b.type="button";b.textContent=label;b.setAttribute("aria-pressed",String(active===id));b.addEventListener("click",()=>{active=id;renderFilters();render()});filters.append(b)})}
+function render(){const q=search.value.trim().toLocaleLowerCase("pt-BR");const shown=models.filter(m=>(active==="todos"||m.categories.includes(active))&&[m.name,m.description,m.id,...m.categories.map(c=>labels[c]||c)].join(" ").toLocaleLowerCase("pt-BR").includes(q));total.textContent=shown.length+" de "+models.length+" estruturas";grid.innerHTML="";if(!shown.length){const e=document.createElement("div");e.className="empty";e.textContent="Nenhuma estrutura encontrada. Tente outro termo ou categoria.";grid.append(e);return}shown.forEach(m=>{const card=document.createElement("article"),top=document.createElement("div");top.className="top";const symbol=document.createElement("span");symbol.className="symbol";symbol.textContent=symbols[m.family]||"◇";const tag=document.createElement("span");tag.className="tag";tag.textContent="Disponível no editor";top.append(symbol,tag);const h=document.createElement("h2");h.textContent=m.name;const p=document.createElement("p");p.textContent=m.description;const meta=document.createElement("div");meta.className="meta";m.categories.forEach(c=>{const chip=document.createElement("span");chip.className="chip";chip.textContent=labels[c]||c;meta.append(chip)});card.append(top,h,p,meta);grid.append(card)})}
+fetch("/data/catalogo-estruturas.v1.json").then(r=>{if(!r.ok)throw new Error("Falha ao carregar catálogo");return r.json()}).then(data=>{models=data.models||[];renderFilters();render()}).catch(()=>{total.textContent="Não foi possível carregar o catálogo";grid.innerHTML='<div class="empty">Atualize a página. Se o problema continuar, o catálogo pode não estar disponível nesta versão.</div>'});
+search.addEventListener("input",render);
+</script>
+</body></html>
