@@ -84,6 +84,8 @@ TESTS=(
   testes/t24.py
   testes/t25_navegacao.py
   testes/t26_paginas.py
+  testes/t27_modelo_do_inicio.py
+  testes/t28_biblioteca_filtros.py
 )
 
 PASS=0
@@ -100,6 +102,14 @@ for test in "${TESTS[@]}"; do
       ;;
     t26_paginas)
       HA_URL="http://127.0.0.1:8769/" "$PYTHON" "$test" >"$log" 2>&1
+      code=$?
+      ;;
+    t27_modelo_do_inicio)
+      HA_URL="http://127.0.0.1:8765/criar?ha-test" "$PYTHON" "$test" >"$log" 2>&1
+      code=$?
+      ;;
+    t28_biblioteca_filtros)
+      HA_URL="http://127.0.0.1:8768/" "$PYTHON" "$test" >"$log" 2>&1
       code=$?
       ;;
     teste_etapa7_amostras)
