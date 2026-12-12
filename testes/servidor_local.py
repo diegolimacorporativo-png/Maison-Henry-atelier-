@@ -20,7 +20,11 @@ class Handler(SimpleHTTPRequestHandler):
         elif path in ROUTES:
             self.path = "/atelie.html" + (("?" + parsed.query) if parsed.query else "")
         elif path == "/inicio":
-            self.path = "/"
+            # Como inicio/index.html em producao: redireciona, nao reescreve.
+            self.send_response(302)
+            self.send_header("Location", "/")
+            self.end_headers()
+            return
         return super().do_GET()
 
 def main():

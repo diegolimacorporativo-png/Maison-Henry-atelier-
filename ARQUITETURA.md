@@ -62,3 +62,7 @@ bash testes/run_all.sh
 O executor cria servidores locais nas portas usadas pelos testes e aplica as rewrites da Vercel para as rotas da aplicação. Alguns testes de produção/CDN e geração de documentos podem exigir acesso à internet ou ferramentas de sistema adicionais.
 
 Testes automatizados não substituem a validação física: imprima, monte e teste protótipos antes de fabricar em série.
+
+## Publicação
+
+Produção: projeto Vercel `henry-atelie` (https://henry-atelie.vercel.app), deploy a partir deste repositório. Existe um segundo projeto, `maison-henry-atelier-`, também ligado ao repositório, cuja função (preview/duplicado) ainda precisa ser confirmada na Vercel; até confirmar, não usar como referência de produção. Deploy de produção só a partir do `main`, após regressão e aprovação explícita. Em 2026-12-11 a produção ficou à frente do `main` por deploy da branch do PR #1 (`chore/henry-atelier-2-0-phase-1-audit`, commit `c7be0b23`), enquanto o `main` seguia em `f3ff404f`; produção e `main` só voltam a coincidir após a incorporação do PR ou o retorno da produção ao `main`.

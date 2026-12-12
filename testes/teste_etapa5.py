@@ -21,10 +21,12 @@ with sync_playwright() as p:
     ok('Textura do fundo carregada do arquivo separado',pg.evaluate("performance.getEntriesByType('resource').some(r=>/assets\\/tex_/.test(r.name))"))
     with pg.expect_download(timeout=120000) as d: pg.evaluate("document.getElementById('dlpdf').click()")
     ok('PDF funciona com o gerador carregado sob demanda',open(d.value.path(),'rb').read(4)==b'%PDF')
+    import os,tempfile
+    pdf_amostra=os.path.join(tempfile.mkdtemp(prefix='henry-pdf-'),'gaveta.pdf');d.value.save_as(pdf_amostra)
     pg.evaluate("document.querySelector('[data-v=\"3d\"]').click()");pg.wait_for_function("window.THREE",timeout=60000);pg.wait_for_timeout(1500)
     ok('3D carrega sob demanda',pg.evaluate("__HA.audit3d()&&__HA.audit3d().n>0"))
     pg.evaluate("document.querySelector('[data-v=\"arq\"]').click()");pg.wait_for_timeout(300)
-    pg.set_input_files('#aFile','/home/claude/mh/wz/gaveta.pdf');pg.wait_for_function("window.pdfjsLib",timeout=60000);pg.wait_for_timeout(3000)
+    pg.set_input_files('#aFile',pdf_amostra);pg.wait_for_function("window.pdfjsLib",timeout=60000);pg.wait_for_timeout(3000)
     ok('Leitor de PDF (Conferir arquivo) carrega só quando é usado',pg.evaluate("!!window.pdfjsLib"))
     pg.evaluate("__HA.set({codes:true,qr:'https://henry-atelie.vercel.app'})");pg.wait_for_function("window.qrcode",timeout=60000)
     ok('QR code carrega sob demanda',True)

@@ -34,7 +34,7 @@ with sync_playwright() as p:
     ok('Passo Berço sem a régua',pg.evaluate("[...document.querySelectorAll('section.card[data-g=extras]')].map(s=>s.querySelector('h2').textContent)")==['Berço interno'])
     # artes novas
     opts=pg.evaluate("[...document.querySelectorAll('#bd option')].map(o=>o.value)")
-    ok('14 artes novas + 4 árabes no seletor (29 no total)',all(k in opts for k in NEW) and len(opts)==29,len(opts))
+    ok('14 artes novas + 4 árabes no seletor (37 no total, com renda e Natal)',all(k in opts for k in NEW) and len(opts)==37,len(opts))
     chips=pg.evaluate("[...document.querySelectorAll('#wzBd button')].map(b=>b.dataset.v)")
     ok('Artes novas também no atalho de 6 perguntas',all(k in chips for k in NEW),len(chips))
     pg.evaluate("__HA.set({model:'cartucho',dh:11.5,dw:5.8,dd:3.6,bdOp:40,bdN:24,bdScale:100,bd:'nenhum'});__HA.sg('caixa')");pg.wait_for_timeout(400)

@@ -32,19 +32,23 @@ with sync_playwright() as p:
     page.locator("#edNome").fill("Cubo principal")
     page.locator("#edNome").dispatch_event("change")
     assert "Cubo principal" in page.locator("#edList").inner_text()
-    print('E2E: exclusão individual OK', flush=True)
     print('E2E: renomeação OK', flush=True)
+    # Primeiro clique logo apos renomear: o change do blur nao pode engolir o clique.
     page.locator("#edList button[data-edvis]").click()
-    assert page.locator("#edList button[data-edvis]").inner_text() == "Exibir"
+    page.wait_for_function("document.querySelector('#edList button[data-edvis]').textContent==='Exibir'")
+    assert page.evaluate("window.__HA.ED().items[0].root.visible") is False
     print('E2E: ocultação OK', flush=True)
     page.locator("#edList button[data-edvis]").click()
-    assert page.locator("#edList button[data-edvis]").inner_text() == "Ocultar"
+    page.wait_for_function("document.querySelector('#edList button[data-edvis]').textContent==='Ocultar'")
+    assert page.evaluate("window.__HA.ED().items[0].root.visible") is True
     print('E2E: exibição OK', flush=True)
     page.evaluate("window.__HA.edAddPrim('esfera')")
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Esfera')")
     print('E2E: esfera criada', flush=True)
     page.locator("#edList button[data-eddel]").last.click()
+    page.wait_for_function("!document.querySelector('#edList').textContent.includes('Esfera')")
     assert "Esfera" not in page.locator("#edList").inner_text()
+    print('E2E: exclusão individual OK', flush=True)
     assert "Cubo principal" in page.locator("#edList").inner_text()
     page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
 
@@ -96,8 +100,12 @@ with sync_playwright() as p:
     with page.expect_download() as download_info:
         page.click("#edExportJson")
     download = download_info.value
-    json_path = download.path()
     assert download.suggested_filename.endswith(".henry3d.json")
+    # download.path() e um temporario sem extensao; a importacao decide pelo
+    # nome do arquivo, entao salva com o nome sugerido antes de reimportar.
+    import os, tempfile
+    json_path = os.path.join(tempfile.mkdtemp(prefix="henry3d-"), download.suggested_filename)
+    download.save_as(json_path)
     page.locator("#edPx").fill("55")
     page.locator("#edPx").dispatch_event("change")
     page.wait_for_timeout(900)  # aguarda a janela de debounce do autosave (650 ms)
@@ -107,6 +115,12 @@ with sync_playwright() as p:
     assert page.locator("#edPx").input_value() == "37", "o JSON não restaurou a posição exportada"
 
     print('E2E: JSON importado', flush=True)
+    # Oculta o cubo e confirma que continua oculto depois da recarga.
+    page.locator('#edList button[data-i="0"]').click()
+    page.locator("#edList button[data-edvis]").first.click()
+    page.wait_for_function("document.querySelector('#edList button[data-edvis]').textContent==='Exibir'")
+    page.wait_for_timeout(1200)  # debounce do autosave (650 ms) + gravacao
+    page.wait_for_function("document.querySelector('#edPersistMsg').textContent.includes('Cena salva automaticamente')", timeout=15000)
     # A recarga deve reconstruir o objeto e suas transformações.
     page.reload()
     page.wait_for_function("window.__HA", timeout=30000)
@@ -115,6 +129,9 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#edList').textContent.includes('Cubo')")
     restored_x = page.locator("#edPx").input_value()
     assert restored_x == "37", f"posição X não foi recuperada: {restored_x!r}"
+    assert page.locator("#edList button[data-edvis]").first.inner_text() == "Exibir", "peça oculta voltou visível após reload"
+    assert page.evaluate("window.__HA.ED().items[0].root.visible") is False
+    print('E2E: peça oculta persistiu após reload', flush=True)
 
     # Confirma que a cena nomeada também continua disponível depois do reload.
     page.wait_for_function("document.querySelector('#edSaved').textContent.includes('Teste persistência 3D')")
