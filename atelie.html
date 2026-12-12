@@ -2846,7 +2846,7 @@ let LIB3DSEQ=0,LIB3DBUSY=false;
 function libNeeds3DPreview(p){return p.mat==='marmore'||/\.svg$/i.test(p.img||'')}
 function libRenderOne3DPreview(p,canvas){
  const before=JSON.stringify(S),oldView=VIEW,oldG=GEO,oldLogo=logoImg;
- const oldSize=R3&&R3.r?{w:R3.r.domElement.width,h:R3.r.domElement.height}:null;
+ const oldSize=R3&&R3.r?(()=>{const v=R3.r.getSize(new THREE.Vector2());return{w:v.x,h:v.y,pixelRatio:R3.r.getPixelRatio()}})():null;
  const oldCam=R3&&R3.cam?{p:R3.cam.position.clone(),q:R3.cam.quaternion.clone(),aspect:R3.cam.aspect}:null;
  const oldRot=R3&&R3.grp?R3.grp.rotation.y:0;
  try{
@@ -2855,7 +2855,7 @@ function libRenderOne3DPreview(p,canvas){
   drawSizes();geom();sync();if(S.bgStyle==='marmore')loadTex();else colorize();prepLogo();
   VIEW='3d';build3d0();
   if(!R3||!R3.r||!R3.mesh)throw new Error('Motor 3D indisponível');
-  const r=R3.r,size=600;r.setSize(size,size,false);R3.cam.aspect=1;R3.cam.updateProjectionMatrix();
+  const r=R3.r,size=900;r.setPixelRatio(2.5);r.setSize(size,size,false);R3.cam.aspect=1;R3.cam.updateProjectionMatrix();
   R3.grp.rotation.y=.58;
   const bounds=new THREE.Box3().setFromObject(R3.mesh),center=bounds.getCenter(new THREE.Vector3()),dims=bounds.getSize(new THREE.Vector3());
   const maxDim=Math.max(dims.x,dims.y,dims.z,.1),dist=(maxDim*.5)/Math.tan(THREE.MathUtils.degToRad(R3.cam.fov*.5))*1.72;
@@ -2869,7 +2869,7 @@ function libRenderOne3DPreview(p,canvas){
   try{
    drawSizes();geom();sync();if(S.bgStyle==='marmore')loadTex();else colorize();prepLogo();render();
    VIEW='3d';build3d0();
-   if(R3&&R3.r&&oldSize){R3.r.setSize(oldSize.w,oldSize.h,false);if(oldCam){R3.cam.position.copy(oldCam.p);R3.cam.quaternion.copy(oldCam.q);R3.cam.aspect=oldCam.aspect;R3.cam.updateProjectionMatrix()}R3.grp.rotation.y=oldRot}
+   if(R3&&R3.r&&oldSize){R3.r.setPixelRatio(oldSize.pixelRatio);R3.r.setSize(oldSize.w,oldSize.h,false);if(oldCam){R3.cam.position.copy(oldCam.p);R3.cam.quaternion.copy(oldCam.q);R3.cam.aspect=oldCam.aspect;R3.cam.updateProjectionMatrix()}R3.grp.rotation.y=oldRot}
    VIEW=oldView;
   }catch(e){VIEW=oldView}
  }
@@ -2895,7 +2895,7 @@ function libRender(){const box=$('libGrid');if(!box)return;const fav=libLS('henr
  $('libCount').textContent=`${LA.length} de ${LIB.length} modelos`+(car||np<2?'':` · página ${LIBF0.pg+1} de ${np}`);box.classList.toggle('car',car);box.parentNode.classList.toggle('car',car);
  {const pgEl=$('libPager');if(car||np<2)pgEl.innerHTML='';else{const n=[];for(let i=0;i<np;i++)n.push(`<button type="button" class="pg" data-pg="${i}" aria-current="${i===LIBF0.pg}" aria-label="Página ${i+1}">${i+1}</button>`);pgEl.innerHTML=`<button type="button" data-pg="${LIBF0.pg-1}" ${LIBF0.pg?'':'disabled'}>‹ Anterior</button>${n.join('')}<button type="button" data-pg="${LIBF0.pg+1}" ${LIBF0.pg<np-1?'':'disabled'}>Próxima ›</button>`}}
  libChipsR();$('libUndo').hidden=!LIBUNDO;
- box.innerHTML=L.map(p=>`<article class="libCard" data-id="${p.id}"><div class="libImg">${libNeeds3DPreview(p)?'<canvas class="lib3dCanvas" width="600" height="600" data-lib3d-preview="'+p.id+'" aria-label="Prévia montada de '+p.n+'"></canvas>':'<img loading="lazy" alt="'+p.n+'" src="'+libImg(p.id)+'" onerror="this.style.visibility=\'hidden\'">'}<button type="button" class="libFav" data-act="fav" aria-pressed="${fav.includes(p.id)}" aria-label="Favoritar ${p.n}">${fav.includes(p.id)?'♥':'♡'}</button>${p.col==='ar'?'<span class="libTag">Arabian Luxury</span>':p.col==='natal'?'<span class="libTag" style="background:#a31f24">Natal</span>':''}</div>
+ box.innerHTML=L.map(p=>`<article class="libCard" data-id="${p.id}"><div class="libImg">${libNeeds3DPreview(p)?'<canvas class="lib3dCanvas" width="900" height="900" data-lib3d-preview="'+p.id+'" aria-label="Prévia montada de '+p.n+'"></canvas>':'<img loading="lazy" alt="'+p.n+'" src="'+libImg(p.id)+'" onerror="this.style.visibility=\'hidden\'">'}<button type="button" class="libFav" data-act="fav" aria-pressed="${fav.includes(p.id)}" aria-label="Favoritar ${p.n}">${fav.includes(p.id)?'♥':'♡'}</button>${p.col==='ar'?'<span class="libTag">Arabian Luxury</span>':p.col==='natal'?'<span class="libTag" style="background:#a31f24">Natal</span>':''}</div>
   <b>${p.n}</b><small>${p.prod} · ${p.est} · ${LIBF(p)}</small><small>${LIBT[p.mat]||p.mat} · ${LIBACAB[p.acab]||p.acab}</small><small>Dimensões do projeto: ${libDims(p)}</small>
   <div class="libBtns"><button type="button" class="btn sec" data-act="ver">Ver em 3D</button><button type="button" class="btn" data-act="usar">Personalizar</button><button type="button" class="lnk" data-act="salvar">Salvar como projeto</button></div></article>`).join('')||'<p class="sub">Nenhum modelo com esses filtros.</p>';libPaint3DPreviews(L)}
 
@@ -3458,7 +3458,7 @@ function build3d0(){
  if(VIEW==='ed3'){buildEdView();return}
  if(VIEW==='mold3'){buildMoldView();return}
  if(S.model!=='cartucho'){build3dOther();return}
- const{H,W,D}=GEO,s=1.9/Math.hypot(H,W,D),px=Math.min(9,2600/Math.max(H,W)),fin=S.finish;
+ const{H,W,D}=GEO,s=1.9/Math.hypot(H,W,D),px=Math.max(1,Math.min(14,4096/Math.max(H,W))),fin=S.finish;
  const mats=['lat1','lat2','top','bottom','front','back'].map(k=>{
   const flip=false,T=cv=>{const x=tex(cv,false);if(flip){x.center.set(.5,.5);x.rotation=Math.PI}return x};
   const fc0=faceCanvas(k,px,false),p={map:(()=>{const x=T(fc0);x.encoding=THREE.sRGBEncoding;return x})(),roughness:fin==='brilho'?.32:.78,metalness:0,envMapIntensity:fin==='brilho'?.9:.55};
@@ -3618,7 +3618,7 @@ function setFold(t){FOLDT=t;if(!R3||!R3.mesh)return;const on=t<.999&&foldAvail()
 function dropRig(){if(!R3||!R3.rig)return;R3.grp.remove(R3.rig);R3.rig.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{m.map&&m.map.dispose();m.dispose()});o.geometry.dispose()});R3.rig=null}
 function build3dOther(){const grp=new THREE.Group(),foil=FXM();
  const itemSheet=(it,px,mask)=>sheetCv(c=>it.fn(c,false),[0,0,it.w,it.h],px,mask);
- if(S.model==='cilindrica'){const C=cylGeom(),[ib,il,idk]=C.items,px=Math.min(7,3000/Math.max(C.Cb,C.H)),sb=itemSheet(ib,px),sl=itemSheet(il,px),sd=itemSheet(idk,px),mb=foil?itemSheet(ib,Math.min(px,5),true):null,ml=foil?itemSheet(il,Math.min(px,5),true):null,md=foil?itemSheet(idk,Math.min(px,5),true):null;
+ if(S.model==='cilindrica'){const C=cylGeom(),[ib,il,idk]=C.items,px=Math.max(1,Math.min(11,4096/Math.max(C.Cb,C.H))),sb=itemSheet(ib,px),sl=itemSheet(il,px),sd=itemSheet(idk,px),mb=foil?itemSheet(ib,Math.min(px,7),true):null,ml=foil?itemSheet(il,Math.min(px,7),true):null,md=foil?itemSheet(idk,Math.min(px,7),true):null;
   const HV=C.NK?C.H0+(S.cOpen!==false?C.out+C.Hl*.55+4:0):C.H,s=1.9/Math.hypot(HV,C.Dl),M2=(sh,sm,r)=>matFrom(crop(sh,r),sm&&crop(sm,r));
   const body=new THREE.Mesh(new THREE.CylinderGeometry(C.D/2*s,C.D/2*s,C.H*s,96,1,true),M2(sb,mb,ib.crop));body.material.side=THREE.DoubleSide;body.rotation.y=-Math.PI/2;body.position.y=C.H*s/2;
   const lid=new THREE.Mesh(new THREE.CylinderGeometry(C.Dl/2*s,C.Dl/2*s,C.Hl*s,96,1,true),M2(sl,ml,il.crop));lid.rotation.y=-Math.PI/2;lid.position.y=(C.H-C.Hl/2)*s+.002;
@@ -3630,7 +3630,7 @@ function build3dOther(){const grp=new THREE.Group(),foil=FXM();
   const bot=new THREE.Mesh(new THREE.CircleGeometry(C.D/2*s,96),M2(sd,null,[db.cx-db.r,db.cy-db.r,db.r*2,db.r*2]));bot.rotation.x=Math.PI/2;bot.position.y=.001;
   for(const m of(C.NK?[body,lid,bot]:[body,lid,top,bot])){m.castShadow=true;grp.add(m)}addInsideCyl(grp,s,C);R3.ty=(C.NK?lidTop:C.H)*s*.45;R3.dist=3.2+Math.max(C.NK?lidTop:C.H,C.Dl)*s*.9}
  else if(XM[S.model])build3dX(grp,itemSheet);
- else{const Rg=rigGeom(),s=1.9/Math.hypot(Rg.L2,Rg.H,Rg.W2),px=Math.min(6,2400/Math.max(Rg.L2,Rg.W2,Rg.H));
+ else{const Rg=rigGeom(),s=1.9/Math.hypot(Rg.L2,Rg.H,Rg.W2),px=Math.max(1,Math.min(10,4096/Math.max(Rg.L2,Rg.W2,Rg.H)));
   const mats=(P,isLid)=>{const sh=P.items.map(it=>itemSheet(it,px)),sm=foil?P.items.map(it=>itemSheet(it,Math.min(px,5),true)):null;
    return['right','left','top','top','front','back'].map(k=>{const[x,y,w,h,rot]=P.faces[k],i=P.faceItem[k];return matFrom(crop(sh[i],[x,y,w,h],rot),sm&&crop(sm[i],[x,y,w,h],rot))})};
   const base=new THREE.Mesh(new THREE.BoxGeometry(Rg.L*s,Rg.H*s,Rg.W*s),mats(Rg.base,false));base.position.y=Rg.H*s/2;
