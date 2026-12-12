@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "product": "Henry Ateliê",
+  "release": "3.0",
+  "purpose": "Catálogo descritivo complementar dos modelos já existentes no motor. Não gera geometrias nem substitui os identificadores usados por atelie.html.",
+  "sourceOfTruth": "atelie.html",
+  "engineIntegration": "Somente leitura nesta primeira entrega; não alterar o motor nem os projetos salvos.",
+  "models": [
+    {
+      "id": "cartucho",
+      "name": "Cartucho",
+      "description": "Caixa com abas de encaixe.",
+      "categories": [
+        "perfumaria",
+        "cosmeticos",
+        "alimenticios"
+      ],
+      "family": "dobravel",
+      "existingInEngine": true
+    },
+    {
+      "id": "cilindrica",
+      "name": "Cilíndrica",
+      "description": "Tubo cilíndrico com tampa.",
+      "categories": [
+        "perfumaria",
+        "presentes",
+        "velas"
+      ],
+      "family": "tubular",
+      "existingInEngine": true
+    },
+    {
+      "id": "rigida",
+      "name": "Rígida",
+      "description": "Estrutura com tampa e fundo.",
+      "categories": [
+        "perfumaria",
+        "joalheria",
+        "presentes"
+      ],
+      "family": "rigida",
+      "existingInEngine": true
+    },
+    {
+      "id": "luva",
+      "name": "Luva / cinta",
+      "description": "Estrutura tipo luva, aberta nas extremidades.",
+      "categories": [
+        "perfumaria",
+        "cosmeticos",
+        "presentes"
+      ],
+      "family": "deslizante",
+      "existingInEngine": true
+    },
+    {
+      "id": "gaveta",
+      "name": "Gaveta",
+      "description": "Caixa deslizante estilo caixa de fósforos.",
+      "categories": [
+        "perfumaria",
+        "joalheria",
+        "presentes"
+      ],
+      "family": "deslizante",
+      "existingInEngine": true
+    },
+    {
+      "id": "travesseiro",
+      "name": "Travesseiro",
+      "description": "Caixa com extremidades curvas.",
+      "categories": [
+        "presentes",
+        "cosmeticos",
+        "alimenticios"
+      ],
+      "family": "dobravel",
+      "existingInEngine": true
+    },
+    {
+      "id": "hexagonal",
+      "name": "Poligonal",
+      "description": "Estrutura poligonal configurável de 3 a 8 lados.",
+      "categories": [
+        "perfumaria",
+        "presentes",
+        "velas"
+      ],
+      "family": "poligonal",
+      "existingInEngine": true
+    },
+    {
+      "id": "livro",
+      "name": "Caixa livro",
+      "description": "Caixa com abertura articulada como um livro.",
+      "categories": [
+        "perfumaria",
+        "joalheria",
+        "presentes"
+      ],
+      "family": "rigida",
+      "existingInEngine": true
+    },
+    {
+      "id": "vitrine",
+      "name": "Vitrine",
+      "description": "Caixa com lateral em diagonal.",
+      "categories": [
+        "presentes",
+        "alimenticios",
+        "cosmeticos"
+      ],
+      "family": "dobravel",
+      "existingInEngine": true
+    },
+    {
+      "id": "automatico",
+      "name": "Fundo automático",
+      "description": "Caixa com fundo de fechamento automático.",
+      "categories": [
+        "perfumaria",
+        "cosmeticos",
+        "alimenticios"
+      ],
+      "family": "dobravel",
+      "existingInEngine": true
+    },
+    {
+      "id": "auto_expositor",
+      "name": "Expositor",
+      "description": "Estrutura de fundo automático com frente baixa.",
+      "categories": [
+        "alimenticios",
+        "cosmeticos",
+        "varejo"
+      ],
+      "family": "display",
+      "existingInEngine": true
+    },
+    {
+      "id": "auto_aberta",
+      "name": "Bandeja aberta",
+      "description": "Bandeja com fundo automático e sem tampa.",
+      "categories": [
+        "alimenticios",
+        "varejo",
+        "presentes"
+      ],
+      "family": "display",
+      "existingInEngine": true
+    },
+    {
+      "id": "auto_alca",
+      "name": "Caixa com alça",
+      "description": "Estrutura com alça integrada, estilo casinha.",
+      "categories": [
+        "presentes",
+        "alimenticios",
+        "varejo"
+      ],
+      "family": "dobravel",
+      "existingInEngine": true
+    },
+    {
+      "id": "maleta",
+      "name": "Caixa de envio",
+      "description": "Maleta sem cola para envio e e-commerce.",
+      "categories": [
+        "ecommerce",
+        "presentes",
+        "kits"
+      ],
+      "family": "envio",
+      "existingInEngine": true
+    },
+    {
+      "id": "cubo_frente",
+      "name": "Cubo com frente que abre",
+      "description": "Estrutura cúbica com abertura frontal e superior.",
+      "categories": [
+        "presentes",
+        "perfumaria",
+        "kits"
+      ],
+      "family": "especial",
+      "existingInEngine": true
+    },
+    {
+      "id": "portao",
+      "name": "Caixa portão",
+      "description": "Abertura central com duas portas.",
+      "categories": [
+        "perfumaria",
+        "kits",
+        "presentes"
+      ],
+      "family": "especial",
+      "existingInEngine": true
+    },
+    {
+      "id": "pedestal",
+      "name": "Caixa com pedestal",
+      "description": "Estrutura com capa que levanta.",
+      "categories": [
+        "perfumaria",
+        "presentes",
+        "kits"
+      ],
+      "family": "especial",
+      "existingInEngine": true
+    },
+    {
+      "id": "petala",
+      "name": "Caixa pétala",
+      "description": "Estrutura tipo tulipa, configurável de 4 a 8 lados.",
+      "categories": [
+        "perfumaria",
+        "presentes",
+        "velas"
+      ],
+      "family": "especial",
+      "existingInEngine": true
+    }
+  ]
+}
