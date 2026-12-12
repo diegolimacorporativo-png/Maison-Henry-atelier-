@@ -1,0 +1,52 @@
+from playwright.sync_api import sync_playwright
+import os
+
+U = os.environ.get("HA_URL", "http://localhost:8768/")
+R = []
+
+def ok(name, condition, info=""):
+    R.append(bool(condition))
+    print(("PASSOU " if condition else "FALHOU ") + name + (f" — {info}" if info else ""))
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+    page = browser.new_page(viewport={"width": 1440, "height": 950})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(U.rstrip("/") + "/atelie.html#ir=lib")
+    page.wait_for_function("window.__HA")
+    page.wait_for_timeout(1800)
+
+    initial = page.locator("#libCount").inner_text()
+    ok("Biblioteca carrega os 65 modelos", "65 de 65" in initial, initial)
+
+    page.fill("#libQ", "árabe")
+    page.wait_for_timeout(300)
+    filtered = page.locator("#libCount").inner_text()
+    ok("Busca filtra modelos por texto", "65 de 65" not in filtered, filtered)
+    ok("Botão limpar filtros aparece quando há busca", page.locator("#libClear").is_visible())
+
+    page.locator("#libProd").select_option(label="Vela")
+    page.wait_for_timeout(200)
+    ok("Filtro de produto combina com a busca", page.locator("#libCount").inner_text() != initial)
+
+    page.click("#libClear")
+    page.wait_for_timeout(250)
+    reset = page.locator("#libCount").inner_text()
+    ok("Limpar filtros restaura os 65 modelos", "65 de 65" in reset, reset)
+    ok("Busca e filtros voltam ao padrão", page.locator("#libQ").input_value() == "" and page.locator("#libProd").input_value() == "")
+
+    page.locator('#libVis button[data-v="fav"]').click()
+    page.wait_for_timeout(150)
+    ok("Botão limpar também reseta favoritos/recentes", page.locator("#libClear").is_visible())
+    page.click("#libClear")
+    page.wait_for_timeout(200)
+    ok("Visão Todos é restaurada", page.locator('#libVis button[data-v="todos"]').get_attribute("aria-pressed") == "true")
+
+    page.wait_for_timeout(900)
+    image_ok = page.locator("#libGrid img").evaluate_all("(imgs) => imgs.length > 0 && imgs.every(i => i.complete && i.naturalWidth > 0)")
+    ok("Imagens dos cartões visíveis carregam", image_ok)
+    ok("Sem erros de JavaScript", not errors, errors[:3])
+    browser.close()
+
+print(f"{sum(R)}/{len(R)} testes aprovados")
