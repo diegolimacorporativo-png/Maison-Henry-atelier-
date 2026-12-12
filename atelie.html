@@ -690,7 +690,8 @@ function marblePixels(style){
  cv.width=N;cv.height=N;ctx.putImageData(im,0,0);return ctx.getImageData(0,0,N,N);
 }
 function loadTex(){const k=MARBLE_PRESETS[S.mstyle]?S.mstyle:'carrara';if(!texCache[k])texCache[k]=marblePixels(k);texData=texCache[k];colorize();render()}
-loadTex();
+// A geração procedural é síncrona: adie a primeira renderização até o restante do app inicializar.
+queueMicrotask(()=>{try{loadTex()}catch(e){console.error('Falha ao inicializar textura de mármore:',e);msg.textContent='Não foi possível carregar a textura do mármore. Recarregue a página.'}});
 {const T=document.createElement('div');T.id='toast';T.setAttribute('aria-hidden','true');document.body.append(T);let tt=0;
  new MutationObserver(()=>{const t=msg.textContent.trim();if(!t)return;const r=msg.getBoundingClientRect(),seen=r.top>=0&&r.bottom<=innerHeight&&r.height>0&&!msg.closest('[hidden]');if(seen&&getComputedStyle(msg).display!=='none')return;T.textContent=t;T.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>T.classList.remove('on'),t.length>90?7000:4500)}).observe(msg,{childList:true,characterData:true,subtree:true})}
 {const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));idle(()=>{loadLib('jspdf').catch(()=>{});setTimeout(()=>loadLib('three').catch(()=>{}),800)})}
