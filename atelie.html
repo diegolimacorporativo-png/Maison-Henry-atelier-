@@ -45,6 +45,7 @@ body.pm{padding-left:208px}body.pm .hbar{display:none}
 .pmSeal{margin:auto 16px 20px;border:1px solid rgba(214,174,107,.45);border-radius:12px;padding:12px 10px;text-align:center;color:#d6ae6b}.pmSeal b{display:block;font-family:"Cormorant Garamond",serif;font-size:18px}.pmSeal small{font-size:11px;opacity:.85}
 body.pm .gtools{display:none!important}body.pm:not(.pm-criar) .gsteps,body.pm:not(.pm-criar) #stepNav{display:none!important}
 body.pm .groups{position:static}body.pm.pm-solo #gHint{display:none}
+  .pm.pm-solo footer.seo{display:none!important}
 body.pm.pm-nocat #cats{display:none}
 @media(max-width:820px){body.pm{padding-left:0;padding-bottom:64px}
  #pmSide{top:auto;height:62px;width:100%;flex-direction:row;overflow:hidden}.pmBrand,.pmSeal,.pmMenu a.x{display:none}
@@ -2589,7 +2590,7 @@ const GTABS={monte:['net','3d'],caixa:['net','3d'],pers:['net','3d'],textos:['ne
 const GHINT={ed3d:'Editor 3D: abra arquivos .glb, .obj ou .stl, junte com a tampa, ajuste em mm e exporte para impressão.',molde:'Molde de fundição: molde de 2 partes da tampa de animal, para imprimir em 3D e fundir em resina ou metal.',animal:'Animal Collection: escolha o animal e o estilo; a escultura vira a tampa do frasco.',cap:'Cap Designer 3D: escolha uma tampa, ajuste as medidas e veja instalada no frasco.',lib:'Escolha um modelo pronto, veja em 3D e personalize.',monte:'Atalho: monte a caixa respondendo 6 perguntas. Depois ajuste nos passos 1 a 6 se quiser.',rot:'Opcional: rótulo do frasco e tags de presente, com teste num frasco 3D.',imprimir:'Último passo: confira a caixa, escolha as opções (régua, sobras, várias por folha) e imprima ou baixe.',tut:'Como cortar, vincar e montar, com desenhos.',caixa:'Escolha o modelo, o produto e o tamanho da caixa.',pers:'Cores, logo, ícone, arte na caixa inteira, estampa e moldura.',textos:'Todos os textos da caixa, rotulagem e código de barras.',extras:'Opcional: berço para segurar o frasco dentro da caixa.',arq:'Envie a caixa de um cliente para conferir se ela fecha.',proj:'Salve e abra seus projetos neste aparelho.'};
 function setAdv(on){S.adv=!!on;$('groups').classList.toggle('showAdv',S.adv);$('advTg').textContent=S.adv?'Voltar ao modo simples −':'Modo avançado +';$('advTg').title=S.adv?'Esconde medidas técnicas, cores detalhadas e ferramentas extras':'Mostra medidas, papel, cores, berço, conferir arquivo e projetos';save()}
 const NSTEPS=['caixa','pers','textos','extras','rot','imprimir'],STN=['Caixa','Personalizar','Textos','Berço','Rótulos e tags','Imprimir'];
-function showGroup(g){if(window.__pmGuard&&window.__pmGuard(g))return;if(!GTABS[g])g='monte';const si=NSTEPS.indexOf(g);$('gHint').textContent=(si>=0?`Passo ${si+1} de 6 · `:'')+(GHINT[g]||'');{const N=$('stepNav');if(N){N.hidden=si<0;$('stPrev').hidden=si<=0;$('stNext').hidden=si<0||si>=NSTEPS.length-1;if(si>0)$('stPrev').textContent='← '+STN[si-1];if(si>=0&&si<NSTEPS.length-1)$('stNext').textContent='Próximo: '+STN[si+1]+' →'}}{const L=GTABS[g];let cur=null;$('tabs').querySelectorAll('button').forEach(b=>{b.hidden=!L.includes(b.dataset.v);if(b.getAttribute('aria-selected')==='true')cur=b.dataset.v});if(!L.includes(cur)&&!(g==='monte'&&cur==='3d'))setTimeout(()=>$('tabs').querySelector(`[data-v="${L[0]}"]`).click(),0)}$('groups').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));const st=typeof WZ==='object'?WZ.step:1;document.querySelectorAll('section.card[data-g]').forEach(s=>s.hidden=s.dataset.g!==g||(s.dataset.step!==undefined&&+s.dataset.step!==st));if(g==='tut')tutorial();if(g==='pers')lgRender('lgc')}
+function showGroup(g){if(window.__pmGuard&&window.__pmGuard(g))return;if(!GTABS[g])g='monte';const si=NSTEPS.indexOf(g);$('gHint').textContent=(si>=0?`Passo ${si+1} de 6 · `:'')+(GHINT[g]||'');{const N=$('stepNav');if(N){N.hidden=si<0;$('stPrev').hidden=si<=0;$('stNext').hidden=si<0||si>=NSTEPS.length-1;if(si>0)$('stPrev').textContent='← '+STN[si-1];if(si>=0&&si<NSTEPS.length-1)$('stNext').textContent='Próximo: '+STN[si+1]+' →'}}{const L=GTABS[g];let cur=null;$('tabs').querySelectorAll('button').forEach(b=>{b.hidden=!L.includes(b.dataset.v);if(b.getAttribute('aria-selected')==='true')cur=b.dataset.v});if(!L.includes(cur)&&!(g==='monte'&&cur==='3d'))setTimeout(()=>$('tabs').querySelector(`[data-v="${L[0]}"]`).click(),0)}$('groups').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));const st=typeof WZ==='object'?WZ.step:1;document.querySelectorAll('section.card[data-g]').forEach(s=>s.hidden=s.dataset.g!==g||(s.dataset.step!==undefined&&+s.dataset.step!==st));if(g!=='lib')window.__libVer=false;$('stage').hidden=g==='lib'&&!window.__libVer;if(g==='tut')tutorial();if(g==='pers')lgRender('lgc')}
 // ---------- Crie o seu ----------
 for(const k of['cT','cG','cF']){$(k).addEventListener('change',e=>{const n=num(e.target.value);S[k]=n?(n.u==='mm'?n.v/10:n.v):0;if(S[k]>6)S[k]=6;sync();upd(false,true)})}
 $('cRevSel').addEventListener('change',e=>{S.cRev=e.target.value==='1';upd(false,true)});
@@ -2888,7 +2889,7 @@ function libRenderOne3DPreview(p,canvas){
   VIEW='3d';build3d0();
   if(!R3||!R3.r||!R3.mesh)throw new Error('Motor 3D indisponível');
   const r=R3.r,size=900;r.setPixelRatio(2.5);r.setSize(size,size,false);R3.cam.aspect=1;R3.cam.updateProjectionMatrix();
-  R3.grp.rotation.y=.58;
+  R3.grp.rotation.y=1.05;
   const bounds=new THREE.Box3().setFromObject(R3.mesh),center=bounds.getCenter(new THREE.Vector3()),dims=bounds.getSize(new THREE.Vector3());
   const maxDim=Math.max(dims.x,dims.y,dims.z,.1);
   let dist=(maxDim*.5)/Math.tan(THREE.MathUtils.degToRad(R3.cam.fov*.5))*1.72;
@@ -2898,7 +2899,7 @@ function libRenderOne3DPreview(p,canvas){
   for(let i=0;i<3;i++){
    R3.cam.position.set(center.x+dist*.62,center.y+dist*.34,center.z+dist*.78);R3.cam.lookAt(center);R3.cam.updateMatrixWorld(true);
    let m=0;for(const c of corners){const q=c.clone().project(R3.cam);m=Math.max(m,Math.abs(q.x),Math.abs(q.y))}
-   if(!(m>0))break;dist*=m/.9;
+   if(!(m>0))break;dist*=m/.97;
   }
   R3.cam.position.set(center.x+dist*.62,center.y+dist*.34,center.z+dist*.78);R3.cam.lookAt(center);R3.cam.updateMatrixWorld(true);
   r.render(R3.sc,R3.cam);
@@ -2961,7 +2962,7 @@ function libSetup(){const opts=(id,vals,lab)=>{$(id).innerHTML=`<option value=""
   if(a==='fav'){let f=libLS('henry_lib_fav');f=f.includes(id)?f.filter(x=>x!==id):[...f,id];libLS('henry_lib_fav',f);libRender();return}
   if(!LIBTIER(P)){$('libMsg').textContent='Modelo da Biblioteca Premium.';return}
   libApply(id,a==='ver');
-  if(a==='ver'){document.querySelector('[data-v="3d"]').click();$('stage').scrollIntoView({behavior:'smooth',block:'start'});$('libMsg').textContent=`“${P.n}” na Caixa montada. Gostou? Toque em Personalizar. Para voltar ao que você tinha, use “Voltar ao meu projeto”.`;libRender();return}
+  if(a==='ver'){window.__libVer=true;$('stage').hidden=false;document.querySelector('[data-v="3d"]').click();$('stage').scrollIntoView({behavior:'smooth',block:'start'});$('libMsg').textContent=`“${P.n}” na Caixa montada. Gostou? Toque em Personalizar. Para voltar ao que você tinha, use “Voltar ao meu projeto”.`;libRender();return}
   if(a==='salvar'){$('pName').value=P.n;$('pSave').click();$('libMsg').textContent=`“${P.n}” salvo em Meus projetos. Pode editar à vontade.`;libRender();return}
   LIBUNDO=null;showGroup('pers');$('libMsg').textContent='';window.scrollTo({top:0,behavior:'smooth'})});
  libRender()}
