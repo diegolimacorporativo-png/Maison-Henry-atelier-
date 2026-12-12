@@ -18,12 +18,12 @@ with sync_playwright() as p:
     page.wait_for_timeout(1800)
 
     initial = page.locator("#libCount").inner_text()
-    ok("Biblioteca carrega os 65 modelos", "65 de 65" in initial, initial)
+    ok("Biblioteca carrega os 86 modelos", "86 de 86" in initial, initial)
 
     page.fill("#libQ", "árabe")
     page.wait_for_timeout(300)
     filtered = page.locator("#libCount").inner_text()
-    ok("Busca filtra modelos por texto", "65 de 65" not in filtered, filtered)
+    ok("Busca filtra modelos por texto", "86 de 86" not in filtered, filtered)
     ok("Botão limpar filtros aparece quando há busca", page.locator("#libClear").is_visible())
 
     page.locator("#libProd").select_option(label="Vela")
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     page.click("#libClear")
     page.wait_for_timeout(250)
     reset = page.locator("#libCount").inner_text()
-    ok("Limpar filtros restaura os 65 modelos", "65 de 65" in reset, reset)
+    ok("Limpar filtros restaura os 86 modelos", "86 de 86" in reset, reset)
     ok("Busca e filtros voltam ao padrão", page.locator("#libQ").input_value() == "" and page.locator("#libProd").input_value() == "")
 
     page.locator('#libGrid button[data-act="fav"]').first.click()
