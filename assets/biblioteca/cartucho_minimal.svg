@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fbf8f2"/><stop offset="1" stop-color="#e9e1d6"/></linearGradient><linearGradient id="front" x2="1" y2="1"><stop stop-color="#eee4d6"/><stop offset="1" stop-color="#d9c9b5"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="18"/></filter></defs>
+<rect width="800" height="600" fill="url(#bg)"/><ellipse cx="405" cy="478" rx="220" ry="36" fill="#55483b" opacity=".22" filter="url(#shadow)"/>
+<g stroke="#927c64" stroke-width="4" stroke-linejoin="round">
+<path d="M250 190 445 125 595 205 395 280Z" fill="#eee4d6"/>
+<path d="M395 280 595 205 595 430 395 495Z" fill="#d9c9b5"/>
+<path d="M250 190 395 280 395 495 250 405Z" fill="url(#front)"/>
+<path d="M250 190 445 125 595 205 395 280Z" fill="#eee4d6" opacity=".45"/>
+<path d="M274 211 382 278 382 467 274 400Z" fill="none" stroke="#927c64" stroke-width="3" opacity=".85"/>
+<path d="M414 299 574 238 574 414 414 470Z" fill="none" stroke="#927c64" stroke-width="3" opacity=".75"/>
+</g>
+<g fill="none" stroke="#927c64" stroke-width="3" opacity=".95"><path d="M300 250 Q335 225 360 260 Q335 294 300 270Z"/><circle cx="330" cy="260" r="28"/><path d="M315 260h30M330 245v30"/></g>
+<rect x="286" y="315" width="78" height="52" rx="4" fill="#d9c9b5" opacity=".85" stroke="#927c64" stroke-width="2" transform="rotate(0 286 315)"/>
+<text x="325" y="337" text-anchor="middle" font-family="Georgia,serif" font-size="10" letter-spacing="1" fill="#927c64">CARTUCHO</text><text x="325" y="351" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#927c64">HENRY ATELIÊ</text>
+<text x="420" y="545" text-anchor="middle" font-family="Georgia,serif" font-size="24" letter-spacing="3" fill="#4b4035">MINIMAL SAND</text>
+<text x="420" y="570" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" letter-spacing="3" fill="#8a7c6e">MODELO PERSONALIZÁVEL · 3D</text>
+</svg>
