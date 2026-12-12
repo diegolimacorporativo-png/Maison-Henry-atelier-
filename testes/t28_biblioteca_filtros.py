@@ -36,12 +36,17 @@ with sync_playwright() as p:
     ok("Limpar filtros restaura os 65 modelos", "65 de 65" in reset, reset)
     ok("Busca e filtros voltam ao padrão", page.locator("#libQ").input_value() == "" and page.locator("#libProd").input_value() == "")
 
+    page.locator('#libGrid button[data-act="fav"]').first.click()
+    page.wait_for_timeout(150)
+    fav_before = page.evaluate("JSON.parse(localStorage.getItem('henry_lib_fav') || '[]').length")
     page.locator('#libVis button[data-v="fav"]').click()
     page.wait_for_timeout(150)
-    ok("Botão limpar também reseta favoritos/recentes", page.locator("#libClear").is_visible())
+    ok("Botão limpar aparece na visualização de favoritos", page.locator("#libClear").is_visible())
     page.click("#libClear")
     page.wait_for_timeout(200)
     ok("Visão Todos é restaurada", page.locator('#libVis button[data-v="todos"]').get_attribute("aria-pressed") == "true")
+    fav_after = page.evaluate("JSON.parse(localStorage.getItem('henry_lib_fav') || '[]').length")
+    ok("Limpar filtros preserva favoritos salvos", fav_after == fav_before and fav_after > 0, (fav_before, fav_after))
 
     page.wait_for_timeout(900)
     image_ok = page.locator("#libGrid img").evaluate_all("(imgs) => imgs.length > 0 && imgs.every(i => i.complete && i.naturalWidth > 0)")
