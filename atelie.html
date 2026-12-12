@@ -1436,7 +1436,7 @@ function build3dNew(grp,X,itemSheet,M){const plane=(w,h,m)=>{m.side=THREE.Double
  const cg=new THREE.Group(),{cL,cW,ch}=X,xs=Cv.xs,Y0=Cv.Y0,mats=[cm(shc,[xs[2],Y0,cW,ch]),cm(shc,[xs[0],Y0,cW,ch]),cm(shc,[xs[3],Y0-cW,cL,cW],180),inner,cm(shc,[xs[1],Y0,cL,ch]),cm(shc,[xs[3],Y0,cL,ch])];
  const bx=new THREE.Mesh(new THREE.BoxGeometry(cL*sc,ch*sc,cW*sc),mats);bx.castShadow=true;bx.position.y=ch*sc/2;cg.add(bx);cg.position.x=-cL*sc*.62;cg.rotation.y=.35;grp.add(cg);R3.ty=ch*sc*.45;R3.dist=3.6+cL*sc*1.3}
 
-function build3dX(grp,itemSheet){const foil=FXM(),M=S.model,X=XM[M].g(),it0=X.items[0],px=Math.min(6,2400/Math.max(it0.w,it0.h)),sh=itemSheet(it0,px),sm=foil?itemSheet(it0,Math.min(px,5),true):null;
+function build3dX(grp,itemSheet){const foil=FXM(),M=S.model,X=XM[M].g(),it0=X.items[0],px=Math.max(1,Math.min(12,4096/Math.max(it0.w,it0.h))),sh=itemSheet(it0,px),sm=foil?itemSheet(it0,Math.min(px,7),true):null;
  const fc=(r,rot=0)=>matFrom(crop(sh,[r[0]+3,r[1]+3,r[2],r[3]],rot),sm&&crop(sm,[r[0]+3,r[1]+3,r[2],r[3]],rot)),plane=(w,h,m)=>{m.side=THREE.DoubleSide;const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.castShadow=true;return o};
  const inner=new THREE.MeshStandardMaterial({color:new THREE.Color(mix(S.base,'#ffffff',.55)),roughness:.9});
  if(M==='luva'){const{W,H,L,L0}=X,s=1.9/Math.hypot(W,H,L0),cy=L0*s/2;
@@ -3630,7 +3630,7 @@ function build3dOther(){const grp=new THREE.Group(),foil=FXM();
   const bot=new THREE.Mesh(new THREE.CircleGeometry(C.D/2*s,96),M2(sd,null,[db.cx-db.r,db.cy-db.r,db.r*2,db.r*2]));bot.rotation.x=Math.PI/2;bot.position.y=.001;
   for(const m of(C.NK?[body,lid,bot]:[body,lid,top,bot])){m.castShadow=true;grp.add(m)}addInsideCyl(grp,s,C);R3.ty=(C.NK?lidTop:C.H)*s*.45;R3.dist=3.2+Math.max(C.NK?lidTop:C.H,C.Dl)*s*.9}
  else if(XM[S.model])build3dX(grp,itemSheet);
- else{const Rg=rigGeom(),s=1.9/Math.hypot(Rg.L2,Rg.H,Rg.W2),px=Math.max(1,Math.min(10,4096/Math.max(Rg.L2,Rg.W2,Rg.H)));
+ else{const Rg=rigGeom(),s=1.9/Math.hypot(Rg.L2,Rg.H,Rg.W2),maxSheet=Math.max(...[...Rg.base.items,...Rg.lid.items].map(it=>Math.max(it.w,it.h))),px=Math.max(1,Math.min(10,4096/maxSheet));
   const mats=(P,isLid)=>{const sh=P.items.map(it=>itemSheet(it,px)),sm=foil?P.items.map(it=>itemSheet(it,Math.min(px,5),true)):null;
    return['right','left','top','top','front','back'].map(k=>{const[x,y,w,h,rot]=P.faces[k],i=P.faceItem[k];return matFrom(crop(sh[i],[x,y,w,h],rot),sm&&crop(sm[i],[x,y,w,h],rot))})};
   const base=new THREE.Mesh(new THREE.BoxGeometry(Rg.L*s,Rg.H*s,Rg.W*s),mats(Rg.base,false));base.position.y=Rg.H*s/2;
