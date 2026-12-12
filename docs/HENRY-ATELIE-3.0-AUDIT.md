@@ -97,3 +97,14 @@ Base: commit `f425c5f2be3bc83ca7b0661ee06dc138eedc3883`
 - A ação restaura busca, produto, estilo, formato, acabamento, material e visualização para o padrão, sem alterar favoritos, histórico, projeto atual ou motor geométrico.
 - Adicionado teste Playwright em `testes/t28_biblioteca_filtros.py` para busca, filtros combinados, reset, carregamento das imagens visíveis e erros JavaScript.
 - O teste foi incluído no repositório, mas ainda precisa ser executado em navegador no ambiente de teste antes de qualquer integração em produção.
+
+
+## Expansão da biblioteca — 2026-12-12
+
+- Catálogo ampliado de 65 para 82 modelos (17 novos modelos).
+- Novas estruturas aproveitam geometrias já existentes no motor: gaveta, luva, caixa com alça, vitrine, cilíndrica, hexagonal, expositor, bandeja, travesseiro, livro, rígida, cubo com frente, pétala e cartucho.
+- Cada modelo novo possui configuração própria de dimensões iniciais, paleta, acabamento, estilo e opções de berço quando aplicável; permanece editável pelo fluxo normal de personalização.
+- Criadas 17 miniaturas SVG dedicadas; os 65 JPEG existentes permanecem intactos. O carregador da biblioteca respeita a extensão individual informada no registro.
+- Verificação estática: 82 IDs únicos, 82 arquivos de imagem correspondentes, nenhuma imagem ausente; os 7 scripts inline passaram na compilação sintática.
+- Não executado teste visual/Playwright nem teste físico de corte, montagem ou fechamento. A compatibilidade dimensional precisa ser validada no preview 3D e em protótipo impresso antes de produção.
+- Nenhuma função geométrica, algoritmo de faca, editor 3D ou exportador foi alterado.
