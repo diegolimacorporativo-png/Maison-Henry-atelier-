@@ -2890,7 +2890,16 @@ function libRenderOne3DPreview(p,canvas){
   const r=R3.r,size=900;r.setPixelRatio(2.5);r.setSize(size,size,false);R3.cam.aspect=1;R3.cam.updateProjectionMatrix();
   R3.grp.rotation.y=.58;
   const bounds=new THREE.Box3().setFromObject(R3.mesh),center=bounds.getCenter(new THREE.Vector3()),dims=bounds.getSize(new THREE.Vector3());
-  const maxDim=Math.max(dims.x,dims.y,dims.z,.1),dist=(maxDim*.5)/Math.tan(THREE.MathUtils.degToRad(R3.cam.fov*.5))*1.72;
+  const maxDim=Math.max(dims.x,dims.y,dims.z,.1);
+  let dist=(maxDim*.5)/Math.tan(THREE.MathUtils.degToRad(R3.cam.fov*.5))*1.72;
+  // Enquadra pela caixa projetada (não por margem fixa): modelos altos/estreitos
+  // e largos ocupam a mesma fração do cartão, como as imagens prontas da página 1.
+  const corners=[];for(const x of[bounds.min.x,bounds.max.x])for(const y of[bounds.min.y,bounds.max.y])for(const z of[bounds.min.z,bounds.max.z])corners.push(new THREE.Vector3(x,y,z));
+  for(let i=0;i<3;i++){
+   R3.cam.position.set(center.x+dist*.62,center.y+dist*.34,center.z+dist*.78);R3.cam.lookAt(center);R3.cam.updateMatrixWorld(true);
+   let m=0;for(const c of corners){const q=c.clone().project(R3.cam);m=Math.max(m,Math.abs(q.x),Math.abs(q.y))}
+   if(!(m>0))break;dist*=m/.9;
+  }
   R3.cam.position.set(center.x+dist*.62,center.y+dist*.34,center.z+dist*.78);R3.cam.lookAt(center);R3.cam.updateMatrixWorld(true);
   r.render(R3.sc,R3.cam);
   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(r.domElement,0,0,canvas.width,canvas.height);
