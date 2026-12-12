@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://henry-atelie.vercel.app/sitemap.xml
