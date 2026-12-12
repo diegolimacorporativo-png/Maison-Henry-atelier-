@@ -2,7 +2,7 @@
 import json, os, io, subprocess, shutil, time
 from playwright.sync_api import sync_playwright
 from PIL import Image
-URL='http://localhost:8765/'; OUT='/home/claude/evid'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
+URL='http://localhost:8765/'; OUT=os.environ.get('HA_TEST_OUTPUT','/tmp/henry-atelier-evid'); shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
 R=[];N=[0]
 def ok(n,c,i='',shot=None,grupo=''):
     R.append({'n':n,'ok':bool(c),'i':str(i)[:160],'shot':shot,'g':grupo});print(('PASSOU ' if c else 'FALHOU ')+n+(' — '+str(i)[:120] if i!='' else ''))

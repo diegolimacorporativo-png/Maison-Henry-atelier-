@@ -1,74 +1,68 @@
-# Henry Ateliê — arquitetura
+# Henry Ateliê — arquitetura atual
 
-Site estático publicado na Vercel a partir deste repositório (branch `main`).
-Não há etapa de build: a Vercel serve os arquivos como estão.
+Site estático publicado na Vercel a partir do repositório. Não há etapa de build nem backend na configuração atual.
 
-## Arquivos
+## Arquivos principais
 
-| Arquivo | O que é |
+| Arquivo | Responsabilidade |
 |---|---|
-| `index.html` | HTML, CSS e o código principal em JavaScript (um bloco). |
-| `js/carregador.js` | Carregador de bibliotecas externas com espelho (`loadLib`, `loadJS`). |
-| `js/geometria-util.js` | Funções puras de geometria (`offsetConvex`, `ar`, `segs`, `circPoly`, `isConvexP`). |
-| `js/vetor-util.js` | Funções puras de vetor (`vcol`, `vecBounds`). |
-| `assets/tex_fino.jpg`, `assets/tex_marcante.jpg` | Texturas do fundo "esfumado". Só a textura escolhida é baixada. |
-| `og-image.jpg`, `robots.txt`, `sitemap.xml` | Compartilhamento e SEO. |
-| `Exemplos/` | PDFs de exemplo. |
-| `testes/` | Testes automáticos (Playwright). |
+| `index.html` | Página inicial pública, navegação e apresentação |
+| `atelie.html` | Aplicação principal: editor de embalagens, projetos, vistas 3D, tampas, animais, editor 3D e moldes |
+| `vercel.json` | Reescreve as rotas internas para `atelie.html` |
+| `js/carregador.js` | Carregador de bibliotecas externas e fallback CDN |
+| `js/geometria-util.js` | Funções geométricas puras |
+| `js/vetor-util.js` | Utilitários de cores e limites vetoriais |
+| `assets/modelos/` | Modelos GLB de animais |
+| `testes/` | Testes Playwright, scripts de auditoria e relatórios |
 
-## Bibliotecas externas (carregadas só quando usadas)
+## Rotas internas
 
-| Biblioteca | Para quê | Quando carrega |
-|---|---|---|
-| jsPDF 2.5.1 | PDFs | Quando o aparelho fica livre depois de abrir, ou ao gerar um PDF |
-| three.js r128 | 3D | Quando o aparelho fica livre, ou ao abrir o 3D |
-| qrcode-generator 1.4.4 | QR code | Só quando há um QR code na caixa |
-| pdf.js 2.16.105 | Conferir arquivo em PDF | Só ao enviar um PDF |
+`/criar`, `/biblioteca`, `/rotulos`, `/tampas`, `/animais`, `/editor-3d`, `/molde`, `/conferir`, `/projetos` e `/como-montar` são reescritas para `atelie.html`. O estado da rota seleciona a ferramenta/painel correspondente.
 
-Cada biblioteca tenta primeiro o cdnjs e depois o espelho jsDelivr (`loadLib`).
-Se as duas falharem, aparece uma mensagem clara e o resto do editor continua funcionando.
+## Bibliotecas externas
 
-## Mapa do código em `index.html` (seções)
+Three.js r128 e seus loaders/exporters são carregados sob demanda. Também existem dependências de jsPDF, QR code, OpenType e PDF.js. O carregador tenta cdnjs e jsDelivr.
 
-| Seção (comentário `// ----------`) | Módulo planejado |
-|---|---|
-| estado (`DEF`, `S`), `save`, projetos, histórico, backup | **Projects** |
-| geometria, modelos cilíndrica e rígida, modelos extras (luva, gaveta, travesseiro, hexagonal, livro, vitrine), berço (`insGeom`) | **Geometry / Packaging** |
-| desenho (mm), arte da caixa inteira, textura e logo, ícones, rótulos, tags, criador de logo | **Editor** |
-| 3D, frascos 3D, `audit3d`, `addInside` | **Renderer3D** |
-| PDF / impressão, `page`, `pages`, `makePdf` | **PDF** |
-| exportação vetorial (`vecWrap`, `makePdfPro`, `makeSvg`) | **SVG / Vetor** |
-| validações (`valCheck`, `showVal`, `insHint`) | **Core** |
-| prévia, controles, assistente "Monte a sua", conferir arquivo | **UI** |
+## Persistência atual
 
-## Separação em módulos: como está e próximos passos
+- `atelie_caixas_v1`: estado atual do editor de embalagens.
+- `atelie_projetos_v1`: projetos salvos de embalagens.
+- `atelie_hist_v1`: versões recentes.
+- `henry_atelie_3d` (IndexedDB, store `scenes`): recuperação automática e cenas nomeadas do Editor 3D (schema v1).
+- `henry_lib_mode`, `henry_seen` e outras chaves de interface: preferências locais.
+- Backup JSON: estado atual e projetos de embalagem.
 
-**Feito (Refino 5):** as funções que não dependem do estado da aplicação saíram para `js/`.
-Elas são carregadas antes do código principal, como scripts clássicos, sem etapa de build.
+Não há backend, login ou sincronização em nuvem. O Editor 3D possui persistência local independente em IndexedDB: autosave da última cena, recuperação após recarregar e cenas nomeadas que podem ser abertas ou excluídas. Também exporta/importa cenas completas em arquivos portáteis `.henry3d.json`, com schema versionado. Esse formato é separado do backup JSON antigo de embalagens; não altera `atelie_projetos_v1` e não sincroniza entre aparelhos.
 
-**Regra para mover uma função:** ela só sai do `index.html` quando não lê nem escreve o estado (`S`, `GEO`, `R3`),
-não mexe na tela e não depende de variáveis declaradas dentro do bloco principal. Cada movimento roda a bateria completa.
+## Editor 3D
 
-**Próximos passos, nesta ordem:**
-1. Geometria dos modelos (`geom`, `cylGeom0`, `rigGeom`, `XM`): recebem o estado como parâmetro em vez de ler `S`.
-2. Exportação vetorial (`vecWrap`, `makePdfPro`, `makeSvg`): dependem só da geometria e das funções de vetor.
-3. 3D (`build3d*`, `audit3d`, `addInside`).
-4. Projetos e backup.
-5. Interface (controles, assistente), que fica por último por depender de tudo.
+O motor usa um estado de renderização compartilhado `R3`, com Three.js Renderer, Scene, Camera e grupo de objetos. `build3d0()` inicializa a cena e seleciona a vista; as ferramentas incluem embalagem 3D, frasco, tampa, Editor 3D e molde de fundição.
+
+A pipeline `P3` coleta triângulos, prepara orientação e escala em milímetros, analisa arestas e gera STL, OBJ, 3MF e GLB. O relatório atual é uma verificação básica de malha, não certificação completa de fabricação.
+
+O mapa de funções, riscos, persistência e plano de modularização está em [`MAPA_MOTOR_3D.md`](MAPA_MOTOR_3D.md). A regressão E2E de persistência e ciclo JSON exportar/importar está em `testes/teste_persistencia_editor_3d.py`.
 
 ## Testes
 
-Os testes abrem o site num navegador sem tela (Playwright) e conferem medidas, PDFs, SVG, 3D,
-projetos e falhas de rede. Para rodar:
+Os testes automatizados usam Playwright. Os scripts antigos `run_all.sh` e `rodar_todos.sh` continham caminhos de uma máquina anterior (`/home/claude/mh/wz`) e foram substituídos por um executor baseado na estrutura atual `testes/`.
+
+Para instalar dependências básicas:
 
 ```bash
-pip install playwright && playwright install chromium
-python3 -m http.server 8765 &          # na pasta do site
-python3 testes/teste_etapa2.py         # medidas, validações e projetos
-python3 testes/teste_etapa3.py         # faca vetorial, PDF para gráfica e SVG
-python3 testes/teste_etapa4.py         # 2D x 3D e berço
-python3 testes/teste_etapa5.py         # carregamento e falhas de rede
+python3 -m pip install playwright pillow numpy shapely
+python3 -m playwright install chromium
 ```
 
-Testes automáticos não substituem a montagem física: imprima e monte um molde de cada modelo
-antes de vender.
+Para executar a bateria local:
+
+```bash
+bash testes/run_all.sh
+```
+
+O executor cria servidores locais nas portas usadas pelos testes e aplica as rewrites da Vercel para as rotas da aplicação. Alguns testes de produção/CDN e geração de documentos podem exigir acesso à internet ou ferramentas de sistema adicionais.
+
+Testes automatizados não substituem a validação física: imprima, monte e teste protótipos antes de fabricar em série.
+
+## Publicação
+
+Produção: projeto Vercel `henry-atelie` (https://henry-atelie.vercel.app), deploy a partir deste repositório. Existe um segundo projeto, `maison-henry-atelier-`, também ligado ao repositório, cuja função (preview/duplicado) ainda precisa ser confirmada na Vercel; até confirmar, não usar como referência de produção. Deploy de produção só a partir do `main`, após regressão e aprovação explícita. Em 2026-12-11 a produção ficou à frente do `main` por deploy da branch do PR #1 (`chore/henry-atelier-2-0-phase-1-audit`, commit `c7be0b23`), enquanto o `main` seguia em `f3ff404f`; produção e `main` só voltam a coincidir após a incorporação do PR ou o retorno da produção ao `main`.

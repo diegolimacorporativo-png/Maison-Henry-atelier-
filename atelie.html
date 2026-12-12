@@ -245,16 +245,36 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   </section>
   <section class="card" data-g="ed3d" id="edCard" hidden><h2>Editor 3D</h2>
    <p class="sub" style="margin-bottom:10px">Abra modelos 3D (.glb, .gltf, .obj, .stl), junte com a sua tampa ou com formas básicas, ajuste tudo em milímetros e exporte para impressão 3D (STL, 3MF, OBJ) ou para apresentação (GLB com cores). Toque numa peça na visualização para selecionar.</p>
-   <div class="row" style="flex-wrap:wrap;gap:8px"><label class="btn" style="cursor:pointer">Abrir arquivo 3D<input type="file" id="edFile" accept=".glb,.gltf,.obj,.stl" multiple hidden></label><button class="btn sec" id="edAddCap" type="button">Adicionar a tampa atual</button></div>
+   <div class="row" style="flex-wrap:wrap;gap:8px"><label class="btn" style="cursor:pointer">Abrir modelo / cena JSON<input type="file" id="edFile" accept=".glb,.gltf,.obj,.stl,.json" multiple hidden></label><button class="btn sec" id="edAddCap" type="button">Adicionar a tampa atual</button><button class="btn sec" id="edExportJson" type="button">Exportar cena (.json)</button></div>
+    <details style="margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:10px" open><summary style="font-weight:600;cursor:pointer">Gerador paramétrico · gargalo e tampa com rosca</summary>
+     <p class="sub" style="margin:6px 0">Escolha o sistema e informe as medidas do gargalo. As peças são geradas separadamente para inspeção e prototipagem.</p>
+     <div class="grid">
+      <div class="f"><label for="edClosureType">Sistema de fechamento</label><select id="edClosureType"><option value="thread">Rosqueado</option><option value="pressure">Encaixe por pressão</option><option value="threadSeal">Rosca + O-ring</option></select></div>
+      <div class="f"><label for="edThreadPreset">Referência dimensional da rosca</label><select id="edThreadPreset"><option value="custom">Personalizada</option><option value="m18x2">Referência M18 × 2 (ilustrativa)</option><option value="m20x2">Referência M20 × 2 (ilustrativa)</option><option value="m24x3">Referência M24 × 3 (ilustrativa)</option></select></div>
+      <div class="f"><label for="edThreadNeckD">Diâmetro externo do gargalo (mm)</label><input id="edThreadNeckD" type="number" min="8" max="40" step="0.1" value="18"></div>
+      <div class="f"><label for="edThreadNeckH">Altura do gargalo (mm)</label><input id="edThreadNeckH" type="number" min="6" max="35" step="0.1" value="12"></div>
+      <div class="f"><label for="edThreadCapH">Altura da tampa (mm)</label><input id="edThreadCapH" type="number" min="8" max="40" step="0.1" value="15"></div>
+      <div class="f"><label for="edThreadPitch">Passo da rosca (mm)</label><input id="edThreadPitch" type="number" min="0.8" max="4" step="0.1" value="2"></div>
+      <div class="f"><label for="edThreadHeight">Altura do filete (mm)</label><input id="edThreadHeight" type="number" min="0.3" max="1.5" step="0.05" value="0.6"></div>
+      <div class="f"><label for="edThreadClearance">Folga radial (mm)</label><input id="edThreadClearance" type="number" min="0.1" max="0.8" step="0.05" value="0.25"></div>
+      <div class="f"><label for="edThreadWall">Parede da tampa (mm)</label><input id="edThreadWall" type="number" min="1" max="3.5" step="0.1" value="2"></div>
+     </div>
+     <button class="btn" id="edMakeThread" type="button" style="margin-top:8px">Gerar gargalo + tampa roscada</button>
+     <p class="sub" style="margin:6px 0 0">Rosca, encaixe por pressão e O-ring são ilustrativos: confirme as medidas com paquímetro e valide impressão, resistência e montagem física antes de fabricar ou vender.</p>
+     <p class="sub" id="edThreadMsg" style="margin:6px 0 0">Medidas iniciais ilustrativas. Confirme o gargalo com paquímetro antes de fabricar.</p>
+    </details>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><input id="edSceneName" type="text" maxlength="60" placeholder="Nome da cena 3D" style="flex:1 1 180px"><button class="btn" id="edSceneSave" type="button">Salvar cena</button></div>
+   <p class="sub" id="edPersistMsg" style="margin:6px 0">Salvamento automático ativado neste aparelho.</p>
+   <label>Cenas 3D salvas neste aparelho</label><div class="plist" id="edSaved"></div>
    <label style="margin-top:10px">Formas básicas (20 mm)</label><div class="chips" id="edPrim" style="margin-bottom:8px"><button type="button" data-p="cubo">Cubo</button><button type="button" data-p="cilindro">Cilindro</button><button type="button" data-p="esfera">Esfera</button><button type="button" data-p="cone">Cone</button><button type="button" data-p="toro">Anel</button><button type="button" data-p="piramide">Pirâmide</button><button type="button" data-p="placa">Placa</button></div>
-   <label>Peças na cena</label><div class="chips" id="edList" style="margin-bottom:8px"></div>
+   <label>Hierarquia de peças</label><p class="sub" style="margin:0 0 6px">Selecione, renomeie, oculte ou exclua cada objeto sem alterar os demais.</p><div id="edList" style="display:grid;gap:6px;margin-bottom:8px"></div>
    <div id="edProps" hidden><div class="grid"><div class="f" style="grid-column:1/-1"><label for="edNome">Nome da peça</label><input id="edNome" maxlength="40"></div><div class="f"><label for="edPx">Posição X (mm)</label><input type="number" inputmode="decimal" id="edPx" step="0.5"></div><div class="f"><label for="edPy">Posição Y (mm)</label><input type="number" inputmode="decimal" id="edPy" step="0.5"></div><div class="f"><label for="edPz">Posição Z (mm)</label><input type="number" inputmode="decimal" id="edPz" step="0.5"></div><div class="f"><label for="edRx">Giro X (graus)</label><input type="number" inputmode="decimal" id="edRx" step="5"></div><div class="f"><label for="edRy">Giro Y (graus)</label><input type="number" inputmode="decimal" id="edRy" step="5"></div><div class="f"><label for="edRz">Giro Z (graus)</label><input type="number" inputmode="decimal" id="edRz" step="5"></div><div class="f"><label for="edSx">Escala X (%)</label><input type="number" inputmode="decimal" id="edSx" step="1"></div><div class="f"><label for="edSy">Escala Y (%)</label><input type="number" inputmode="decimal" id="edSy" step="1"></div><div class="f"><label for="edSz">Escala Z (%)</label><input type="number" inputmode="decimal" id="edSz" step="1"></div>
     <div class="f"><label for="edMat">Acabamento</label><select id="edMat"><option value="original">Original do arquivo</option><option value="ouro">Metal dourado</option><option value="prata">Metal prateado</option><option value="rose">Rosé gold</option><option value="cobre">Cobre</option><option value="bronze">Bronze</option><option value="cromado">Cromado</option><option value="envelhecido">Dourado envelhecido</option><option value="preto_metal">Preto metálico</option><option value="perolado">Branco perolado</option><option value="madeira">Madeira</option><option value="marmore">Mármore</option><option value="cristal">Cristal / acrílico</option><option value="brilho">Cor com brilho</option><option value="fosco">Cor fosca</option></select></div><div class="f"><label for="edCor">Cor</label><input type="color" id="edCor"></div></div>
     <label class="tg"><input type="checkbox" id="edUni" checked> Escala proporcional (as 3 medidas juntas)</label><p class="sub" id="edSize" style="margin:4px 0"></p>
     <div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sec" id="edChao">Apoiar na mesa</button><button type="button" class="btn sec" id="edCentro">Centralizar</button><button type="button" class="btn sec" id="edDup">Duplicar</button><button type="button" class="btn sec" id="edDel">Apagar</button></div></div>
    <label style="margin-top:12px">Exportar a cena (medidas reais em mm)</label><div class="row" id="edX" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sec" data-x="stl">STL</button><button type="button" class="btn sec" data-x="3mf">3MF</button><button type="button" class="btn sec" data-x="obj">OBJ</button><button type="button" class="btn sec" data-x="glb">GLB com cores</button><button type="button" class="btn sec" id="edCheck">Verificar malha</button></div>
    <label class="tg" style="margin-top:6px"><input type="checkbox" id="edOne"> Juntar tudo numa peça só</label>
-   <p class="sub" id="edMsg" style="margin-top:6px">O editor guarda a cena enquanto a página estiver aberta. Para guardar de vez, exporte em GLB e abra de novo depois.</p>
+   <p class="sub" id="edMsg" style="margin-top:6px">A cena é salva automaticamente neste aparelho. Exporte a cena em JSON portátil para transferir e abrir em outro aparelho.</p>
   </section>
   <section class="card" data-g="molde" id="moldCard" hidden><h2>Molde para fundir a tampa</h2>
    <p class="sub" style="margin-bottom:10px">Gera um molde de 2 partes a partir da tampa escolhida na <b>Animal Collection</b>. Imprima as duas metades em 3D, encaixe pelas chaves, prenda com elásticos e despeje resina, metal de baixa fusão ou silicone pelo canal.</p>
@@ -2665,7 +2685,7 @@ $('pImp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value
 $('pHist').addEventListener('toggle',hdraw);
 function openProj(it){S={...DEF,...it.state};if(!('mInt' in it.state))S.mInt=false;if(!('insGap' in it.state))S.insGap=0;$('pName').value=it.name;drawSizes();geom();sync();loadTex();loadLogo(S.logo,()=>{});loadFonts().then(()=>{upd(true);curP={id:it.id,name:it.name,j:stKey()};dirtyTick()});msg.textContent=`Projeto “${it.name}” aberto.`}
 $('mInt').addEventListener('change',e=>{S.mInt=e.target.value==='1';geom();upd(false)});$('pT').addEventListener('change',e=>{S.pT=+e.target.value;geom();upd(false)});
-window.__HA={XM:()=>XM,insGeom:()=>insGeom(),makeDxf:()=>makeDxf(),makeProva:()=>makeProva(),LIB:()=>LIB,BL:()=>BL(),r3:()=>R3,capLib:()=>CAPLIB.length,capSet:o=>capSet(o),ANIMAIS:()=>ANIMAIS,BOT:()=>BOT,capLibApply:i=>capSet({...CAPDEF,...CAPLIB[i][2]}),anOpen:(a,e)=>{const g=anGeometry(a,e),gi=g.index?g:null;if(!gi)return -1;const I=gi.index.array,M=new Map();for(let i=0;i<I.length;i+=3)for(const[u,v]of[[I[i],I[i+1]],[I[i+1],I[i+2]],[I[i+2],I[i]]]){const k=u<v?u+'_'+v:v+'_'+u;M.set(k,(M.get(k)||0)+1)}let o=0;for(const c of M.values())if(c!==2)o++;return o},capImportText:(name,txt)=>capImport(new File([txt],name)),P3:()=>P3,ED:()=>ED,moldBuild:()=>moldBuild(),moldSet:o=>moldSet(o),edImportText:(name,txt)=>edImport([new File([txt],name)]),edAddPrim:k=>edAddPrim(k),edAddCap:()=>edAddCap(),capFile:async(kind,one)=>{await loadLib('three');const g=buildCap(),C=capS();if(g.userData.real&&kind!=='glb'&&!P3.report(g).ok)g.children.find(o=>o.userData.capPart==='escultura').geometry=anRealClosed(C,anModelReady(C.an));const b=await P3.file(g,kind,one);return{size:b.size,rep:P3.report(g)}},edFile:async(kind,one)=>{const b=await P3.file(edScene(),kind,one);return{size:b.size,bytes:Array.from(new Uint8Array(await b.slice(0,4).arrayBuffer())),rep:P3.report(edScene())}},moldFile:async kind=>{const b=await P3.file(moldGroup(true),kind);return{size:b.size,rep:P3.report(moldGroup(true))}},anGeo:(a,e)=>{const g=anGeometry(a,e);g.computeBoundingBox();const P=g.attributes.position.count,I=g.index?g.index.count/3:P/3;return{v:P,t:I}},capBox:()=>{const C=capS(),g=buildCap(),b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());return{C,x:z.x,y:z.y,z:z.z}},lib:()=>LIB.map(x=>x.id),libData:()=>LIB,libApply:id=>libApply(id),fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,custom:!!R.userData.custom,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),val:()=>valCheck(),clean:cleanState};
+window.__HA_READY=true;window.__HA_LIB_APPLY=id=>libApply(id);if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||new URLSearchParams(location.search).has('ha-test'))window.__HA={XM:()=>XM,insGeom:()=>insGeom(),makeDxf:()=>makeDxf(),makeProva:()=>makeProva(),LIB:()=>LIB,BL:()=>BL(),r3:()=>R3,capLib:()=>CAPLIB.length,capSet:o=>capSet(o),ANIMAIS:()=>ANIMAIS,BOT:()=>BOT,capLibApply:i=>capSet({...CAPDEF,...CAPLIB[i][2]}),anOpen:(a,e)=>{const g=anGeometry(a,e),gi=g.index?g:null;if(!gi)return -1;const I=gi.index.array,M=new Map();for(let i=0;i<I.length;i+=3)for(const[u,v]of[[I[i],I[i+1]],[I[i+1],I[i+2]],[I[i+2],I[i]]]){const k=u<v?u+'_'+v:v+'_'+u;M.set(k,(M.get(k)||0)+1)}let o=0;for(const c of M.values())if(c!==2)o++;return o},capImportText:(name,txt)=>capImport(new File([txt],name)),P3:()=>P3,ED:()=>ED,moldBuild:()=>moldBuild(),moldSet:o=>moldSet(o),edImportText:(name,txt)=>edImport([new File([txt],name)]),edAddPrim:k=>edAddPrim(k),edAddCap:()=>edAddCap(),capFile:async(kind,one)=>{await loadLib('three');const g=buildCap(),C=capS();if(g.userData.real&&kind!=='glb'&&!P3.report(g).ok)g.children.find(o=>o.userData.capPart==='escultura').geometry=anRealClosed(C,anModelReady(C.an));const b=await P3.file(g,kind,one);return{size:b.size,rep:P3.report(g)}},edFile:async(kind,one)=>{const b=await P3.file(edScene(),kind,one);const data=Array.from(new Uint8Array(await b.arrayBuffer()));return{size:b.size,bytes:data.slice(0,4),data,rep:P3.report(edScene())}},moldFile:async kind=>{const b=await P3.file(moldGroup(true),kind);return{size:b.size,rep:P3.report(moldGroup(true))}},anGeo:(a,e)=>{const g=anGeometry(a,e);g.computeBoundingBox();const P=g.attributes.position.count,I=g.index?g.index.count/3:P/3;return{v:P,t:I}},capBox:()=>{const C=capS(),g=buildCap(),b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());return{C,x:z.x,y:z.y,z:z.z}},lib:()=>LIB.map(x=>x.id),libData:()=>LIB,libApply:id=>libApply(id),fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,custom:!!R.userData.custom,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),val:()=>valCheck(),clean:cleanState};
 $('insN').addEventListener('change',e=>{S.insN=+e.target.value;geom();sync();upd(false)});
 $('lgEdI').innerHTML='<option value="">Nenhum</option>'+Object.keys(ICONS).map(k=>`<option value="${k}">${(ICONS[k][0]||k)}</option>`).join('');
 for(const[id,k]of[['lgEdF','f'],['lgEdL','l'],['lgEdT','t'],['lgEdFo','fo'],['lgEdI','i'],['lgEdIp','ip'],['lgEdTs','ts'],['lgEdIs','is'],['lgEdCol','col']])$(id).addEventListener(id==='lgEdTs'||id==='lgEdIs'||id==='lgEdCol'?'input':'change',e=>{S.lgEd={...LG_EDDEF,...(S.lgEd||{})};S.lgEd[k]=k==='ts'||k==='is'?+e.target.value:e.target.value;clearTimeout(lgApplyCustom.t);lgApplyCustom.t=setTimeout(lgApplyCustom,120)});
@@ -2828,13 +2848,20 @@ const P3={
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9;for(const p of parts){const a=p.a;for(let i=0;i<a.length;i+=3){const y=a[i+1],z=a[i+2];a[i+1]=-z;a[i+2]=y;if(a[i]<x0)x0=a[i];if(a[i]>x1)x1=a[i];if(-z<y0)y0=-z;if(-z>y1)y1=-z;if(y<z0)z0=y}}
   const cx=(x0+x1)/2,cy=(y0+y1)/2;for(const p of parts){const a=p.a;for(let i=0;i<a.length;i+=3){a[i]-=cx;a[i+1]-=cy;a[i+2]-=z0}}return parts},
  weld(a){const m=new Map(),V=[],F=[],q=x=>Math.round(x*1e3);for(let i=0;i+8<a.length;i+=9){const t=[0,1,2].map(k=>{const x=a[i+k*3],y=a[i+k*3+1],z=a[i+k*3+2],key=q(x)+','+q(y)+','+q(z);let id=m.get(key);if(id===undefined){id=V.length/3;V.push(x,y,z);m.set(key,id)}return id});if(t[0]!==t[1]&&t[1]!==t[2]&&t[0]!==t[2])F.push(t[0],t[1],t[2])}return{V,F}},
- check(parts){let tri=0,open=0,nm=0,vol=0;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
-  for(const p of parts){const{V,F}=P3.weld(p.a),N=V.length/3,E=new Map();tri+=F.length/3;
-   for(let i=0;i<F.length;i+=3){for(let k=0;k<3;k++){const a=F[i+k],b=F[i+(k+1)%3],key=a<b?a*N+b:b*N+a;E.set(key,(E.get(key)||0)+1)}
-    const A=F[i]*3,B=F[i+1]*3,C=F[i+2]*3;vol+=(V[A]*(V[B+1]*V[C+2]-V[B+2]*V[C+1])-V[A+1]*(V[B]*V[C+2]-V[B+2]*V[C])+V[A+2]*(V[B]*V[C+1]-V[B+1]*V[C]))/6}
-   for(const c of E.values()){if(c===1)open++;else if(c>2)nm++}
-   for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){if(V[i+k]<lo[k])lo[k]=V[i+k];if(V[i+k]>hi[k])hi[k]=V[i+k]}}
-  const sz=tri?[0,1,2].map(k=>hi[k]-lo[k]):[0,0,0];return{tri,open,nm,vol:Math.abs(vol),sz,ok:tri>0&&open===0,parts:parts.length}},
+ check(parts){let tri=0,open=0,nm=0,deg=0,orient=0,vol=0;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(const p of parts){const{V,F}=P3.weld(p.a),N=V.length/3,E=new Map();let partVol=0;
+   for(let i=0;i<F.length;i+=3){const ids=[F[i],F[i+1],F[i+2]],A=ids[0]*3,B=ids[1]*3,C=ids[2]*3;
+    const ux=V[B]-V[A],uy=V[B+1]-V[A+1],uz=V[B+2]-V[A+2],vx=V[C]-V[A],vy=V[C+1]-V[A+1],vz=V[C+2]-V[A+2];
+    const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;if(!Number.isFinite(cx+cy+cz)||cx*cx+cy*cy+cz*cz<1e-16)deg++;
+    for(let k=0;k<3;k++){const x=ids[k],y=ids[(k+1)%3],key=x<y?x*N+y:y*N+x,e=E.get(key)||{count:0,balance:0};e.count++;e.balance+=x<y?1:-1;E.set(key,e)}
+    partVol+=(V[A]*(V[B+1]*V[C+2]-V[B+2]*V[C+1])-V[A+1]*(V[B]*V[C+2]-V[B+2]*V[C])+V[A+2]*(V[B]*V[C+1]-V[B+1]*V[C]))/6;
+   }
+   tri+=F.length/3;vol+=Math.abs(partVol);
+   for(const e of E.values()){if(e.count===1)open++;else if(e.count>2)nm++;if(e.count===2&&e.balance!==0)orient++}
+   for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){if(!Number.isFinite(V[i+k]))deg++;if(V[i+k]<lo[k])lo[k]=V[i+k];if(V[i+k]>hi[k])hi[k]=V[i+k]}
+  }
+  const sz=tri?[0,1,2].map(k=>hi[k]-lo[k]):[0,0,0],ok=tri>0&&open===0&&nm===0&&deg===0&&orient===0;
+  return{tri,open,nm,deg,orient,vol,sz,ok,parts:parts.length}},
  stl(parts){let n=0;for(const p of parts)n+=Math.floor(p.a.length/9);const b=new ArrayBuffer(84+50*n),d=new DataView(b),h='Henry Atelie - unidades em mm';for(let i=0;i<h.length;i++)d.setUint8(i,h.charCodeAt(i));d.setUint32(80,n,true);let o=84;
   for(const p of parts){const a=p.a;for(let i=0;i+8<a.length;i+=9){const ux=a[i+3]-a[i],uy=a[i+4]-a[i+1],uz=a[i+5]-a[i+2],vx=a[i+6]-a[i],vy=a[i+7]-a[i+1],vz=a[i+8]-a[i+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
    d.setFloat32(o,nx/l,true);d.setFloat32(o+4,ny/l,true);d.setFloat32(o+8,nz/l,true);for(let k=0;k<9;k++)d.setFloat32(o+12+k*4,a[i+k],true);o+=50}}return b},
@@ -2855,7 +2882,8 @@ const P3={
  async file(obj,kind,one){if(kind==='glb')return new Blob([await P3.glb(obj)],{type:'model/gltf-binary'});const parts=P3.prep(obj,one);if(kind==='stl')return new Blob([P3.stl(parts)],{type:'model/stl'});if(kind==='obj')return new Blob([P3.obj(parts)],{type:'text/plain'});return P3.tmf(parts)},
  async save(obj,kind,name,one){const nm=(name||'modelo 3D').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'modelo 3D',data=await P3.file(obj,kind,one);await p3Preview(data,kind,nm+'.'+kind,obj,one);return data},
  report(obj){return P3.check(P3.prep(obj,false))},
- txt(r){const f=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});if(!r.tri)return'Nada para exportar ainda.';return`${r.ok?'✔ Malha fechada, pronta para o fatiador':'⚠ '+r.open.toLocaleString('pt-BR')+' bordas abertas: o fatiador pode precisar reparar'} · ${f(r.sz[0])} × ${f(r.sz[1])} × ${f(r.sz[2])} mm (L × P × A) · volume ≈ ${f(r.vol/1000)} cm³ · ${r.tri.toLocaleString('pt-BR')} triângulos · ${r.parts} ${r.parts>1?'peças':'peça'}`}
+ txt(r){const f=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});if(!r.tri)return'Nada para exportar ainda.';const issues=[];if(r.open)issues.push(r.open.toLocaleString('pt-BR')+' bordas abertas');if(r.nm)issues.push(r.nm.toLocaleString('pt-BR')+' arestas não-manifold');if(r.deg)issues.push(r.deg.toLocaleString('pt-BR')+' triângulos degenerados/coordenadas inválidas');if(r.orient)issues.push(r.orient.toLocaleString('pt-BR')+' arestas com orientação inconsistente');return`${r.ok?'✓ Malha fechada e orientada (checagem básica)':'⚠ '+issues.join('; ')} · ${f(r.sz[0])} × ${f(r.sz[1])} × ${f(r.sz[2])} mm (L × P × A) · volume ≈ ${f(r.vol/1000)} cm³ · ${r.tri.toLocaleString('pt-BR')} triângulos · ${r.parts} ${r.parts>1?'peças':'peça'}. Não verifica auto-interseções nem espessura mínima.`}
+
 };
 
 // Prévia do arquivo gerado (relido do próprio arquivo quando é STL ou GLB) antes de baixar
@@ -2892,46 +2920,97 @@ function edAdd(obj,name,o={}){const root=new THREE.Group(),inner=new THREE.Group
  if(!bb.isEmpty()){const c=bb.getCenter(new THREE.Vector3());inner.position.set(-c.x,-bb.min.y,-c.z)}
  root.traverse(q=>{q.userData.keep=true;if(q.isMesh){q.castShadow=true;q.userData.mat0=q.material}});
  let x=0;if(ED.items.length&&!o.at){const b2=new THREE.Box3();ED.items.forEach(it=>b2.union(edBox(it)));const w=bb.isEmpty()?20:bb.max.x-bb.min.x;x=b2.max.x+w/2+6}
- const it={id:++ED.seq,name:name||'Peça '+ED.seq,root,p:o.at?o.at.slice():[x,0,0],r:o.r?o.r.slice():[0,0,0],s:o.s?o.s.slice():[100,100,100],mat:o.mat||'original',cor:o.cor||'#c9a227'};root.userData.part=it.name;ED.items.push(it);ED.sel=ED.items.length-1;edUI();edView();return it}
+ const it={id:++ED.seq,name:name||'Peça '+ED.seq,root,p:o.at?o.at.slice():[x,0,0],r:o.r?o.r.slice():[0,0,0],s:o.s?o.s.slice():[100,100,100],mat:o.mat||'original',cor:o.cor||'#c9a227'};root.userData.part=it.name;ED.items.push(it);ED.sel=ED.items.length-1;edUI();edView();edQueueAutoSave();return it}
 function edApply(it){it.root.position.set(...it.p);it.root.rotation.set(...it.r.map(d=>d*Math.PI/180));it.root.scale.set(...it.s.map(v=>Math.max(.01,v/100)));it.root.userData.part=it.name;
  const key=it.mat+'|'+it.cor;if(it._mk!==key){it._mk=key;const m=it.mat==='original'?null:capMaterial(it.mat,it.cor);it.root.traverse(q=>{if(q.isMesh)q.material=m||q.userData.mat0})}}
 function edBox(it){const par=it.root.parent;if(par)par.remove(it.root);edApply(it);it.root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(it.root);if(par)par.add(it.root);return bb}
 function edView(){if(VIEW==='ed3')build3d()}
 function buildEdView(){const wrap=new THREE.Group(),scn=new THREE.Group();wrap.add(scn);for(const it of ED.items){edApply(it);scn.add(it.root)}scn.updateMatrixWorld(true);
- const bb=new THREE.Box3();for(const it of ED.items)bb.expandByObject(it.root);const empty=bb.isEmpty(),sz=empty?new THREE.Vector3(60,20,60):bb.getSize(new THREE.Vector3()),c=empty?new THREE.Vector3():bb.getCenter(new THREE.Vector3());
+ const visible=ED.items.filter(it=>it.root.visible!==false),bb=new THREE.Box3();for(const it of visible)bb.expandByObject(it.root);const empty=bb.isEmpty(),sz=empty?new THREE.Vector3(60,20,60):bb.getSize(new THREE.Vector3()),c=empty?new THREE.Vector3():bb.getCenter(new THREE.Vector3());
  const span=Math.max(60,sz.x,sz.y,sz.z),s=1.7/span;wrap.scale.setScalar(s);scn.position.set(-c.x,0,-c.z);
  const gs=Math.ceil((Math.max(sz.x,sz.z)+40)/10)*10,grid=new THREE.GridHelper(gs,gs/10,0x8a6d2c,0xd9d2c5);grid.position.set(c.x,.02,c.z);grid.userData.noExport=true;grid.userData.ed=1;scn.add(grid);
- const it=ED.items[ED.sel];if(it){const h=new THREE.BoxHelper(it.root,0xc9a227);h.userData.noExport=true;h.userData.ed=1;scn.add(h)}
+ const it=ED.items[ED.sel];if(it&&it.root.visible!==false){const h=new THREE.BoxHelper(it.root,0xc9a227);h.userData.noExport=true;h.userData.ed=1;scn.add(h)}
  R3.mesh=wrap;R3.grp.add(wrap);R3.ty=Math.min(sz.y,span)*s*.45;R3.dist=4.4;
- $('h3').textContent=empty?'Cena vazia: abra um arquivo 3D ou adicione uma forma. Grade de 1 cm.':`${ED.items.length} ${ED.items.length>1?'peças':'peça'} · cena de ${fmt(sz.x/10)} × ${fmt(sz.z/10)} × ${fmt(sz.y/10)} cm · grade de 1 cm · toque numa peça para selecionar`}
-function edSel(i){ED.sel=i;edUI();edView()}
-function edScene(){const g=new THREE.Group();for(const it of ED.items){edApply(it);const c=it.root.clone(true);c.userData.part=it.name;g.add(c)}return g}
-function edUI(){const L=$('edList');if(!L)return;L.innerHTML=ED.items.length?'':'<span class="sub">Nenhuma peça ainda.</span>';ED.items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.textContent=it.name;b.dataset.i=i;b.setAttribute('aria-pressed',i===ED.sel);L.append(b)});
+ $('h3').textContent=empty?'Cena vazia: abra um arquivo 3D ou adicione uma forma. Grade de 1 cm.':`${visible.length} ${visible.length>1?'peças visíveis':'peça visível'} de ${ED.items.length} · cena de ${fmt(sz.x/10)} × ${fmt(sz.z/10)} × ${fmt(sz.y/10)} cm · grade de 1 cm · toque numa peça para selecionar`}
+function edBuildThreadPair(){
+ const val=id=>Number($(id).value),D=val('edThreadNeckD'),NH=val('edThreadNeckH'),CH=val('edThreadCapH'),pitch=val('edThreadPitch'),th=val('edThreadHeight'),clear=val('edThreadClearance'),wall=val('edThreadWall'),type=$('edClosureType').value,msg=$('edThreadMsg');
+ const vals=[D,NH,CH,clear,wall];if(vals.some(v=>!Number.isFinite(v))||D<8||D>40||NH<6||NH>35||CH<8||CH>40||clear<.1||clear>.8||wall<1||wall>3.5||(type!=='pressure'&&(!Number.isFinite(pitch)||!Number.isFinite(th)||pitch<.8||pitch>4||th<.3||th>1.5))){msg.textContent='Revise os valores: há medidas fora dos limites permitidos.';return}
+ const f2=v=>(+v).toFixed(2).replace('.',','),G=THREE,neckR=D/2,neckWall=Math.min(1.5,Math.max(.8,D*.055),neckR-1),pressure=type==='pressure',thread= !pressure,threadBoreR=neckR+th+clear,boreR=thread?threadBoreR:neckR+clear,capOuterR=boreR+wall,capTop=Math.max(1.2,Math.min(3,wall*.9)),base=ED.items.length?Math.max(...ED.items.map(it=>edBox(it).max.x))+capOuterR+8:0;
+ const torus=(radius,t,material,y)=>{const g=new G.TorusGeometry(radius,t,12,96);g.rotateX(Math.PI/2);const m=new G.Mesh(g,material);m.position.y=y;m.castShadow=true;return m};
+ const neck=new G.Group(),cap=new G.Group(),neckMat=new G.MeshStandardMaterial({color:0xd7d2c8,roughness:.48}),threadMat=new G.MeshStandardMaterial({color:0xc9a45b,metalness:.55,roughness:.32}),rubber=new G.MeshStandardMaterial({color:0x252525,roughness:.9});
+ const ng=new G.LatheGeometry([[Math.max(1,neckR-neckWall),0],[neckR,0],[neckR,NH],[Math.max(1,neckR-neckWall),NH],[Math.max(1,neckR-neckWall),0]].map(v=>new G.Vector2(v[0],v[1])),96),nm=new G.Mesh(ng,neckMat);nm.castShadow=true;neck.add(nm);
+ const profile=[[boreR,0],[capOuterR,0],[capOuterR,CH],[0,CH],[0,CH-capTop],[boreR,CH-capTop],[boreR,0]],cg=new G.LatheGeometry(profile.map(v=>new G.Vector2(v[0],v[1])),96),cm=new G.Mesh(cg,capMaterial('ouro'));cm.castShadow=true;cap.add(cm);
+ let capStart=0,report='';
+ if(pressure){
+  const beadH=clear*.75,lipH=clear*.4,interference=beadH+lipH-clear;
+  neck.add(torus(neckR+beadH/2,beadH/2,threadMat,NH-2.2));
+  capStart=NH-CH+2;
+  cap.add(torus(boreR-lipH/2,lipH/2,capMaterial('ouro'),CH-4.2));
+  report='Folga do corpo: '+f2(clear)+' mm · interferência geométrica nominal do ressalto: '+f2(interference)+' mm. Flexibilidade do material não simulada.';
+  msg.textContent='Encaixe por pressão criado. '+report;
+ }else{
+  const span=Math.min(NH-3,CH-3);if(span<pitch*1.5){msg.textContent='A altura útil é curta para esta rosca. Aumente o gargalo/tampa ou reduza o passo.';return}
+  if(2*th+clear>=D*.22){msg.textContent='O filete está grande em relação ao gargalo. Reduza a altura do filete.';return}
+  const maleCrest=neckR+th,femaleRoot=boreR,femaleCrest=boreR-th,crestToRoot=femaleRoot-maleCrest,rootToCrest=femaleCrest-neckR;
+  if(Math.abs(crestToRoot-clear)>.001||Math.abs(rootToCrest-clear)>.001||wall<1){msg.textContent='Falha na verificação dimensional da rosca. Nenhuma peça foi criada.';return}
+  const steps=Math.max(96,Math.ceil(span/pitch*64)),helix=(radius,y0)=>{const pts=[];for(let i=0;i<=steps;i++){const q=i/steps,y=y0+span*q,ang=2*Math.PI*span*q/pitch;pts.push(new G.Vector3(Math.cos(ang)*radius,y,Math.sin(ang)*radius))}return new G.TubeGeometry(new G.CatmullRomCurve3(pts),steps,th/2,10,false)};
+  const male=new G.Mesh(helix(neckR+th/2,NH-span-2),threadMat);male.castShadow=true;neck.add(male);
+  const female=new G.Mesh(helix(boreR-th/2,1),capMaterial('ouro'));female.castShadow=true;cap.add(female);capStart=NH-span-3;
+  report='Folga radial teórica nos flancos: '+f2(clear)+' mm · parede nominal da tampa: '+f2(wall)+' mm.';
+  msg.textContent='Par roscado criado. '+report;
+  if(type==='threadSeal'){const ring=new G.Group();ring.add(torus(neckR+.45,.65,rubber,0));edAdd(ring,'Anel O-ring (referência)',{at:[base,NH-.7,0],mat:'original'});msg.textContent+=' O-ring visual separado adicionado; canal, compressão e vedação não são calculados.'}
+ }
+ edAdd(neck,pressure?'Gargalo para pressão':'Gargalo roscado',{at:[base,0,0],mat:'original'});
+ edAdd(cap,pressure?'Tampa de pressão':'Tampa roscada',{at:[base,capStart,0],mat:'original'});
+ msg.textContent+=' Peças separadas para inspeção. Validação de impressão, resistência e montagem física ainda necessária.';
+ edView();edQueueAutoSave();
+}
+function edSel(i){ED.sel=i;edUI();edView();edQueueAutoSave()}
+function edDeleteItem(i){if(!Number.isInteger(i)||i<0||i>=ED.items.length)return;const it=ED.items.splice(i,1)[0];if(it.root.parent)it.root.parent.remove(it.root);if(ED.sel===i)ED.sel=Math.min(i,ED.items.length-1);else if(ED.sel>i)ED.sel--;edUI();edView();edQueueAutoSave()}
+function edScene(){const g=new THREE.Group();for(const it of ED.items){if(it.root.visible===false)continue;edApply(it);const c=it.root.clone(true);c.userData.part=it.name;g.add(c)}return g}
+function edUI(){const L=$('edList');if(!L)return;
+ // Atualiza a lista no lugar quando o numero de pecas nao muda: destruir e
+ // recriar os botoes a cada edicao engolia o primeiro clique apos editar um
+ // campo (o change do blur recriava o botao entre mousedown e mouseup).
+ const rows=[...L.children].filter(r=>r.querySelector&&r.querySelector('[data-edvis]'));
+ if(!ED.items.length||rows.length!==ED.items.length){L.textContent='';
+  if(!ED.items.length){const empty=document.createElement('span');empty.className='sub';empty.textContent='Nenhuma peça ainda.';L.append(empty)}
+  ED.items.forEach((it,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:6px;min-width:0';const b=document.createElement('button');b.type='button';b.className='btn sec';b.style.cssText='flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';b.dataset.i=i;const vis=document.createElement('button');vis.type='button';vis.className='btn sec';vis.style.cssText='min-height:40px;padding:0 10px';vis.dataset.edvis=i;const del=document.createElement('button');del.type='button';del.className='btn sec';del.style.cssText='min-height:40px;padding:0 10px';del.textContent='Excluir';del.dataset.eddel=i;row.append(b,vis,del);L.append(row)})}
+ ED.items.forEach((it,i)=>{const row=L.children[i];if(!row)return;const b=row.querySelector('[data-i]'),vis=row.querySelector('[data-edvis]'),del=row.querySelector('[data-eddel]');const hidden=it.root.visible===false;
+  if(b){b.textContent=it.name;b.setAttribute('aria-pressed',i===ED.sel)}
+  if(vis){vis.textContent=hidden?'Exibir':'Ocultar';vis.setAttribute('aria-pressed',hidden);vis.setAttribute('aria-label',(hidden?'Exibir ':'Ocultar ')+it.name)}
+  if(del)del.setAttribute('aria-label','Excluir '+it.name)});
  const it=ED.items[ED.sel];$('edProps').hidden=!it;if(!it)return;$('edNome').value=it.name;['x','y','z'].forEach((a,k)=>{$('edP'+a).value=+it.p[k].toFixed(2);$('edR'+a).value=+it.r[k].toFixed(1);$('edS'+a).value=+it.s[k].toFixed(1)});$('edMat').value=it.mat;$('edCor').value=it.cor;
  const bb=edBox(it),sz=bb.isEmpty()?new THREE.Vector3():bb.getSize(new THREE.Vector3());$('edSize').textContent=`Tamanho: ${fmt(sz.x)} × ${fmt(sz.z)} × ${fmt(sz.y)} mm (largura × profundidade × altura) · ${it.p[1]>.05?'flutuando '+fmt(it.p[1])+' mm acima da mesa':'apoiada na mesa'}`}
-async function edImport(files){const m=$('edMsg');await loadLib('three');for(const file of files){const ext=(file.name.split('.').pop()||'').toLowerCase();try{let obj;
+async function edImport(files){const m=$('edMsg');await loadLib('three');for(const file of files){const ext=(file.name.split('.').pop()||'').toLowerCase();try{if(ext==='json'){if(file.size>25*1024*1024)throw new Error('Arquivo maior que 25 MB. Exporte a cena de novo ou reduza as peças antes de importar.');const rec=JSON.parse(await file.text());const n=await edRestoreRecord(rec);await edDbPut(edSceneRecord(ED_AUTO,'Recuperação automática'));m.textContent=`Cena JSON “${rec.name||file.name}” importada: ${n} peça(s).`;continue}let obj;
   if(ext==='stl'){await loadJS(EX3+'loaders/STLLoader.js');const g=new THREE.STLLoader().parse(await file.arrayBuffer());g.computeVertexNormals();obj=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xbfc4c9,roughness:.55,metalness:.1}))}
   else if(ext==='obj'){await loadJS(EX3+'loaders/OBJLoader.js');obj=new THREE.OBJLoader().parse(await file.text());obj.traverse(q=>{if(q.isMesh&&(!q.material||q.material.type==='MeshPhongMaterial'))q.material=new THREE.MeshStandardMaterial({color:q.material&&q.material.color?q.material.color:0xbfc4c9,roughness:.55})})}
   else if(ext==='glb'||ext==='gltf'){await loadJS(EX3+'loaders/GLTFLoader.js');const data=ext==='glb'?await file.arrayBuffer():await file.text();obj=await new Promise((ok,no)=>new THREE.GLTFLoader().parse(data,'',g=>ok(g.scene),no))}
-  else{m.textContent=`“${file.name}”: use .glb, .gltf, .obj ou .stl.`;continue}
+  else{m.textContent=`“${file.name}”: use .glb, .gltf, .obj, .stl ou cena .henry3d.json.`;continue}
   obj.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(obj);if(bb.isEmpty())throw 0;const sz=bb.getSize(new THREE.Vector3()),mx=Math.max(sz.x,sz.y,sz.z);let note='';
   if(ext!=='stl'&&mx<=2){obj.scale.multiplyScalar(1000);note=' (estava em metros: convertido para mm)'}
   let tris=0;obj.traverse(q=>{if(q.isMesh)tris+=(q.geometry.index?q.geometry.index.count:q.geometry.attributes.position.count)/3});
-  edAdd(obj,file.name.replace(/\.[^.]+$/,'').slice(0,40));m.textContent=`“${file.name}” aberto${note}: ${Math.round(tris).toLocaleString('pt-BR')} triângulos.`}catch(e){m.textContent=`Não consegui ler “${file.name}”. Exporte de novo como .glb ou .stl.`}}
+  edAdd(obj,file.name.replace(/\.[^.]+$/,'').slice(0,40));m.textContent=`“${file.name}” aberto${note}: ${Math.round(tris).toLocaleString('pt-BR')} triângulos.`}catch(e){m.textContent=`Não consegui ler “${file.name}”.`+(e&&e.message?' '+e.message:' Exporte de novo como .glb ou .stl.')}}
  if(VIEW!=='ed3')$('tabs').querySelector('[data-v="ed3"]').click()}
 async function edAddPrim(k){await loadLib('three');const o=new THREE.Mesh(edPrimGeo(k),new THREE.MeshStandardMaterial({color:0xd8d2c8,roughness:.6}));edAdd(o,EDPRIM[k],{mat:'perolado'})}
 async function edAddCap(){await loadLib('three');const C=capS(),g=buildCap();edAdd(g,C.forma==='animal'?'Tampa '+((ANIMAIS[C.an]||{}).n||''):'Tampa '+(CAPFORM[C.forma]||''))}
-function edSet(f){const it=ED.items[ED.sel];if(!it)return;f(it);edApply(it);edUI();edView()}
+function edSet(f){const it=ED.items[ED.sel];if(!it)return;f(it);edApply(it);edUI();edView();edQueueAutoSave()}
 (function edWire(){if(!$('edCard'))return;
  $('edFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)edImport(f)});
+ $('edMakeThread').addEventListener('click',()=>edBuildThreadPair());
+ $('edThreadPreset').addEventListener('change',e=>{const p=e.target.value,sets={m18x2:[18,2],m20x2:[20,2],m24x3:[24,3]};if(sets[p]){$('edThreadNeckD').value=sets[p][0];$('edThreadPitch').value=sets[p][1];$('edClosureType').value='thread';$('edThreadMsg').textContent='Dimensões nominais de referência carregadas; perfil industrial não certificado.'}});
+ $('edClosureType').addEventListener('change',e=>{const p=e.target.value,pressure=p==='pressure';$('edThreadPitch').disabled=pressure;$('edThreadHeight').disabled=pressure;$('edThreadPreset').disabled=pressure;$('edMakeThread').textContent=pressure?'Gerar gargalo + tampa de pressão':p==='threadSeal'?'Gerar rosca + O-ring':'Gerar gargalo + tampa roscada'});
+ $('edSceneSave').addEventListener('click',edSaveNamed);
+ $('edExportJson').addEventListener('click',edExportJson);
+ $('edSaved').addEventListener('click',e=>{const b=e.target.closest('[data-edact]');if(!b)return;if(b.dataset.edact==='open')edOpenSaved(b.dataset.id);else if(b.dataset.edact==='delete'){if(!confirm('Excluir esta cena 3D salva?'))return;edDbDelete(b.dataset.id).then(edRenderSaved).catch(()=>{$('edPersistMsg').textContent='Não foi possível excluir a cena.'})}});
  $('edPrim').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)edAddPrim(b.dataset.p)});$('edAddCap').addEventListener('click',edAddCap);
- $('edList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)edSel(+b.dataset.i)});
+ $('edList').addEventListener('click',e=>{const vis=e.target.closest('[data-edvis]');if(vis){const i=+vis.dataset.edvis,it=ED.items[i];if(it){it.root.visible=it.root.visible===false?true:false;edUI();edView();edQueueAutoSave()}return}const del=e.target.closest('[data-eddel]');if(del){edDeleteItem(+del.dataset.eddel);return}const b=e.target.closest('[data-i]');if(b)edSel(+b.dataset.i)});
  $('edNome').addEventListener('change',e=>edSet(it=>it.name=e.target.value.trim().slice(0,40)||it.name));
  ['x','y','z'].forEach((a,k)=>{$('edP'+a).addEventListener('change',e=>edSet(it=>it.p[k]=+e.target.value||0));$('edR'+a).addEventListener('change',e=>edSet(it=>it.r[k]=+e.target.value||0));
   $('edS'+a).addEventListener('change',e=>edSet(it=>{const v=Math.max(1,+e.target.value||100);if($('edUni').checked){const f=v/(it.s[k]||100);it.s=it.s.map(x=>x*f)}else it.s[k]=v}))});
  $('edMat').addEventListener('change',e=>edSet(it=>it.mat=e.target.value));$('edCor').addEventListener('input',e=>edSet(it=>{it.cor=e.target.value;if(it.mat==='original')it.mat='brilho'}));
- $('edDup').addEventListener('click',()=>{const it=ED.items[ED.sel];if(!it)return;const c=it.root.children[0].clone(true);c.traverse(q=>{if(q.isMesh&&q.userData.mat0)q.material=q.userData.mat0});const n=edAdd(c,it.name+' (cópia)',{s:it.s,r:it.r,mat:it.mat,cor:it.cor});n.root.children[0].position.copy(it.root.children[0].position);edView()});
- $('edDel').addEventListener('click',()=>{if(ED.sel<0)return;const it=ED.items.splice(ED.sel,1)[0];it.root.parent&&it.root.parent.remove(it.root);ED.sel=Math.min(ED.sel,ED.items.length-1);edUI();edView()});
+ $('edDup').addEventListener('click',()=>{const it=ED.items[ED.sel];if(!it)return;const c=it.root.children[0].clone(true);c.traverse(q=>{if(q.isMesh&&q.userData.mat0)q.material=q.userData.mat0});const n=edAdd(c,it.name+' (cópia)',{s:it.s,r:it.r,mat:it.mat,cor:it.cor});n.root.children[0].position.copy(it.root.children[0].position);edView();edQueueAutoSave()});
+ $('edDel').addEventListener('click',()=>edDeleteItem(ED.sel));
  $('edChao').addEventListener('click',()=>edSet(it=>{const bb=edBox(it);if(!bb.isEmpty())it.p[1]-=bb.min.y}));
  $('edCentro').addEventListener('click',()=>edSet(it=>{it.p[0]=0;it.p[2]=0}));
  $('edX').addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const m=$('edMsg');if(!ED.items.length){m.textContent='Adicione ao menos uma peça.';return}
@@ -2939,8 +3018,26 @@ function edSet(f){const it=ED.items[ED.sel];if(!it)return;f(it);edApply(it);edUI
  $('edCheck').addEventListener('click',()=>{const m=$('edMsg');if(!ED.items.length){m.textContent='Adicione ao menos uma peça.';return}m.textContent=P3.txt(P3.report(edScene()))});
  let dn=null;$('c3').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});
  $('c3').addEventListener('pointerup',e=>{if(VIEW!=='ed3'||!dn||!R3||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const r=$('c3').getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,R3.cam);
-  const hit=rc.intersectObjects(ED.items.map(i=>i.root),true)[0];if(!hit)return;const i=ED.items.findIndex(it=>{for(let q=hit.object;q;q=q.parent)if(q===it.root)return true;return false});if(i>=0&&i!==ED.sel)edSel(i)});
- edUI()})();
+  const hit=rc.intersectObjects(ED.items.filter(i=>i.root.visible!==false).map(i=>i.root),true)[0];if(!hit)return;const i=ED.items.findIndex(it=>{for(let q=hit.object;q;q=q.parent)if(q===it.root)return true;return false});if(i>=0&&i!==ED.sel)edSel(i)});
+ edUI();setTimeout(edInitPersistence,0)})();
+
+
+// ===== Persistência local do Editor 3D (schema versionado) =====
+const ED_DB='henry_atelie_3d',ED_DB_VER=1,ED_AUTO='__autosave__';
+let ED_LOADING=false,ED_SAVE_TIMER=0,ED_DB_PROMISE=null;
+function edDb(){if(!('indexedDB' in window))return Promise.reject(new Error('Este navegador não oferece IndexedDB.'));if(ED_DB_PROMISE)return ED_DB_PROMISE;ED_DB_PROMISE=new Promise((resolve,reject)=>{const q=indexedDB.open(ED_DB,ED_DB_VER);q.onupgradeneeded=()=>{const db=q.result;if(!db.objectStoreNames.contains('scenes'))db.createObjectStore('scenes',{keyPath:'id'})};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error||new Error('Falha ao abrir armazenamento 3D.'))});return ED_DB_PROMISE}
+async function edDbPut(record){const db=await edDb();return new Promise((resolve,reject)=>{const tx=db.transaction('scenes','readwrite');tx.objectStore('scenes').put(record);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Falha ao gravar cena.'));tx.onabort=()=>reject(tx.error||new Error('Gravação cancelada.'))})}
+async function edDbAll(){const db=await edDb();return new Promise((resolve,reject)=>{const q=db.transaction('scenes','readonly').objectStore('scenes').getAll();q.onsuccess=()=>resolve(Array.isArray(q.result)?q.result:[]);q.onerror=()=>reject(q.error||new Error('Falha ao listar cenas.'))})}
+async function edDbDelete(id){const db=await edDb();return new Promise((resolve,reject)=>{const tx=db.transaction('scenes','readwrite');tx.objectStore('scenes').delete(id);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Falha ao excluir cena.'))})}
+function edSceneRecord(id,name){const items=ED.items.map(it=>{const mats=[];it.root.traverse(q=>{if(q.isMesh){mats.push([q,q.material,q.userData.mat0]);if(q.userData.mat0)q.material=q.userData.mat0;delete q.userData.mat0}});let root;try{it.root.updateMatrixWorld(true);root=JSON.parse(JSON.stringify(it.root.toJSON()))}finally{for(const [q,material,mat0] of mats){q.material=material;if(mat0)q.userData.mat0=mat0}}return{id:it.id,name:String(it.name||'Peça').slice(0,40),visible:it.root.visible!==false,p:it.p.slice(),r:it.r.slice(),s:it.s.slice(),mat:it.mat||'original',cor:/^#[0-9a-f]{6}$/i.test(it.cor||'')?it.cor:'#c9a227',root}});return{schema:'henry-atelier-3d-scene',version:1,id,name:String(name||'Cena 3D').slice(0,60),updatedAt:Date.now(),items,sel:Number.isInteger(ED.sel)?ED.sel:-1,seq:ED.seq||items.length}}
+function edValidVector(v,def,min,max){return Array.isArray(v)&&v.length===3&&v.every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max)?v.slice():def.slice()}
+async function edRestoreRecord(rec){if(!rec||rec.schema!=='henry-atelier-3d-scene'||rec.version!==1||!Array.isArray(rec.items)||rec.items.length>200)throw new Error('Arquivo de cena incompatível ou inválido.');await loadLib('three');const loader=new THREE.ObjectLoader(),items=[];for(const raw of rec.items){if(!raw||!raw.root||typeof raw.name!=='string')continue;const root=loader.parse(raw.root);if(!root||!root.isObject3D)continue;root.visible=raw.visible!==false;root.traverse(q=>{if(q.isMesh)q.userData.mat0=q.material});items.push({id:Number.isSafeInteger(raw.id)?raw.id:items.length+1,name:raw.name.slice(0,40),root,p:edValidVector(raw.p,[0,0,0],-100000,100000),r:edValidVector(raw.r,[0,0,0],-36000,36000),s:edValidVector(raw.s,[100,100,100],1,100000),mat:typeof raw.mat==='string'?raw.mat:'original',cor:/^#[0-9a-f]{6}$/i.test(raw.cor||'')?raw.cor:'#c9a227'})}ED_LOADING=true;try{for(const it of ED.items)if(it.root.parent)it.root.parent.remove(it.root);ED.items=items;ED.seq=Math.max(Number(rec.seq)||0,...items.map(x=>x.id||0));ED.sel=items.length?Math.max(0,Math.min(items.length-1,Number(rec.sel)||0)):-1;for(const it of ED.items){it._mk='';edApply(it)}edUI();edView()}finally{ED_LOADING=false}return items.length}
+function edQueueAutoSave(){if(ED_LOADING)return;clearTimeout(ED_SAVE_TIMER);ED_SAVE_TIMER=setTimeout(async()=>{try{await edDbPut(edSceneRecord(ED_AUTO,'Recuperação automática'));const m=$('edPersistMsg');if(m)m.textContent='Cena salva automaticamente neste aparelho.'}catch(e){const m=$('edPersistMsg');if(m)m.textContent='Não foi possível salvar automaticamente. Exporte a cena 3D para não perder o trabalho.'}},650)}
+async function edSaveNamed(){const name=($('edSceneName').value||'').trim().slice(0,60);if(!name){$('edPersistMsg').textContent='Digite um nome para salvar a cena.';return}try{const id='scene_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);await edDbPut(edSceneRecord(id,name));await edDbPut(edSceneRecord(ED_AUTO,'Recuperação automática'));$('edSceneName').value='';$('edPersistMsg').textContent='Cena “'+name+'” salva neste aparelho.';await edRenderSaved()}catch(e){$('edPersistMsg').textContent='Falha ao salvar a cena: '+String(e&&e.message||'armazenamento indisponível').slice(0,160)+'.'}}
+async function edRenderSaved(){const box=$('edSaved');if(!box)return;try{const list=(await edDbAll()).filter(x=>x.id!==ED_AUTO).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));box.textContent='';if(!list.length){const p=document.createElement('p');p.className='sub';p.textContent='Nenhuma cena nomeada salva ainda.';box.append(p);return}for(const rec of list){const row=document.createElement('div');row.className='pitem';const name=document.createElement('span');name.textContent=rec.name||'Cena 3D';const date=document.createElement('small');date.textContent=new Date(rec.updatedAt||Date.now()).toLocaleDateString('pt-BR');const open=document.createElement('button');open.type='button';open.className='btn sec';open.textContent='Abrir';open.dataset.edact='open';open.dataset.id=rec.id;const del=document.createElement('button');del.type='button';del.className='btn sec';del.textContent='Excluir';del.dataset.edact='delete';del.dataset.id=rec.id;row.append(name,date,open,del);box.append(row)}}catch(e){box.textContent='Não foi possível listar as cenas salvas.'}}
+async function edExportJson(){const m=$('edMsg');if(!ED.items.length){m.textContent='Adicione ao menos uma peça antes de exportar a cena.';return}try{m.textContent='Preparando cena JSON…';const base=($('edSceneName').value||'Cena 3D Henry Ateliê').trim().slice(0,60)||'Cena 3D Henry Ateliê';const rec=edSceneRecord('export_'+Date.now(),base);const data=new Blob([JSON.stringify(rec,null,2)],{type:'application/json'});const filename=(base.toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-|-$/g,'')||'cena-3d')+'.henry3d.json';await saveOut(dl,{filename,data});m.textContent='Cena exportada em JSON. Guarde o arquivo para importar em outro aparelho.'}catch(e){m.textContent='Falha ao exportar cena JSON: '+(e&&e.message||'erro desconhecido')+'.'}}
+async function edInitPersistence(){const card=$('edCard');if(card)card.style.pointerEvents='none';try{const list=await edDbAll(),auto=list.find(x=>x.id===ED_AUTO);if(auto){const n=await edRestoreRecord(auto);$('edPersistMsg').textContent='Última cena recuperada automaticamente ('+n+' peça'+(n===1?'':'s')+').'}await edRenderSaved()}catch(e){$('edPersistMsg').textContent='Salvamento local indisponível neste navegador: '+(e&&e.message||'erro desconhecido')+'.'}finally{if(card)card.style.pointerEvents=''}}
+async function edOpenSaved(id){try{const rec=(await edDbAll()).find(x=>x.id===id);if(!rec)return;$('edPersistMsg').textContent='Abrindo cena…';const n=await edRestoreRecord(rec);await edDbPut(edSceneRecord(ED_AUTO,'Recuperação automática'));$('edPersistMsg').textContent='Cena “'+rec.name+'” aberta ('+n+' peça'+(n===1?'':'s')+').'}catch(e){$('edPersistMsg').textContent='Não foi possível abrir a cena: '+(e&&e.message||'erro desconhecido')+'.'}}
 
 // ===== Molde de fundição em 2 partes para a tampa de animal =====
 const MOLDDEF={esp:6,pino:true,canal:5,resp:2,chaves:true,folga:.25,vox:.7,ver:'aberto',expl:60};
@@ -3127,14 +3224,14 @@ function f3Auto(){const f=botFit(),r1=v=>Math.round(v)/10;S.labH=r1(f.maxH*.8);S
 $('f3Fit').onclick=()=>{const f=botFit(),r1=v=>Math.round(v)/10;S.labH=r1(f.maxH*.8);S.labW=r1(Math.min(f.maxW*.92,f.round?f.circ*.45:f.maxW*.92));sync();upd(false);msg.textContent=`Rótulo ajustado para ${fmt(S.labW)} × ${fmt(S.labH)} cm.`};
 // ---------- Rótulo inteligente: presets por categoria e geometria do recipiente ----------
 const SMART_MODELS={
- perfume:['retangular','facetado','quadrado','redondo','oval','gota','cilindro'],
+ perfume:['retangular','facetado','quadrado','arco','redondo','oval','gota','cilindro'],
  splash:['splash','splash_cil','splash_bomba'],
- vela:['pote','ambar','lata','copo'],
- sabonete:['sabonete'],
+ vela:['pote','ambar','lata','copo','vela_pilar'],
+ sabonete:['sabonete','sab_liquido'],
  difusor:['difusor','ambar','cilindro'],
- creme:['ambar','pote']
+ creme:['pote_creme','ambar','pote']
 };
-const SMART_LABELS={perfume:'PERFUME',splash:'BODY SPLASH',vela:'VELA AROMÁTICA',sabonete:'SABONETE ARTESANAL',difusor:'DIFUSOR DE AMBIENTE',creme:'HIDRATANTE'};
+const SMART_LABELS={perfume:'EAU DE PARFUM',splash:'BODY SPLASH',vela:'VELA AROMÁTICA',sabonete:'SABONETE ARTESANAL',difusor:'DIFUSOR DE AMBIENTE',creme:'HIDRATANTE'};
 function smartFillModels(){
  const cat=$('slProduct').value,sel=$('slBottle');sel.innerHTML='';
  for(const k of SMART_MODELS[cat]){if(!BOT[k])continue;const o=document.createElement('option');o.value=k;o.textContent=BOT[k].n;sel.append(o)}
@@ -3149,15 +3246,20 @@ function smartFillSizes(){
 function smartApply(){
  const cat=$('slProduct').value,k=$('slBottle').value,arr=BSZ[k]||[],idx=$('slSize').value;
  if(!BOT[k])return;
+ const prevCat=S.cat;
  S.cat=({difusor:'splash',creme:'sabonete'})[cat]||cat;S.botK=k;S.f3Mode='modelo';
  if(idx!=='custom'&&arr[+idx]){const z=arr[+idx];S.bH=z[1];S.bW=z[2];S.bD=z[3];S.vol=z[0].toUpperCase()}
  // Atualiza o texto/tipo sem apagar o nome da fragrância que o usuário já digitou.
- S.type=SMART_LABELS[cat]||S.type;
+ S.type=SMART_LABELS[cat]||S.type;S.l2=S.type;
+ // Trocar de categoria pelo rótulo precisa valer para a caixa também, igual ao botão de categoria:
+ // redesenha os tamanhos e escolhe o tamanho da caixa que combina com o volume (ou o padrão).
+ if(prevCat!==S.cat){drawSizes();const vi=CATS[S.cat].sizes.findIndex(p=>p.vol===S.vol);pickSize(vi>=0?vi:CATS[S.cat].def);
+  if(idx!=='custom'&&arr[+idx])S.vol=arr[+idx][0].toUpperCase()}
  const f=botFit(),r1=v=>Math.round(v)/10;
  S.labH=Math.max(1.5,r1(f.maxH*.78));
  S.labW=Math.max(1.5,r1(Math.min(f.maxW*.88,f.round?f.circ*.42:f.maxW*.88)));
  S.labOn=true;S.f3PhotoLab=false;
- sync();upd(false);
+ sync();upd(false,prevCat!==S.cat);
  $('slStatus').textContent=`Sugestão: ${fmt(S.labW)} × ${fmt(S.labH)} cm · confira as medidas reais antes de imprimir.`;
  $('labMsg').textContent=`Rótulo inteligente aplicado: ${fmt(S.labW)} × ${fmt(S.labH)} cm para ${BOT[k].n.toLowerCase()}.`;
 }
@@ -3605,7 +3707,7 @@ document.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',wi
  .groups{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
  .gsteps,.gtools{min-width:0;max-width:100%;flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
  .gsteps button,.gtools button{flex:none;scroll-snap-align:start}
- .gsteps button{min-height:40px;padding:0 12px;font-size:13px}.gtools button{min-height:34px!important;padding:0 10px!important;font-size:12.5px!important}
+ .gsteps button{min-height:40px;padding:0 12px;font-size:13px}.gtools button{min-height:40px!important;padding:0 10px!important;font-size:12.5px!important}
  .gsteps{mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
  .gtools{mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
  /* digitando: tela livre para o campo (sem menu nem prévia presos no topo) */
@@ -3631,10 +3733,10 @@ document.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',wi
 </style>
 <style>.rlEdit{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 12px;background:var(--card)}.rlIc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.rlIc button{display:grid;justify-items:center;gap:2px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px 2px;cursor:pointer;font:500 11px Inter,sans-serif;color:var(--mut)}.rlIc button[aria-pressed=true]{outline:2px solid var(--acc);color:var(--ink)}.rlIc canvas{width:36px;height:36px}</style>
 <script>(()=>{const go=()=>{const h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir'),pj=h.get('projeto'),md=h.get('modelo');if(!ir&&!pj&&!md)return;
- if(md&&window.__HA&&__HA.libApply){try{__HA.libApply(md)}catch(e){}const b=document.querySelector('#groups [data-g="pers"]');if(b)b.click()}const w=document.getElementById('welcome');if(w)w.hidden=true;
+ if(md&&window.__HA_LIB_APPLY){try{__HA_LIB_APPLY(md)}catch(e){}const b=document.querySelector('#groups [data-g="pers"]');if(b)b.click()}const w=document.getElementById('welcome');if(w)w.hidden=true;
  if(ir){const b=document.querySelector('#groups [data-g="'+ir+'"]');if(b){b.click();setTimeout(()=>b.scrollIntoView({block:'nearest',inline:'center'}),60)}}
  if(pj){const p=document.querySelector('#groups [data-g="proj"]');if(p)p.click();try{const L=JSON.parse(localStorage.getItem('atelie_projetos_v1')||'[]'),i=L.findIndex(x=>x.id===pj);if(i>=0){const it=document.querySelectorAll('#plist .pitem')[i];const o=it&&[...it.querySelectorAll('button')].find(x=>x.textContent==='Abrir');if(o)o.click()}}catch(e){}}
- history.replaceState(null,'',location.pathname)};const t=setInterval(()=>{if(window.__HA){clearInterval(t);setTimeout(go,400)}},100);addEventListener('hashchange',go)})()</script>
+ history.replaceState(null,'',location.pathname)};const t=setInterval(()=>{if(window.__HA_READY){clearInterval(t);setTimeout(go,400)}},100);addEventListener('hashchange',go)})()</script>
 <script>(()=>{const PG=[["criar", "Criar embalagem", "Crie a sua embalagem", "Monte a caixa em 6 passos, veja montada e imprima o molde em tamanho real.", ["caixa", "pers", "textos", "extras", "rot", "imprimir", "monte"], "caixa"], ["biblioteca", "Biblioteca", "Biblioteca de modelos", "Escolha um modelo pronto e personalize com a sua marca.", ["lib"], "lib"], ["rotulos", "Rótulos e tags", "Rótulos e tags", "Crie o rótulo do frasco e a tag de presente, e teste no frasco 3D.", ["rot"], "rot"], ["tampas", "Cap Designer 3D", "Cap Designer 3D", "Tampas de frasco com geometria real, prontas para exportar em 3D.", ["cap"], "cap"], ["animais", "Coleção Animal", "Coleção Animal", "Esculturas realistas de animais para tampas e decoração.", ["animal"], "animal"], ["editor-3d", "Editor 3D", "Editor 3D", "Importe, combine, confira e exporte modelos 3D.", ["ed3d"], "ed3d"], ["molde", "Molde de fundição", "Molde de fundição", "Molde bipartido da tampa, com canal de entrada e respiros.", ["molde"], "molde"], ["conferir", "Conferir arquivo", "Conferir arquivo", "Confira medidas, sangria e cores antes de mandar para a gráfica.", ["arq"], "arq"], ["projetos", "Meus projetos", "Meus projetos", "Os projetos salvos neste aparelho.", ["proj"], "proj"], ["como-montar", "Como montar", "Como montar", "O passo a passo da sua caixa, do corte à colagem.", ["tut"], "tut"]],clean=()=>location.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,''),find=k=>PG.find(p=>p[0]===k);
  const pageOf=g=>(PG.find(p=>p[4].includes(g))||PG[0])[0],firstOf=g=>(PG.find(p=>p[4].includes(g))||PG[0])[5];let cur=find(clean());
  if(!cur){document.documentElement.classList.remove('pmLoad');const h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir');if(ir&&PG.some(p=>p[4].includes(ir))){location.replace('/'+pageOf(ir)+(ir!==firstOf(ir)?'#ir='+ir:''))}return}
@@ -3651,7 +3753,7 @@ document.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',wi
  side.addEventListener('click',e=>{const a=e.target.closest('a[data-p]');if(!a||!a.dataset.p||e.ctrlKey||e.metaKey||e.shiftKey||!og)return;e.preventDefault();if(a.dataset.p!==cur[0])go(a.dataset.p,null,true)});
  addEventListener('popstate',()=>{const p=find(clean());if(p&&og)go(p[0],null,false);else location.reload()});
  deco();
- const t=setInterval(()=>{if(!window.__HA||typeof showGroup!=='function')return;clearInterval(t);og=showGroup;
+ const t=setInterval(()=>{if(!window.__HA_READY||typeof showGroup!=='function')return;clearInterval(t);og=showGroup;
   const h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir'),pj=h.get('projeto'),md=h.get('modelo'),G=cur[4],g0=md&&G.includes('pers')?'pers':ir&&G.includes(ir)?ir:cur[5];
   setTimeout(()=>{show(g0);document.documentElement.classList.remove('pmLoad');if(location.hash&&!pj&&!md)history.replaceState(null,'',location.pathname)},300)},50);
  setTimeout(()=>document.documentElement.classList.remove('pmLoad'),6000)})()</script>

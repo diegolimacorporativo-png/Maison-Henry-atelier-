@@ -1,18 +1,19 @@
 # Refinamento 5: primeiros módulos separados (carregador, geometria e vetor)
 import re, urllib.request, math
 from playwright.sync_api import sync_playwright
-URL='http://localhost:8765/'
+BASE='http://localhost:8765/'
+URL=BASE+'atelie.html'
 R=[]
 def ok(n,c,i=''):
     R.append((n,bool(c)));print(('PASSOU ' if c else 'FALHOU ')+n+(' — '+str(i) if i!='' else ''))
 html=urllib.request.urlopen(URL).read().decode()
 mods=re.findall(r'<script src="(js/[^"]+)"></script>',html)
-ok('index.html carrega os 3 módulos locais antes do código principal',mods==['js/carregador.js','js/geometria-util.js','js/vetor-util.js'] and html.index(mods[-1])<html.index('VMODE=0'),mods)
+ok('atelie.html carrega os 3 módulos locais antes do código principal',mods==['js/carregador.js','js/geometria-util.js','js/vetor-util.js'] and html.index(mods[-1])<html.index('VMODE=0'),mods)
 for m in mods:
-    src=urllib.request.urlopen(URL+m).read().decode()
+    src=urllib.request.urlopen(BASE+m).read().decode()
     ok(f'{m}: arquivo publicado e sem dependência do estado da aplicação',len(src)>100 and not re.search(r'\bS\.[a-zA-Z]',src) and 'document.getElementById' not in src)
 for name in ['offsetConvex','ar','segs','circPoly','isConvexP','vcol','vecBounds','loadLib','loadJS']:
-    ok(f'Função {name} saiu do index.html',not re.search(r'(function '+name+r'\(|const '+name+r'=)',html))
+    ok(f'Função {name} saiu do atelie.html',not re.search(r'(function '+name+r'\(|const '+name+r'=)',html))
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(URL);pg.wait_for_function('window.__HA')

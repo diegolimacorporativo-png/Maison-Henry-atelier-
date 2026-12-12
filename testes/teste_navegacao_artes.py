@@ -13,7 +13,7 @@ with sync_playwright() as p:
     if pg.is_visible('#welcome'): pg.click('#welcome [data-go=free]')
     steps=pg.evaluate("[...document.querySelectorAll('#groups .gsteps button')].map(b=>[b.dataset.g,b.textContent])")
     ok('Menu com 6 passos em ordem e Imprimir por último',[s[0] for s in steps]==['caixa','pers','textos','extras','rot','imprimir'] and steps[-1][1].endswith('Imprimir'),[s[1] for s in steps])
-    ok('Ferramentas separadas dos passos (atalho, como montar, conferir, projetos)',pg.evaluate("[...document.querySelectorAll('#groups .gtools button:not([hidden])')].map(b=>b.dataset.g).join(',')")=='monte,tut,arq,proj')
+    ok('Ferramentas separadas dos passos (biblioteca, tampas, animais, editor 3D, molde, atalho, como montar, conferir, projetos)',pg.evaluate("[...document.querySelectorAll('#groups .gtools button:not([hidden])')].map(b=>b.dataset.g).join(',')")=='lib,cap,animal,ed3d,molde,monte,tut,arq,proj')
     ok('Todos os passos ficam visíveis, sem modo escondido',pg.evaluate("[...document.querySelectorAll('#groups .gsteps button')].every(b=>b.getBoundingClientRect().width>0)"))
     ok('Abre no passo 1 com "Passo 1 de 6"',pg.inner_text('#gHint').startswith('Passo 1 de 6'),pg.inner_text('#gHint')[:40])
     seen=[]
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     ok('Passo Berço sem a régua',pg.evaluate("[...document.querySelectorAll('section.card[data-g=extras]')].map(s=>s.querySelector('h2').textContent)")==['Berço interno'])
     # artes novas
     opts=pg.evaluate("[...document.querySelectorAll('#bd option')].map(o=>o.value)")
-    ok('14 artes novas no seletor (25 no total)',all(k in opts for k in NEW) and len(opts)==25,len(opts))
+    ok('14 artes novas no seletor (37 no total, com Arabian Luxury, renda e Natal)',all(k in opts for k in NEW) and len(opts)==37,len(opts))
     chips=pg.evaluate("[...document.querySelectorAll('#wzBd button')].map(b=>b.dataset.v)")
     ok('Artes novas também no atalho de 6 perguntas',all(k in chips for k in NEW),len(chips))
     pg.evaluate("__HA.set({model:'cartucho',dh:11.5,dw:5.8,dd:3.6,bdOp:40,bdN:24,bdScale:100,bd:'nenhum'});__HA.sg('caixa')");pg.wait_for_timeout(400)

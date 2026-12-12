@@ -1,19 +1,129 @@
-cd /home/claude/mh
-for t in t2 t3 t4 t5 t6; do echo "== $t"; python3 wz/$t.py 2>&1 | grep -E "FALHOU|testes passaram"; done
-echo "== assistente"; python3 wz/test.py 2>&1 | tail -1
-echo "== auditoria"; python3 wz/ux.py 2>&1 | tail -1
-python3 wz/t8.py 2>&1 | grep -E 'FALHOU|testes passaram'; rm -f /home/claude/amostras/*; python3 wz/t7.py 2>&1 | grep -E 'FALHA|conferidos'
-python3 wz/t9.py 2>&1 | grep -E 'FALHOU|testes passaram'; python3 wz/t10.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t11.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t12.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t13.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t14.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t15.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t16.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t18.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t19.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t20.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t21.py 2>&1 | grep -E 'FALHOU|testes passaram'
-python3 wz/t22.py 2>&1 | grep -E "FALHOU|testes passaram"
-python3 wz/t23.py 2>&1 | grep -E "FALHOU|testes passaram"
-python3 wz/t24.py 2>&1 | grep -E "FALHOU|testes passaram"
+#!/usr/bin/env bash
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+PYTHON="${PYTHON:-python3}"
+LOG_DIR="${TMPDIR:-/tmp}/henry-atelier-tests"
+OUT_DIR="${TMPDIR:-/tmp}/henry-atelier-amostras"
+mkdir -p "$LOG_DIR" "$OUT_DIR"
+
+echo "== Henry Ateliê | suíte de regressão =="
+echo "Raiz: $ROOT"
+echo "Logs: $LOG_DIR"
+echo "Amostras: $OUT_DIR"
+
+if ! "$PYTHON" -c "import playwright, PIL, numpy, shapely" >/dev/null 2>&1; then
+  echo "ERRO: instale: $PYTHON -m pip install playwright pillow numpy shapely"
+  exit 2
+fi
+if ! command -v pdftoppm >/dev/null 2>&1 || ! command -v pdfimages >/dev/null 2>&1; then
+  echo "ERRO: instale poppler-utils (pdftoppm e pdfimages) para os testes PDF."
+  exit 2
+fi
+
+PIDS=()
+cleanup() {
+  for pid in "${PIDS[@]:-}"; do kill "$pid" 2>/dev/null || true; done
+}
+trap cleanup EXIT INT TERM
+
+for port in 8765 8768 8769; do
+  if [ "$port" -eq 8765 ]; then
+    "$PYTHON" testes/servidor_local.py --port "$port" >"$LOG_DIR/server-$port.log" 2>&1 &
+  else
+    "$PYTHON" testes/servidor_local.py --port "$port" --home >"$LOG_DIR/server-$port.log" 2>&1 &
+  fi
+  PIDS+=("$!")
+done
+
+"$PYTHON" - <<'PY'
+import time
+import urllib.request
+for port in (8765, 8768, 8769):
+    url = f"http://127.0.0.1:{port}/atelie.html"
+    for _ in range(50):
+        try:
+            urllib.request.urlopen(url, timeout=1).read(32)
+            break
+        except Exception:
+            time.sleep(.2)
+    else:
+        raise SystemExit(f"Servidor não iniciou na porta {port}")
+PY
+if [ "$?" -ne 0 ]; then
+  echo "ERRO: servidor local não iniciou."
+  exit 2
+fi
+
+TESTS=(
+  testes/teste_etapa2.py
+  testes/teste_etapa3.py
+  testes/teste_etapa4.py
+  testes/teste_etapa5.py
+  testes/teste_etapa6.py
+  testes/teste_etapa7_amostras.py
+  testes/teste_refino_3d.py
+  testes/teste_persistencia_editor_3d.py
+  testes/teste_exportacao_malhas.py
+  testes/teste_refino_modulos.py
+  testes/teste_refino_papel_sangria.py
+  testes/teste_fundo_automatico.py
+  testes/teste_icone_com_logo.py
+  testes/teste_navegacao_artes.py
+  testes/teste_textos_curvas.py
+  testes/t14.py
+  testes/t15.py
+  testes/t16.py
+  testes/t17.py
+  testes/t18.py
+  testes/t19.py
+  testes/t20.py
+  testes/t21.py
+  testes/t22.py
+  testes/t23.py
+  testes/t24.py
+  testes/t25_navegacao.py
+  testes/t26_paginas.py
+)
+
+PASS=0
+FAIL=0
+for test in "${TESTS[@]}"; do
+  name="$(basename "$test" .py)"
+  log="$LOG_DIR/$name.log"
+  echo
+  echo "==> $test"
+  case "$name" in
+    t25_navegacao)
+      HA_URL="http://127.0.0.1:8768/" "$PYTHON" "$test" >"$log" 2>&1
+      code=$?
+      ;;
+    t26_paginas)
+      HA_URL="http://127.0.0.1:8769/" "$PYTHON" "$test" >"$log" 2>&1
+      code=$?
+      ;;
+    teste_etapa7_amostras)
+      HA_TEST_OUTPUT="$OUT_DIR" "$PYTHON" "$test" >"$log" 2>&1
+      code=$?
+      ;;
+    *)
+      "$PYTHON" "$test" >"$log" 2>&1
+      code=$?
+      ;;
+  esac
+  cat "$log"
+  if [ "$code" -eq 0 ] && ! grep -Eq 'FALHOU|FALHA ' "$log"; then
+    PASS=$((PASS + 1))
+    echo "RESULTADO: PASSOU"
+  else
+    FAIL=$((FAIL + 1))
+    echo "RESULTADO: FALHOU (código $code; log: $log)"
+  fi
+done
+
+echo
+echo "== RESUMO =="
+echo "Scripts aprovados: $PASS"
+echo "Scripts com falha: $FAIL"
+echo "Amostras geradas em: $OUT_DIR"
+[ "$FAIL" -eq 0 ]
