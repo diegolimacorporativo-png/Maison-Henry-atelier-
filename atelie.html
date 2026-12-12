@@ -2775,7 +2775,7 @@ function libDims(p){
 }
 function libSearchText(p){
  const mat=LIBT[p.mat]||p.mat||'',acab=LIBACAB[p.acab]||p.acab||'',colecao=p.col==='ar'?'Arabian Luxury':p.col==='natal'?'Natal':'';
- return [p.n,p.prod,p.type,p.est,LIBF(p),LIBM(p.st.model),mat,acab,colecao].filter(Boolean).join(' ').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ return [p.n,p.prod,p.type,p.est,LIBF(p),LIBM(p.st.model),mat,acab,colecao].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 }
 const LIBTIER=()=>true; // tudo grátis por enquanto; ponto único para liberar a Biblioteca Premium no futuro
 const libImg=id=>((/(^|\.)vercel\.app$|^localhost$|^127\./.test(location.hostname))?'':'https://henry-atelie.vercel.app')+`/assets/biblioteca/${id}.jpg`;
@@ -2786,7 +2786,7 @@ function libApply(id,keepUndo){const P=LIB.find(x=>x.id===id);if(!P)return false
  const rec=libLS('henry_lib_rec').filter(x=>x!==id);rec.unshift(id);libLS('henry_lib_rec',rec.slice(0,12));
  geom();sync();try{colorize()}catch(e){}prepLogo();if(S.bgStyle==='marmore'||S.bgStyle==='esfumado')try{loadTex()}catch(e){}upd(true);if(VIEW==='3d')build3d();return true}
 function libUndo(){if(!LIBUNDO)return;const o=JSON.parse(LIBUNDO);for(const k of Object.keys(S))if(!(k in o))delete S[k];Object.assign(S,o);LIBUNDO=null;drawSizes();geom();sync();try{colorize()}catch(e){}prepLogo();upd(true);if(VIEW==='3d')build3d();libRender()}
-function libList(){const F=LIBF0,fav=libLS('henry_lib_fav'),rec=libLS('henry_lib_rec'),q=F.q.trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();let L=LIB.filter(p=>(!q||libSearchText(p).includes(q))&&(!F.prod||p.prod===F.prod)&&(!F.est||p.est===F.est)&&(!F.fmt||LIBF(p)===F.fmt)&&(!F.acab||p.acab===F.acab)&&(!F.mat||p.mat===F.mat));
+function libList(){const F=LIBF0,fav=libLS('henry_lib_fav'),rec=libLS('henry_lib_rec'),q=F.q.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let L=LIB.filter(p=>(!q||libSearchText(p).includes(q))&&(!F.prod||p.prod===F.prod)&&(!F.est||p.est===F.est)&&(!F.fmt||LIBF(p)===F.fmt)&&(!F.acab||p.acab===F.acab)&&(!F.mat||p.mat===F.mat));
  if(F.vis==='fav')L=L.filter(p=>fav.includes(p.id));if(F.vis==='rec')L=rec.map(id=>L.find(p=>p.id===id)).filter(Boolean);if(F.vis==='ar')L=L.filter(p=>p.col==='ar');if(F.vis==='natal')L=L.filter(p=>p.col==='natal');return L}
 function libPage(){const full=LIBF0.mode==='full',mob=innerWidth<700;return full?(mob?8:24):(mob?6:12)}
 function libRender(){const box=$('libGrid');if(!box)return;const fav=libLS('henry_lib_fav'),LA=libList(),car=LIBF0.mode==='car',per=libPage(),np=Math.max(1,Math.ceil(LA.length/per));LIBF0.pg=Math.min(LIBF0.pg||0,np-1);const L=car?LA:LA.slice(LIBF0.pg*per,LIBF0.pg*per+per);
