@@ -91,6 +91,7 @@ TESTS=(
   testes/teste_rotulo_inteligente.py
   testes/teste_projetos_backup.py
   testes/teste_auditoria_3d.py
+  testes/teste_rotulos_folha_a4.py
 )
 
 PASS=0

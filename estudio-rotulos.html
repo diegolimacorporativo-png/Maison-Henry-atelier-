@@ -14,7 +14,7 @@
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.left,.right{padding:16px;overflow:auto;max-height:calc(100vh - 90px)}h2{font:600 20px 'Cormorant Garamond',serif;margin:0 0 12px}h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:18px 0 9px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:12px;color:#65594e}.field input,.field select{width:100%;min-width:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px;color:var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px;color:var(--ink);font-weight:600;font-size:12px}.btn:hover{border-color:var(--gold)}.btn.primary{background:var(--dark);color:#fff;border-color:var(--dark)}.btn.gold{background:#b58a4d;color:#fff;border-color:#b58a4d}.btnrow{display:flex;gap:7px;flex-wrap:wrap}.template{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid var(--line);border-radius:10px;margin:7px 0;text-align:left;width:100%;background:#fff}.template:hover{border-color:var(--gold)}.swatch{width:40px;height:45px;border-radius:5px;border:1px solid #ddd;flex:none;display:grid;place-items:center;font:700 9px 'Playfair Display'}.template b{display:block;font-size:12px}.template small{color:var(--muted);font-size:10px}
 .workspace{display:flex;flex-direction:column;min-width:0}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.toolgroup{display:flex;gap:6px;flex-wrap:wrap}.stage{flex:1;min-height:550px;margin-top:12px;border:1px solid var(--line);border-radius:14px;background-color:#e9e3da;background-image:linear-gradient(45deg,#ffffff50 25%,transparent 25%),linear-gradient(-45deg,#ffffff50 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff50 75%),linear-gradient(-45deg,transparent 75%,#ffffff50 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;display:grid;place-items:center;overflow:hidden;padding:26px}
 .canvasWrap{position:relative;max-width:100%;max-height:100%;filter:drop-shadow(0 15px 20px #3a2c1d24)}#artboard{display:block;background:#fff;touch-action:none;max-width:100%;max-height:calc(100vh - 230px);width:auto;height:auto;border:1px solid #d6cabc}
-.status{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;padding:9px 3px}.layers{display:flex;flex-direction:column;gap:5px}.layer{display:flex;align-items:center;gap:7px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:11px}.layer.active{border-color:var(--gold);background:#fbf6ed}.layer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.layer button{border:0;background:none;color:var(--muted);padding:2px}.colorrow{display:flex;gap:8px;align-items:center}.colorrow input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-radius:7px;padding:2px;background:#fff}.hidden{display:none!important}
+.status{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;padding:9px 3px}.layers{display:flex;flex-direction:column;gap:5px}.layer{display:flex;align-items:center;gap:7px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:11px}.layer.active{border-color:var(--gold);background:#fbf6ed}.layer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.layer button{border:0;background:none;color:var(--muted);padding:2px}.colorrow{display:flex;gap:8px;align-items:center}.colorrow input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-radius:7px;padding:2px;background:#fff}.hidden{display:none!important}.sheetBox{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;margin-top:8px}.sheetBox b{font-size:13px}.sheetPreview{display:block;width:100%;max-height:300px;margin-top:8px;background:#fff;border:1px solid #eee}
 @media(max-width:1050px){.shell{grid-template-columns:245px minmax(300px,1fr)}.right{grid-column:1/-1;max-height:none}.layers{display:grid;grid-template-columns:repeat(3,1fr)}.stage{min-height:450px}}
 @media(max-width:680px){.top{padding:0 12px}.shell{display:flex;flex-direction:column;padding:8px}.left,.right{max-height:none}.workspace{order:-1}.toolbar{align-items:flex-start;flex-direction:column}.stage{min-height:390px;padding:12px}#artboard{max-height:420px}.layers{grid-template-columns:1fr 1fr}.top .back{font-size:11px}}
 </style>
@@ -53,8 +53,11 @@
 <div class="btnrow"><button class="btn" id="bring">Trazer para frente</button><button class="btn" id="send">Enviar para trás</button></div>
 </div>
 <h3>Camadas</h3><div id="layers" class="layers"></div>
-<h3>Arquivo e impressão</h3><div class="btnrow"><button class="btn" id="save">Salvar neste aparelho</button><button class="btn" id="load">Abrir salvo</button></div><div class="btnrow" style="margin-top:7px"><button class="btn primary" id="svgExport">Baixar SVG</button><button class="btn" id="pngExport">Baixar PNG</button><button class="btn" id="print">Imprimir / PDF</button></div>
-<p class="muted" style="margin-top:10px">O arquivo SVG mantém vetores e textos editáveis em programas compatíveis. Para impressão, confira o tamanho final e use escala de 100%. A prévia nesta etapa é 2D; visualização 3D de frasco será adicionada em uma etapa seguinte.</p>
+<h3>Arquivo e impressão</h3><div class="btnrow"><button class="btn" id="save">Salvar neste aparelho</button><button class="btn" id="load">Abrir salvo</button></div>
+<div class="sheetBox"><b id="sheetTitle">Folha A4 para impressão</b><div class="muted" id="sheetInfo"></div><svg class="sheetPreview" id="sheetPreview" role="img" aria-label="Prévia da folha A4 com os rótulos"></svg></div>
+<div class="btnrow" style="margin-top:7px"><button class="btn gold" id="sheetPdf">Baixar folha A4 cheia (PDF)</button><button class="btn primary" id="print">Imprimir folha A4</button><button class="btn" id="sheetSvg">Folha A4 (SVG)</button></div>
+<div class="btnrow" style="margin-top:7px"><button class="btn" id="svgExport">SVG (1 rótulo)</button><button class="btn" id="pngExport">PNG (1 rótulo)</button></div>
+<p class="muted" style="margin-top:10px">A folha A4 sai preenchida automaticamente com cópias do rótulo em tamanho real, margem de 10 mm e 3 mm entre cópias para recorte. Imprima em escala de 100%, sem “ajustar à página”. O SVG de um rótulo mantém vetores e textos editáveis em programas compatíveis.</p>
 </aside>
 </main>
 <script>
@@ -71,7 +74,7 @@ function render(){svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('
 items.forEach(o=>{const g=node('g',{transform:`translate(${o.x} ${o.y}) rotate(${o.rotate||0})`,'data-id':o.id});if(o.type==='text'||o.type==='logo'){const t=node('text',{x:0,y:0,'text-anchor':'middle','dominant-baseline':'middle','font-family':o.font||'Playfair Display','font-size':o.size||30,'font-weight':o.type==='logo'?700:500,fill:o.color||'#241a18'} ,g);t.textContent=o.text||'';if(o.type==='logo')t.setAttribute('letter-spacing','2')}else if(o.type==='shape'){node('rect',{x:-o.w/2,y:-o.h/2,width:o.w,height:o.h,rx:Math.min(20,o.h/5),fill:o.fill||'none',stroke:o.color||'#241a18','stroke-width':3},g)}else if(o.type==='line'){node('line',{x1:-o.w/2,y1:0,x2:o.w/2,y2:0,stroke:o.color||'#241a18','stroke-width':3},g)}else if(o.type==='image'){const im=node('image',{x:-o.w/2,y:-o.h/2,width:o.w,height:o.h,href:o.src,preserveAspectRatio:'xMidYMid meet'},g)}
 if(o.id===selected){const box=node('rect',{x:-o.w/2-8,y:-o.h/2-8,width:o.w+16,height:o.h+16,fill:'none',stroke:'#b58a4d','stroke-width':2,'stroke-dasharray':'6 4','pointer-events':'none'},g);node('circle',{cx:o.w/2+8,cy:o.h/2+8,r:6,fill:'#b58a4d','pointer-events':'none'},g)}
 g.style.cursor='move';g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();selected=o.id;snap();drag={id:o.id,x:e.clientX,y:e.clientY,ox:o.x,oy:o.y};render()})});
-$('dimensions').textContent=(W/10).toFixed(1)+' × '+(H/10).toFixed(1)+' mm';renderLayers();syncProps()}
+$('dimensions').textContent=(W/10).toFixed(1)+' × '+(H/10).toFixed(1)+' mm';renderLayers();syncProps();updateSheet()}
 function renderLayers(){const box=$('layers');box.innerHTML='';[...items].reverse().forEach(o=>{const row=document.createElement('div');row.className='layer'+(o.id===selected?' active':'');const name=document.createElement('span');name.textContent=(o.type==='text'?'Texto':o.type==='logo'?'Logo':o.type==='shape'?'Forma':o.type==='line'?'Linha':'Imagem')+' · '+(o.text||'');const b=document.createElement('button');b.textContent='●';b.title='Selecionar camada';b.onclick=()=>{selected=o.id;render()};row.append(name,b);box.append(row)})}
 function current(){return items.find(o=>o.id===selected)}
 function syncProps(){const o=current();$('emptyProps').classList.toggle('hidden',!!o);$('props').classList.toggle('hidden',!o);if(!o)return;$('objText').value=o.text||'';$('objFont').value=o.font||'Playfair Display';$('objSize').value=o.size||30;$('objColor').value=o.color||'#241a18';$('objRotate').value=o.rotate||0;$('objX').value=Math.round(o.x);$('objY').value=Math.round(o.y);$('objW').value=Math.round(o.w);$('objH').value=Math.round(o.h)}
@@ -90,12 +93,115 @@ $('zoomIn').onclick=()=>{zoom=Math.min(2,zoom+.1);render()};$('zoomOut').onclick
 function project(){return JSON.stringify({version:1,W,H,items,bg,shape},null,2)}
 function save(){try{localStorage.setItem('henry_rotulo_studio_v1',project());alert('Projeto salvo neste aparelho.')}catch(e){alert('Não foi possível salvar. Talvez o navegador esteja sem espaço.')}}$('save').onclick=save;$('saveTop').onclick=save;
 $('load').onclick=()=>{const raw=localStorage.getItem('henry_rotulo_studio_v1');if(!raw){alert('Nenhum projeto salvo neste aparelho.');return}const s=JSON.parse(raw);restore(JSON.stringify({...s,selected:null}))};
+// Folha A4 cheia: grade automática em tamanho real (mm)
+const A4_MARGIN=10,A4_GAP=3;
+function sheetLayout(wmm=W/10,hmm=H/10){
+  let best=null;
+  for(const [sw,sh] of [[210,297],[297,210]])for(const rot of [false,true]){
+    const lw=rot?hmm:wmm,lh=rot?wmm:hmm;
+    const cols=Math.floor((sw-2*A4_MARGIN+A4_GAP)/(lw+A4_GAP));
+    const rows=Math.floor((sh-2*A4_MARGIN+A4_GAP)/(lh+A4_GAP));
+    const count=Math.max(0,cols)*Math.max(0,rows);
+    if(!best||count>best.count)best={sw,sh,rot,lw,lh,cols:Math.max(0,cols),rows:Math.max(0,rows),count,wmm,hmm};
+  }
+  if(best&&best.count>0){
+    best.ox=(best.sw-(best.cols*best.lw+(best.cols-1)*A4_GAP))/2;
+    best.oy=(best.sh-(best.rows*best.lh+(best.rows-1)*A4_GAP))/2;
+  }
+  return best;
+}
+function updateSheet(){
+  const L=sheetLayout(),info=$('sheetInfo'),prev=$('sheetPreview');
+  if(!info||!prev)return L;
+  if(!L.count){
+    $('sheetTitle').textContent='Folha A4 para impressão';
+    info.textContent='Este rótulo ('+(W/10)+' × '+(H/10)+' mm) não cabe numa folha A4 com margem de impressão. Exporte 1 rótulo em SVG/PNG ou reduza as medidas.';
+    prev.setAttribute('viewBox','0 0 210 297');prev.innerHTML='<rect x="1" y="1" width="208" height="295" fill="#fff" stroke="#d8cfc0"/><text x="105" y="150" text-anchor="middle" font-size="11" fill="#81766b">Não cabe no A4</text>';
+    return L;
+  }
+  $('sheetTitle').textContent='Folha A4 cheia · '+L.count+(L.count===1?' cópia':' cópias');
+  info.textContent=L.cols+' × '+L.rows+' cópias de '+(W/10)+' × '+(H/10)+' mm em tamanho real, folha A4 '+(L.sh>L.sw?'em pé':'deitada')+(L.rot?', rótulo girado para caber mais':'')+', margem de 10 mm e 3 mm entre cópias.';
+  prev.setAttribute('viewBox',`0 0 ${L.sw} ${L.sh}`);
+  let cells='';
+  for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++){
+    const x=L.ox+c*(L.lw+A4_GAP),y=L.oy+r*(L.lh+A4_GAP);
+    cells+=`<rect x="${x}" y="${y}" width="${L.lw}" height="${L.lh}" fill="${bg}" stroke="#b58a4d" stroke-width="0.7"/>`;
+  }
+  prev.innerHTML=`<rect x="0.5" y="0.5" width="${L.sw-1}" height="${L.sh-1}" fill="#fff" stroke="#d8cfc0"/>`+cells;
+  return L;
+}
 function svgString(){const copy=svg.cloneNode(true);copy.querySelectorAll('[data-id] rect[stroke-dasharray], [data-id] circle').forEach(n=>n.remove());copy.querySelectorAll('[data-id]').forEach(n=>n.removeAttribute('data-id'));copy.setAttribute('xmlns',NS);copy.setAttribute('width',W);copy.setAttribute('height',H);return new XMLSerializer().serializeToString(copy)}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+function sheetSvgString(){
+  const L=sheetLayout();
+  if(!L.count)return null;
+  const href='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svgString())));
+  let cells='';
+  for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++){
+    const x=L.ox+c*(L.lw+A4_GAP),y=L.oy+r*(L.lh+A4_GAP);
+    cells+=`<rect x="${x}" y="${y}" width="${L.lw}" height="${L.lh}" fill="none" stroke="#cccccc" stroke-width="0.2" stroke-dasharray="1.5 1.5"/>`;
+    if(L.rot)cells+=`<g transform="translate(${x+L.lw} ${y}) rotate(90)"><image href="${href}" x="0" y="0" width="${L.wmm}" height="${L.hmm}"/></g>`;
+    else cells+=`<image href="${href}" x="${x}" y="${y}" width="${L.wmm}" height="${L.hmm}"/>`;
+  }
+  return `<svg xmlns="${NS}" width="${L.sw}mm" height="${L.sh}mm" viewBox="0 0 ${L.sw} ${L.sh}"><rect width="${L.sw}" height="${L.sh}" fill="#ffffff"/>${cells}</svg>`;
+}
+function labelImage(){
+  return new Promise((resolve,reject)=>{
+    const img=new Image(),url=URL.createObjectURL(new Blob([svgString()],{type:'image/svg+xml'}));
+    img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};
+    img.onerror=e=>{URL.revokeObjectURL(url);reject(e)};
+    img.src=url;
+  });
+}
+async function sheetCanvas(dpi=300){
+  const L=sheetLayout();
+  if(!L.count)return null;
+  const img=await labelImage(),k=dpi/25.4;
+  const c=document.createElement('canvas');
+  c.width=Math.round(L.sw*k);c.height=Math.round(L.sh*k);
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);
+  for(let r=0;r<L.rows;r++)for(let col=0;col<L.cols;col++){
+    const x=(L.ox+col*(L.lw+A4_GAP))*k,y=(L.oy+r*(L.lh+A4_GAP))*k;
+    ctx.save();ctx.strokeStyle='#cccccc';ctx.lineWidth=Math.max(1,k*0.2);ctx.setLineDash([k*1.5,k*1.5]);
+    ctx.strokeRect(x,y,L.lw*k,L.lh*k);ctx.restore();
+    if(L.rot){ctx.save();ctx.translate(x+L.lw*k,y);ctx.rotate(Math.PI/2);ctx.drawImage(img,0,0,L.wmm*k,L.hmm*k);ctx.restore()}
+    else ctx.drawImage(img,x,y,L.wmm*k,L.hmm*k);
+  }
+  return {canvas:c,layout:L};
+}
+function pdfFromJpeg(jpeg,wpx,hpx,swmm,shmm){
+  const enc=new TextEncoder(),parts=[];let len=0;const offsets=[];
+  const push=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offsets[n]=len;push(n+' 0 obj\n');push(body);push('\nendobj\n')};
+  const wpt=(swmm*72/25.4).toFixed(2),hpt=(shmm*72/25.4).toFixed(2);
+  push('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wpt} ${hpt}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offsets[4]=len;push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${wpx} /Height ${hpx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);push(jpeg);push('\nendstream\nendobj\n');
+  const content=`q ${wpt} 0 0 ${hpt} 0 0 cm /Im0 Do Q`;
+  obj(5,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xref=len;
+  push('xref\n0 6\n0000000000 65535 f \n');
+  for(let i=1;i<=5;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function downloadSheetPdf(){
+  const L=sheetLayout();
+  if(!L.count){alert('Este rótulo não cabe numa folha A4 com margem de impressão. Exporte 1 rótulo em SVG/PNG ou reduza as medidas.');return}
+  const {canvas}=await sheetCanvas(300);
+  const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',0.92));
+  const jpeg=new Uint8Array(await blob.arrayBuffer());
+  download(pdfFromJpeg(jpeg,canvas.width,canvas.height,L.sw,L.sh),'rotulos-folha-a4-'+L.count+'-copias.pdf');
+}
 $('svgExport').onclick=()=>download(new Blob([svgString()],{type:'image/svg+xml;charset=utf-8'}),'rotulo-henry.svg');
 $('pngExport').onclick=()=>{const img=new Image(),url=URL.createObjectURL(new Blob([svgString()],{type:'image/svg+xml'}));img.onload=()=>{const c=document.createElement('canvas');c.width=W*4;c.height=H*4;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>download(b,'rotulo-henry.png'));URL.revokeObjectURL(url)};img.src=url};
-$('print').onclick=()=>{const win=window.open('','_blank');if(!win){alert('Permita pop-ups para imprimir.');return}win.document.write('<html><head><title>Rótulo Henry Ateliê</title><style>@page{size:auto;margin:10mm}body{margin:0}svg{width:'+W/10+'mm;height:'+H/10+'mm;display:block}</style></head><body>'+svgString()+'</body></html>');win.document.close();win.focus();setTimeout(()=>win.print(),350)};
-$('exportTop').onclick=()=>$('svgExport').click();
+$('print').onclick=()=>{const L=sheetLayout();if(!L.count){alert('Este rótulo não cabe numa folha A4 com margem de impressão. Exporte 1 rótulo em SVG/PNG ou reduza as medidas.');return}const win=window.open('','_blank');if(!win){alert('Permita pop-ups para imprimir.');return}win.document.write('<html><head><title>Rótulos — folha A4</title><style>@page{size:A4 '+(L.sh>L.sw?'portrait':'landscape')+';margin:0}body{margin:0}svg{width:'+L.sw+'mm;height:'+L.sh+'mm;display:block}</style></head><body>'+sheetSvgString()+'</body></html>');win.document.close();win.focus();setTimeout(()=>win.print(),350)};
+$('sheetPdf').onclick=()=>downloadSheetPdf().catch(()=>alert('Não foi possível gerar o PDF da folha A4.'));
+$('sheetSvg').onclick=()=>{const out=sheetSvgString();if(!out){alert('Este rótulo não cabe numa folha A4 com margem de impressão.');return}download(new Blob([out],{type:'image/svg+xml;charset=utf-8'}),'rotulos-folha-a4.svg')};
+$('exportTop').onclick=()=>$('sheetPdf').click();
 $('artboard').addEventListener('pointerdown',e=>{if(e.target===svg){selected=null;render()}});
 render();
 })();
