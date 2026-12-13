@@ -192,6 +192,10 @@
   #load-fill{ display:block; height:100%; width:6%; border-radius:2px;
     background:linear-gradient(90deg,#b98a3e,#e8cf96);
     transition:width .35s ease; }
+  #loading .load-skip{ margin-top:10px; color:var(--gold-2); font-size:13px;
+    letter-spacing:.08em; text-decoration:none; border:1px solid rgba(201,164,92,.45);
+    border-radius:999px; padding:10px 18px; }
+  #loading .load-skip:active{ transform:scale(.97); }
   @keyframes pulse{ 50%{ opacity:.35; } }
   #err{ position:fixed; z-index:30; left:16px; right:16px; top:76px; display:none;
     background:#3d0f16; border:1px solid #a33; border-radius:12px; padding:12px 14px;
@@ -301,7 +305,7 @@
 </nav>
 
 <div id="err" role="alert"></div>
-<div id="loading"><div class="mh">Maison <em>Henry</em></div><small id="load-status">Preparando o ateliê</small><div id="load-bar" aria-hidden="true"><i id="load-fill"></i></div></div>
+<div id="loading"><div class="mh">Maison <em>Henry</em></div><small id="load-status">Preparando o ateliê</small><div id="load-bar" aria-hidden="true"><i id="load-fill"></i></div><a class="load-skip" href="/criar">Pular animação&nbsp;›</a></div>
 <p class="sr" aria-live="polite" id="live"></p>
 
 <script>
@@ -1715,8 +1719,9 @@ mascotInner.add(glbGroup);
 /* ================= personagem 3D real (GLB) =================
    Modelo estático enviado por Diego (sem rig nem animações): de avental
    Henry Ateliê, tesoura e folha na mão, entra no posto do anfitrião com
-   movimento sutil de apresentação. Se o arquivo falhar ou demorar, o
-   boneco estilizado continua em cena. */
+   movimento sutil de apresentação. A tela de carregamento espera ele
+   entrar; o boneco estilizado só aparece se o arquivo falhar de verdade
+   ou a espera passar de 30s. */
 var glbPop = 1;
 var sceneReady = false, characterReady = false, revealed = false;
 function maybeReveal(){
@@ -1736,24 +1741,61 @@ function maybeReveal(){
 (function loadCharacter(){
   var status = document.getElementById('load-status');
   var fill = document.getElementById('load-fill');
-  function done(){ characterReady = true; maybeReveal(); }
+  var settled = false;
+  function setProgress(pct){
+    if (fill) fill.style.width = Math.max(6, Math.min(96, pct)) + '%';
+  }
+  function done(){
+    if (settled) return;
+    settled = true;
+    clearTimeout(fallbackTimer);
+    characterReady = true;
+    maybeReveal();
+  }
   if (!THREE.GLTFLoader){ done(); return; }
   if (status) status.textContent = 'Chamando o anfitrião';
-  /* rede lenta não segura a visita: revela com o boneco e troca ao chegar */
-  setTimeout(done, 8000);
-  var glbScript = document.createElement('script');
-  glbScript.src = 'assets/estudio/personagem-corte.js';
-  glbScript.onload = function(){
+  setProgress(12);
+  /* A tela de carregamento segura a cena até o personagem novo entrar:
+     o boneco estilizado antigo nunca aparece no carregamento normal.
+     Só erro real ou espera muito longa (30s) revela o reserva, e uma
+     chegada tardia depois disso não troca o personagem na frente do
+     visitante. O botão Pular animação fica acessível na própria tela. */
+  var fallbackTimer = setTimeout(function(){
+    if (status) status.textContent = 'Abrindo o ateliê';
+    done();
+  }, 30000);
+  function parseCharacter(){
     try {
+      setProgress(88);
       var bin = atob(window.__PERSONAGEM_GLB_B64 || '');
+      if (!bin.length) throw new Error('personagem vazio');
       var bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       new THREE.GLTFLoader().parse(bytes.buffer, '', onCharacter, function(){ done(); });
     } catch (err){ done(); }
-  };
-  glbScript.onerror = function(){ done(); };
-  document.body.appendChild(glbScript);
+  }
+  /* baixa com progresso real da barra; sem XHR, cai para a tag script */
+  try {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'assets/estudio/personagem-corte.js', true);
+    xhr.onprogress = function(e){
+      if (e.lengthComputable) setProgress(12 + (e.loaded / e.total) * 68);
+    };
+    xhr.onload = function(){
+      if (xhr.status >= 200 && xhr.status < 300){
+        try {
+          var glbScript = document.createElement('script');
+          glbScript.textContent = xhr.responseText;
+          document.body.appendChild(glbScript);
+          parseCharacter();
+        } catch (err){ done(); }
+      } else done();
+    };
+    xhr.onerror = function(){ done(); };
+    xhr.send();
+  } catch (err){ done(); }
   function onCharacter(gltf){
+    if (settled) return; /* chegou depois do reserva: sem troca visível */
     try {
       var model = gltf.scene;
       var box = new THREE.Box3().setFromObject(model);
