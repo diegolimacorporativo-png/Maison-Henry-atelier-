@@ -317,6 +317,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    <div class="libWrap"><button type="button" class="libArr" id="libPrev" aria-label="Anteriores">‹</button><div class="libGrid" id="libGrid"></div><button type="button" class="libArr" id="libNext" aria-label="Próximos">›</button></div><div class="libPager" id="libPager"></div>
   </section>
   <section class="card" data-g="proj"><h2>Meus projetos</h2>
+   <p class="sub" id="pLocalWarn" style="margin:0 0 10px">⚠ Seus projetos ficam salvos <b>só neste navegador, neste aparelho</b> — sem conta e <b>sem sincronização</b> com outro celular ou computador. Se trocar de aparelho ou limpar os dados do navegador, eles somem: <b>faça backup</b> (botão abaixo) e guarde o arquivo no e-mail ou no Drive.</p>
    <div class="row"><input type="text" id="pName" placeholder="Nome do projeto, ex.: Maison Henry 50 ml" style="flex:1 1 200px"><button class="btn" id="pSave">Salvar</button></div>
    <div class="plist" id="plist"></div>
    <p class="sub" id="pDirty" style="margin-top:8px"></p>
@@ -452,13 +453,13 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    <p class="sub" style="margin-bottom:10px">Adesivo com a mesma arte da caixa, repetido numa folha A4.</p>
    <div class="smart" id="smartLabel" style="margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px">
     <h3 style="margin:0 0 5px;font-size:17px">✦ Rótulo inteligente</h3>
-    <p class="sub" style="margin:0 0 10px">Escolha o produto e o frasco. O Ateliê usa as medidas do modelo para sugerir um rótulo proporcional e já prepara a prévia 3D.</p>
+    <p class="sub" style="margin:0 0 10px">Escolha o produto e o frasco. O Ateliê mostra a sugestão (frasco, medidas, volume, rótulo e caixa) e só aplica quando você tocar em “Aplicar sugestão” — suas medidas manuais ficam como estão até lá.</p>
     <div class="grid">
-     <div class="f"><label for="slProduct">Tipo de produto</label><select id="slProduct"><option value="perfume">Perfume</option><option value="splash">Body splash / body mist</option><option value="vela">Vela</option><option value="sabonete">Sabonete</option><option value="difusor">Difusor de ambiente</option><option value="creme">Creme / hidratante</option></select></div>
+     <div class="f"><label for="slProduct">Tipo de produto</label><select id="slProduct"><option value="perfume">Perfume</option><option value="splash">Body splash / body mist</option><option value="home_spray">Home spray</option><option value="vela">Vela</option><option value="sabonete">Sabonete</option><option value="difusor">Difusor de ambiente</option><option value="creme">Creme / hidratante</option></select></div>
      <div class="f"><label for="slBottle">Formato do frasco / embalagem</label><select id="slBottle"></select></div>
      <div class="f"><label for="slSize">Volume ou peso</label><select id="slSize"></select></div>
     </div>
-    <div class="row" style="margin-top:10px;align-items:center"><button type="button" class="btn" id="slApply">Sugerir tamanho e aplicar no frasco</button><span class="sub" id="slStatus" role="status" style="margin:0"></span></div>
+    <p class="sub" id="slPreview" role="status" style="margin:10px 0 0"></p><div class="row" style="margin-top:10px;align-items:center"><button type="button" class="btn" id="slApply">Aplicar sugestão</button><button type="button" class="btn sec" id="slKeep" hidden>Manter o meu</button><span class="sub" id="slStatus" role="status" style="margin:0"></span></div>
     <p class="sub" style="margin:8px 0 0">As medidas da biblioteca são referências. Para um encaixe preciso, confira a largura e a altura reais do seu recipiente nos campos de medidas do frasco 3D antes de imprimir.</p>
    </div>
    <label class="tg"><input type="checkbox" id="labOn"> Incluir rótulos no PDF</label>
@@ -611,11 +612,54 @@ const PRE=[
  {n:'Árabe · Marrom & bronze',base:'#3a2417',vein:'#6b4a33',acc:'#c08a4e',lab:'#2a190f',ar:1}
 ];
 const TWO_SUG=[{n:'Preto + dourado',base:'#0e0d0c',base2:'#b8923f',acc:'#e6c56f',lab:'#080808'},{n:'Branco + preto',base:'#f4f1ec',base2:'#141312',acc:'#a8833a',lab:'#fbf9f5'},{n:'Nude + marrom',base:'#ead3c9',base2:'#5a3a2c',acc:'#c99a72',lab:'#f5e6df'},{n:'Rosa + vinho',base:'#f1c6cf',base2:'#5b1426',acc:'#d8a66a',lab:'#f7dbe1'},{n:'Azul + areia',base:'#1d3557',base2:'#e4d8c4',acc:'#d9b26a',lab:'#14273f'},{n:'Verde + creme',base:'#1f4a3a',base2:'#efe6d2',acc:'#d8b262',lab:'#163a2d'},{n:'Lilás + roxo',base:'#e2d6f0',base2:'#4b2c74',acc:'#b89cdc',lab:'#efe7f7'},{n:'Kraft + preto',base:'#c39a6b',base2:'#1c1712',acc:'#f2e4cc',lab:'#cfa877'}];
-const DEF={cap:{},fx:'nenhum',fxEls:{logo:true,texto:true,moldura:true,icone:true,arte:false},texScale:100,bgStyle2:'igual',sides:6,insN:1,iconOverLogo:false,bleedMM:3,vText:true,insGap:1,see3d:false,vMarks:true,vSafe:true,vBleed:false,mInt:true,pT:.4,lgNoBg:true,pin:true,tsAll:100,tsBrand:100,tsName:100,tsSmall:100,adv:false,f3Mode:'modelo',f3Shape:'redondo',f3PhotoLab:false,labTpl:'padrao',labIcon:'flor',labTag:'Purifica e revigora',labFoot:'100% natural',glass:'transparente',capC:'dourada',liqC:'rosa',liqN:80,labY:45,labCustom:false,labBg:'#3b0d18',labTxt:'#e0bd72',labLine:'#e0bd72',labFontB:'Playfair Display',labFontT:'Josefin Sans',labGrad:true,labMetal:false,labFrame:true,labLogo:true,labBrand:true,labSub:true,labName:true,labType:true,labVol:true,labExtra:'',tagOn:false,tagStyle:'caixa',tagShape:'classica',tagW:5,tagH:9,tagFold:true,tagHole:true,tagBackTxt:'PARA\n________________\nDE\n________________\nCom carinho',botK:'retangular',bH:8.8,bW:4.9,bD:2.3,lvw:100,wzNotesOn:true,wzFam:'',wzTop:'',wzMid:'',wzBot:'',cat:'perfume',sz:0,dh:9.4,dw:5.4,dd:2.8,p:0,...PRE[0],marble:true,vi:65,b1:'Maison',b2:'Henry',mono:'MH',vol:'30 ML',name:'',type:'EAU DE PARFUM',l1:'MAISON  HENRY',l2:'EAU DE PARFUM',crown:true,info:false,lines:true,
+const DEF={cap:{},fx:'nenhum',fxEls:{logo:true,texto:true,moldura:true,icone:true,arte:false},texScale:100,bgStyle2:'igual',sides:6,insN:1,iconOverLogo:false,bleedMM:3,vText:true,insGap:1,insRot:false,labManual:false,see3d:false,vMarks:true,vSafe:true,vBleed:false,mInt:true,pT:.4,lgNoBg:true,pin:true,tsAll:100,tsBrand:100,tsName:100,tsSmall:100,adv:false,f3Mode:'modelo',f3Shape:'redondo',f3PhotoLab:false,labTpl:'padrao',labIcon:'flor',labTag:'Purifica e revigora',labFoot:'100% natural',glass:'transparente',capC:'dourada',liqC:'rosa',liqN:80,labY:45,labCustom:false,labBg:'#3b0d18',labTxt:'#e0bd72',labLine:'#e0bd72',labFontB:'Playfair Display',labFontT:'Josefin Sans',labGrad:true,labMetal:false,labFrame:true,labLogo:true,labBrand:true,labSub:true,labName:true,labType:true,labVol:true,labExtra:'',tagOn:false,tagStyle:'caixa',tagShape:'classica',tagW:5,tagH:9,tagFold:true,tagHole:true,tagBackTxt:'PARA\n________________\nDE\n________________\nCom carinho',botK:'retangular',bH:8.8,bW:4.9,bD:2.3,lvw:100,wzNotesOn:true,wzFam:'',wzTop:'',wzMid:'',wzBot:'',cat:'perfume',sz:0,dh:9.4,dw:5.4,dd:2.8,p:0,...PRE[0],marble:true,vi:65,b1:'Maison',b2:'Henry',mono:'MH',vol:'30 ML',name:'',type:'EAU DE PARFUM',l1:'MAISON  HENRY',l2:'EAU DE PARFUM',crown:true,info:false,lines:true,
  logo:'',lgMode:'crown',lgSize:100,lgTint:false,lgTop:true,lgBack:true,tcB:'',tcT:'',bleedHome:true,fontB:'Cormorant Garamond',fontT:'Cormorant Garamond',mstyle:'carrara',bgStyle:'esfumado',two:false,base2:'#b8923f',split:55,splitStyle:'reta',splitLine:true,model:'cartucho',cT:0,cG:0,cF:0,cCorner:'chanfro',cRev:false,cNotch:false,win:'nenhum',winW:50,winH:35,winY:40,cd:6,ch:10.5,clh:3,ctipo:'telescopio',cOpen:true,rl:12,rw:8.5,rh:5,rt:1.5,rlid:40,topTxt:'',sub:'',ruler:false,bd:'nenhum',bdOp:30,bdScale:100,bdN:24,bdColor:'acc',bdCustom:'#ffffff',bdSeed:3,emblem:'coroa',pat:'nenhum',patIcon:'floral',patSize:6,patDens:50,patOp:35,patColor:'acc',patCustom:'#ffffff',patRot:true,patSeed:7,corner:'nenhum',cornerSize:100,frame:'dupla',labOp:93,pframe:true,metal:true,finish:'foil',codes:false,ean:'',qr:'',ins:false,insModel:'plataforma',insShape:'circle',insA:2.0,insB:2.0,insH:2.0,labOn:false,labW:4.0,labH:5.0,labShape:'rect',imp:false,impPaper:'A3',impMode:'auto',impCols:2,impRows:2,impGap:2,tampaOn:false,tampaSaia:4,tampaFolga:2,tampaOpen:0,
  infoTxt:'COMPOSIÇÃO / INGREDIENTES\nFragrância, álcool.\nFABRICADO POR\nMaison Henry · Origem: Brasil\nLote: ________   Val.: ___/___',backPlate:'oval',backPlateColor:'#ffffff',backPlateOpacity:88};
+/*HA-CLEAN-START*/
+/* Saneamento de estado vindo de fora (autosave, projeto salvo, backup importado).
+   Valor inválido é descartado/limitado e o padrão (DEF) assume no lugar: um
+   cat/model desconhecido ou uma medida absurda nunca impede o app de abrir.
+   Objetos aninhados conhecidos (cap, fxEls, mold, lgEd) e campos fora do DEF
+   (lib, insKit, kOpen...) são preservados com validação própria, para o backup
+   restaurar o que o próprio backup exportou e projetos antigos continuarem abrindo. */
+const HA_MODELS=['cartucho','cilindrica','rigida','luva','gaveta','travesseiro','hexagonal','livro','vitrine','automatico','auto_expositor','auto_aberta','auto_alca','maleta','cubo_frente','portao','pedestal','petala'];
+const HA_DIM=[.1,100],HA_PCT=[0,400];
+const HA_NUM={dh:HA_DIM,dw:HA_DIM,dd:HA_DIM,cd:HA_DIM,ch:HA_DIM,clh:HA_DIM,rl:HA_DIM,rw:HA_DIM,rh:HA_DIM,bH:HA_DIM,bW:HA_DIM,bD:HA_DIM,labW:HA_DIM,labH:HA_DIM,tagW:HA_DIM,tagH:HA_DIM,insA:HA_DIM,insB:HA_DIM,insH:HA_DIM,
+ sz:[-1,3],p:[-1,60],insN:[1,4],impCols:[1,12],impRows:[1,12],bdN:[0,200],bdSeed:[-1e6,1e6],patSeed:[-1e6,1e6],
+ texScale:HA_PCT,tsAll:HA_PCT,tsBrand:HA_PCT,tsName:HA_PCT,tsSmall:HA_PCT,lgSize:HA_PCT,vi:[0,100],split:[0,100],winW:[0,100],winH:[0,100],winY:[0,100],
+ bdOp:[0,100],bdScale:HA_PCT,patSize:[0,100],patDens:[0,100],patOp:[0,100],cornerSize:HA_PCT,labOp:[0,100],backPlateOpacity:[0,100],liqN:[0,100],labY:[0,100],
+ bleedMM:[0,20],insGap:[0,5],cT:[0,100],cG:[0,100],cF:[0,100],sides:[3,8],pT:[.05,5],rt:[.1,10],rlid:[0,100],lvw:[1,100],tampaSaia:[0,30],tampaFolga:[0,10],tampaOpen:[0,100],impGap:[0,50]};
+const HA_INT=new Set(['sz','p','insN','impCols','impRows','bdN','sides']);
+const HA_COLOR=new Set(['base','vein','acc','lab','base2','labBg','labTxt','labLine','bdCustom','patCustom','backPlateColor','tcB','tcT']);
+const HA_NESTED={
+ cap:{on:'b',an:'s',est:'s',ah:[0,500],prop:[1,400],bd:[0,500],bh:[0,500],bmat:'s',forma:'s',h:[0,500],d:[0,500],w:[0,500],p:[0,500],rr:[0,100],mat:'s',cor:'s',faixa:'s',fmat:'s',rib:[0,200],topo:'s',txt:'s',enc:'s',ri:[0,200],pf:[0,200]},
+ fxEls:{logo:'b',texto:'b',moldura:'b',icone:'b',arte:'b'},
+ mold:{esp:[0,100],pino:'b',canal:[0,100],resp:[0,100],chaves:'b',folga:[0,10],vox:[.01,10],ver:'s',expl:[0,200]},
+ lgEd:{f:'s',l:'s',t:'s',fo:'s',i:'s',ip:'s',col:'s',ts:HA_PCT,is:HA_PCT}};
+const HA_EXTRA={lib:'s',insKit:'s',kOpen:[0,100],mOpen:[0,100],lastPlain:'b',monoAuto:'b'};
+const haPlain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const haClamp=(v,r)=>Math.max(r[0],Math.min(r[1],v));
+function haNested(v,spec){if(!haPlain(v))return undefined;const o={};for(const k of Object.keys(spec)){if(!(k in v))continue;const t=spec[k],x=v[k];
+ if(t==='b'&&typeof x==='boolean')o[k]=x;else if(t==='s'&&typeof x==='string')o[k]=x.slice(0,4000);
+ else if(Array.isArray(t)&&typeof x==='number'&&isFinite(x))o[k]=haClamp(x,t)}return o}
+function sanitizeState(st){if(!haPlain(st))return null;const o={};
+ for(const k of Object.keys(DEF)){if(k==='cap'||k==='fxEls'||!(k in st))continue;const v=st[k],t=typeof DEF[k];
+  if(t==='number'&&typeof v==='number'&&isFinite(v))o[k]=HA_INT.has(k)?Math.round(haClamp(v,HA_NUM[k]||[-1e5,1e5])):haClamp(v,HA_NUM[k]||[-1e5,1e5]);
+  else if(t==='boolean'&&typeof v==='boolean')o[k]=v;
+  else if(t==='string'&&typeof v==='string'){if(k==='cat'&&!(v in CATS))continue;if(k==='model'&&!HA_MODELS.includes(v))continue;
+   if(HA_COLOR.has(k)&&v&&!/^#[0-9a-f]{6}$/i.test(v))continue;o[k]=v.slice(0,k==='logo'?8e6:4000)}}
+ for(const k of Object.keys(HA_NESTED)){const n=haNested(st[k],HA_NESTED[k]);if(n!==undefined)o[k]=n}
+ for(const k of Object.keys(HA_EXTRA)){if(!(k in st))continue;const t=HA_EXTRA[k],v=st[k];
+  if(t==='b'&&typeof v==='boolean')o[k]=v;else if(t==='s'&&typeof v==='string')o[k]=v.slice(0,80);
+  else if(Array.isArray(t)&&typeof v==='number'&&isFinite(v))o[k]=haClamp(v,t)}
+ if(o.logo&&!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.logo))o.logo='';
+ if('sides' in o&&![3,4,5,6,8].includes(o.sides))o.sides=DEF.sides;
+ /* compatibilidade: projeto antigo sem mInt/insGap usava o comportamento da época */
+ if(!('mInt' in st))o.mInt=false;if(!('insGap' in st))o.insGap=0;return o}
+/*HA-CLEAN-END*/
+
 let S={...DEF};
-try{const s=JSON.parse(localStorage.getItem('atelie_caixas_v1')||'null');if(s){S={...DEF,...s};if(!('mInt' in s))S.mInt=false;if(!('insGap' in s))S.insGap=0}}catch(e){}
+try{const s=sanitizeState(JSON.parse(localStorage.getItem('atelie_caixas_v1')||'null'));if(s)S={...DEF,...s,fxEls:{...DEF.fxEls,...(s.fxEls||{})}}}catch(e){}
 if(S.f3Mode==='foto')S.f3Mode='modelo';
 const FONTS={'Cormorant Garamond':[700,600,500,'Clássica'],'Playfair Display':[700,600,400,'Elegante'],'Bodoni Moda':[700,600,400,'Fashion'],'Libre Baskerville':[700,400,400,'Tradicional'],'Cinzel':[700,600,400,'Romana (maiúsculas)'],'Marcellus':[400,400,400,'Suave'],'Italiana':[400,400,400,'Fina'],'Great Vibes':[400,400,400,'Manuscrita'],'Montserrat':[600,600,500,'Moderna'],'Josefin Sans':[600,600,400,'Geométrica'],'Fredoka':[700,600,500,'Infantil'],'Baloo 2':[800,600,600,'Divertida'],'Quicksand':[700,600,600,'Arredondada'],'Comfortaa':[700,700,700,'Redonda'],'Pacifico':[400,400,400,'Retrô']};
 function fnt(wt,size){const b=wt==700,f=b?S.fontB:S.fontT,W=FONTS[f]||FONTS['Cormorant Garamond'],r=b?W[0]:wt==600?W[1]:W[2];return `${r} ${size}px "${f}", Georgia, serif`}
@@ -934,13 +978,15 @@ const LIQ={rosa:['Rosa','#f4c6cf'],ambar:['Âmbar','#e0a64e'],transparente:['Inc
 const ROUNDB=['cilindro','splash_cil','rollon','pote','ambar','lata','copo','ombro','splash_pet','ambar_madeira','fosco_madeira','copo_baixo'];
 var LAB3D=false;
 function labTexCv(w,h){const px=Math.min(10,1800/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*px);cv.height=Math.round(h*px);const c=cv.getContext('2d');c.scale(px,px);LAB3D=true;try{drawLabel(c,0,0,w,h)}finally{LAB3D=false}return cv}
-function botFace(){const k=BOT[S.botK]?S.botK:'retangular',H=S.bH*10,W=S.bW*10,D=S.bD*10,r=W/2;
+function botFaceFor(k,Hcm,Wcm,Dcm){k=BOT[k]?k:'retangular';const H=Hcm*10,W=Wcm*10,D=Dcm*10,r=W/2;
  const F={retangular:[H*.02,H*.72,W*.86],facetado:[H*.1,H*.6,W*.66],redondo:[H*.16,H*.58,W*.58],oval:[H*.16,H*.58,W*.6],gota:[H*.06,H*.44,W*.52],splash:[H*.04,H*.74,W*.92],splash_bomba:[H*.04,H*.7,W*.9],sabonete:[H*.08,H*.92,W*.9],
-  cilindro:[3,H*.7],splash_cil:[4,H*.76],rollon:[3,H*.52],pote:[4,H*.84],ambar:[4,H*.8],lata:[2,H*.76],copo:[4,H*.94],quadrado:[H*.06,H*.66,W*.8],arco:[H*.06,H*.56,W*.78],difusor:[H*.04,H*.38,W*.86],contagotas:[3,H*.5],spray_bolso:[3,H*.7],sab_liquido:[4,H*.6],pote_creme:[3,H*.56],vela_pilar:[H*.12,H*.88],ombro:[4,H*.72],bolso:[H*.05,H*.78,W*.88],splash_oval:[H*.04,H*.8,W*.72],splash_pet:[4,H*.82],ambar_madeira:[5,H*.72],fosco_madeira:[5,H*.72],copo_baixo:[4,H*.66]}[k];
+  cilindro:[3,H*.7],splash_cil:[4,H*.76],rollon:[3,H*.52],pote:[4,H*.84],ambar:[4,H*.8],lata:[2,H*.76],copo:[4,H*.94],quadrado:[H*.06,H*.66,W*.8],arco:[H*.06,H*.56,W*.78],difusor:[H*.04,H*.38,W*.86],contagotas:[3,H*.5],spray_bolso:[3,H*.7],sab_liquido:[4,H*.6],pote_creme:[3,H*.56],vela_pilar:[H*.12,H*.88],ombro:[4,H*.72],bolso:[H*.05,H*.78,W*.88],splash_oval:[H*.04,H*.8,W*.72],splash_pet:[4,H*.82],ambar_madeira:[5,H*.72],fosco_madeira:[5,H*.72],copo_baixo:[4,H*.66]}[k]||[H*.05,H*.7,W*.85];
  return ROUNDB.includes(k)?{round:true,y0:F[0],y1:F[1],r:k==='copo'?r*.95:r,circ:2*Math.PI*(k==='copo'?r*.95:r)}:{round:false,y0:F[0],y1:F[1],w:F[2],z:D/2}}
-function botFit(){const f=botFace(),lw=S.labW*10,lh=S.labH*10,hh=(f.y1-f.y0)*.92;
- if(f.round){const ok=lh<=hh;return{ok,maxW:f.circ*.5,maxH:hh,msg:(ok?'✓ ':'⚠ ')+`Altura útil do frasco: ${fmt(Math.round(hh)/10)} cm. `+(lw>=f.circ?`O rótulo dá a volta inteira (o frasco tem ${fmt(Math.round(f.circ)/10)} cm de volta).`:lw>f.circ*.5?`O rótulo cobre mais da metade da volta (${fmt(Math.round(f.circ)/10)} cm).`:`Cabe na frente, cobrindo ${Math.round(lw/f.circ*100)}% da volta.`)+(ok?'':' Diminua a altura do rótulo.')}}
- const ok=lw<=f.w*.96&&lh<=hh;return{ok,maxW:f.w*.92,maxH:hh,msg:ok?`✓ O rótulo de ${fmt(S.labW)} × ${fmt(S.labH)} cm cabe na frente (máximo ${fmt(Math.round(f.w*.92)/10)} × ${fmt(Math.round(hh)/10)} cm).`:`⚠ O rótulo de ${fmt(S.labW)} × ${fmt(S.labH)} cm é maior que a frente do frasco (máximo ${fmt(Math.round(f.w*.92)/10)} × ${fmt(Math.round(hh)/10)} cm). Use “Encaixar rótulo no frasco”.`}}
+function botFace(){return botFaceFor(S.botK,S.bH,S.bW,S.bD)}
+function botFitFor(k,bH,bW,bD,labW,labH){const f=botFaceFor(k,bH,bW,bD),lw=labW*10,lh=labH*10,hh=(f.y1-f.y0)*.92;
+ if(f.round){const ok=lh<=hh&&lw<=f.circ;return{ok,round:true,circ:f.circ,maxW:f.circ*.5,maxH:hh,msg:(ok?'✓ ':'⚠ ')+`Altura útil do frasco: ${fmt(Math.round(hh)/10)} cm. `+(lw>f.circ?`O rótulo de ${fmt(labW)} cm é maior que a volta inteira do frasco (${fmt(Math.round(f.circ)/10)} cm): diminua a largura do rótulo.`:lw>=f.circ*.98?`O rótulo dá a volta inteira (o frasco tem ${fmt(Math.round(f.circ)/10)} cm de volta).`:lw>f.circ*.5?`O rótulo cobre mais da metade da volta (${fmt(Math.round(f.circ)/10)} cm).`:`Cabe na frente, cobrindo ${Math.round(lw/f.circ*100)}% da volta.`)+(lh>hh?' Diminua a altura do rótulo.':'')}}
+ const ok=lw<=f.w*.96&&lh<=hh;return{ok,round:false,circ:0,maxW:f.w*.92,maxH:hh,msg:ok?`✓ O rótulo de ${fmt(labW)} × ${fmt(labH)} cm cabe na frente (máximo ${fmt(Math.round(f.w*.92)/10)} × ${fmt(Math.round(hh)/10)} cm).`:`⚠ O rótulo de ${fmt(labW)} × ${fmt(labH)} cm é maior que a frente do frasco (máximo ${fmt(Math.round(f.w*.92)/10)} × ${fmt(Math.round(hh)/10)} cm). Use “Encaixar rótulo no frasco”.`}}
+function botFit(){return botFitFor(S.botK,S.bH,S.bW,S.bD,S.labW,S.labH)}
 function buildBottleLib(opt){if(!window.THREE)return;const k=BOT[S.botK]?S.botK:'retangular',H=S.bH*10,W=S.bW*10,D=S.bD*10,r=W/2,grp=new THREE.Group(),V=(a,b)=>new THREE.Vector2(a,b);
  const g=GLASS[S.glass]||GLASS.transparente,cp=CAPC[S.capC]||CAPC.dourada,lq=(LIQ[S.liqC]||LIQ.rosa)[1];
  const glass=new THREE.MeshPhysicalMaterial({color:new THREE.Color(g[1]),transparent:true,opacity:g[2]<.4?.16:g[2]*.85,roughness:Math.min(g[3],.5)*.6,metalness:0,clearcoat:1,clearcoatRoughness:.02,reflectivity:1,envMapIntensity:2.4,side:THREE.FrontSide,depthWrite:false});
@@ -1153,6 +1199,11 @@ async function capImport(file){const ext=(file.name.split('.').pop()||'').toLowe
  let n=0;for(const g of geos)n+=g.attributes.position.count;const P=new Float32Array(n*3);let o2=0;for(const g of geos){P.set(g.attributes.position.array.slice(0,g.attributes.position.count*3),o2);o2+=g.attributes.position.count*3}
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.computeVertexNormals();G.computeBoundingBox();const bb=G.boundingBox;G.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);
  IMPCAP={g:G,name:file.name,tris:n/3};capSet({forma:'importado'});$('anMsg').textContent=`“${file.name}” carregado (${Math.round(n/3).toLocaleString('pt-BR')} triângulos). Ajuste a altura e a base.`;if(VIEW!=='cap3')$('tabs').querySelector('[data-v="cap3"]').click()}catch(e){$('anMsg').textContent='Não consegui ler esse arquivo 3D. Exporte de novo como .stl, .obj ou .glb.'}}
+// Exportar/adicionar tampa nunca pode sair só com a base enquanto o GLB realista carrega:
+// aguarda o modelo (ou devolve o motivo do bloqueio) antes de gerar qualquer arquivo.
+async function capReady(C){if(C.forma==='importado'&&!IMPCAP)return'Importe a escultura primeiro: sem o arquivo, a exportação sairia só com a base.';
+ if(C.forma==='animal'&&C.est==='realista'&&ANMOD[C.an]&&!anModelReady(C.an)){try{await anModel(C.an)}catch(e){return'Não consegui carregar o modelo realista agora. Confira a internet e tente de novo — não exportei só a base.'}
+  if(!anModelReady(C.an))return'O modelo realista ainda está carregando. Aguarde um instante e tente de novo — não exportei só a base.'}return''}
 function buildAnimalCap(C,mat){if(C.est==='realista'&&C.forma==='animal'&&ANMOD[C.an]){const r=anModelReady(C.an);if(r){const g=new THREE.Group(),m=new THREE.Mesh(anRealGeo(C,r),anRealMat(C,r));m.castShadow=true;m.userData.capPart='escultura';g.add(m);if(ANMOD[C.an].collar)g.add(anCollar(C,C.mat==='modelo'?capMaterial(C.bmat||'ouro'):capMaterial(C.bmat||C.mat,C.cor)));g.userData.real=true;return g}anModel(C.an).then(()=>{if(is3V(VIEW))build3d();anUI()}).catch(()=>{});const g0=new THREE.Group();g0.add(anCollar(C,capMaterial(C.bmat||(C.mat in CAPMAT?C.mat:'ouro'),C.cor)));g0.userData.loading=true;return g0}
  const g=new THREE.Group(),bm=capMaterial(C.bmat||C.mat,C.cor),R=C.bd/2,ri=Math.min(C.ri,R-1.2),pf=Math.min(C.pf,C.bh-1.2);
  const base=new THREE.Mesh(capLathe([[ri,0],[R-.6,0],[R,.6],[R,C.bh-.6],[R-.6,C.bh],[0,C.bh],[0,pf],[ri,pf],[ri,0]],96),bm);base.castShadow=true;base.userData.capPart='base';g.add(base);
@@ -1217,10 +1268,14 @@ function buildImported(){const H=S.bH*10,o=IMP3.clone(true),grp=new THREE.Group(
  b.getSize(sz);const W=sz.x,D=sz.z,round=Math.abs(W-D)<Math.max(W,D)*.18,f=round?{round:true,y0:H*.12,y1:H*.68,r:W/2,circ:Math.PI*W}:{round:false,y0:H*.12,y1:H*.68,w:W*.8,z:D/2};
  const kk=S.f3PhotoLab?placeLabel(grp,f):1;finishGrp(grp,H,W,kk)}
 async function exp3d(kind){try{if(VIEW!=='fr3')$('tabs').querySelector('[data-v="fr3"]').click();await new Promise(r=>setTimeout(r,300));if(!R3||!R3.mesh){msg.textContent='Abra a aba Frasco primeiro.';return}
+  // A geometria interna do frasco está em mm; a cena só escala/gira para apresentação.
+  // Exporta um clone sem essa escala/rotação, pelo motor P3 (STL em mm, GLB em metros,
+  // com prévia e relatório de malha) — nunca o objeto da tela direto no exportador.
+  let loading=false;R3.mesh.traverse(o=>{if(o.userData&&o.userData.loading)loading=true});
+  if(loading){msg.textContent='Carregando o modelo realista da tampa… aguarde para exportar (não vou exportar só a base).';const wait=await capReady(capS());if(wait){msg.textContent=wait;return}build3d();await new Promise(r=>setTimeout(r,300));if(!R3||!R3.mesh){msg.textContent='Abra a aba Frasco primeiro.';return}}
+  const g=R3.mesh.clone(true);g.position.set(0,0,0);g.rotation.set(0,0,0);g.scale.set(1,1,1);g.updateMatrixWorld(true);
   const nm=`Frasco 3D ${[S.b1,S.b2].join(' ').trim()}`.replace(/[^\p{L}\p{N} ._-]/gu,'').trim();
-  if(kind==='stl'){await loadJS(EX3+'exporters/STLExporter.js');const dv=new THREE.STLExporter().parse(R3.mesh,{binary:true});await saveOut(dl,{filename:nm+'.stl',data:new Blob([dv],{type:'model/stl'})});msg.textContent='Arquivo STL salvo (para impressora 3D, sem cores).';return}
-  await loadJS(EX3+'exporters/GLTFExporter.js');const res=await new Promise((ok,no)=>{try{new THREE.GLTFExporter().parse(R3.mesh,ok,{binary:true,maxTextureSize:2048})}catch(e){no(e)}});
-  await saveOut(dl,{filename:nm+'.glb',data:new Blob([res],{type:'model/gltf-binary'})});msg.textContent='Arquivo 3D (.glb) salvo, com cores e rótulo.'}catch(e){msg.textContent=e&&e.code==='declined'?'Cancelado.':'Não deu para exportar o 3D agora. Confira a internet e tente de novo.'}}
+  await P3.save(g,kind,nm);msg.textContent=`Prévia aberta: ${kind==='stl'?'STL em milímetros reais (para impressora 3D, sem cores)':'GLB em metros, com cores e rótulo'}. ${P3.txt(P3.report(g))}`}catch(e){msg.textContent=e&&e.code==='declined'?'Cancelado.':'Não deu para exportar o 3D agora. Confira a internet e tente de novo.'}}
 async function import3d(file){const ext=(file.name.split('.').pop()||'').toLowerCase();try{await loadLib('three');if(ext==='glb'||ext==='gltf'){await loadJS(EX3+'loaders/GLTFLoader.js');const data=ext==='glb'?await file.arrayBuffer():await file.text();IMP3=await new Promise((ok,no)=>new THREE.GLTFLoader().parse(data,'',g=>ok(g.scene),no))}
   else if(ext==='obj'){await loadJS(EX3+'loaders/OBJLoader.js');IMP3=new THREE.OBJLoader().parse(await file.text())}else{$('f3FileMsg').textContent='Use um arquivo .glb, .gltf ou .obj.';return}
   S.f3Mode='arquivo';$('f3FileMsg').textContent=`Frasco “${file.name}” carregado. A altura segue o campo “Altura com tampa”.`;sync();upd(false);$('tabs').querySelector('[data-v="fr3"]').click()}catch(e){$('f3FileMsg').textContent='Não consegui ler esse arquivo 3D. Teste exportar de novo como .glb.'}}
@@ -2013,7 +2068,7 @@ function draw0(c,lines){
  [w,h]=upright(c,GEO.P.top);lidSmall(c,w,h);c.restore();
  [w,h]=upright(c,GEO.P.bottom);{const k=Math.min(w/54,h/28),acc=metal(c,w,h),bt=(S.b1+' '+S.b2).trim().toUpperCase();spaced(c,bt,w/2,h/2,fit(c,bt,8*PT*k,600,.5*k,w-8*k),600,.5*k,acc);spaced(c,S.vol,w/2,h/2+4.5*k,8*PT*k,500,.35*k,ACCL())}c.restore();
  if(GEO.win){c.save();c.beginPath();GEO.win.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](x,y));c.closePath();if(R3D&&!MASK){const[x0,y0]=GEO.win[0];const gr=c.createRadialGradient(GEO.P.front[0]+GEO.H*S.winY/100,(GEO.P.front[1]+GEO.P.front[3])/2,2,GEO.P.front[0]+GEO.H*S.winY/100,(GEO.P.front[1]+GEO.P.front[3])/2,GEO.W);gr.addColorStop(0,'#3a3530');gr.addColorStop(1,'#0c0b0a');c.fillStyle=gr}else c.fillStyle=MASK?'#000':'#ffffff';c.fill();c.strokeStyle=MASK?'#000':mix(S.acc,S.base,.2);c.lineWidth=.5;if(!MASK&&!R3D)c.stroke();c.restore()}
- if(lines){strokeLines(c,GEO.cut,GEO.fold,true)}}
+ if(lines){strokeLines(c,GEO.cut,GEO.fold,true);c.fillStyle='rgba(224,80,80,.12)';GEO.pieces.forEach((p,i)=>{if(GEO.types[i]!=='cola')return;c.beginPath();p.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()})}}
 // ---------- arte da caixa inteira ----------
 function bdCol(){return S.bdColor==='acc'?S.acc:S.bdColor==='vein'?S.vein:S.bdColor==='lab'?S.lab:S.bdCustom}
 function backdrop(c,[x0,y0,x1,y1],[fx,fy],rot){if(!S.bd||S.bd==='nenhum')return;const R=Math.hypot(x1-x0,y1-y0),col=bdCol(),sc=S.bdScale/100,Rn=rnd(S.bdSeed);
@@ -2202,12 +2257,24 @@ function pvzSet(z,fx=.5,fy=.5){z=Math.max(1,Math.min(6,z));const vw0=PVT.bw/PVZ.
 function pvzUI(){const el=$('pvZoom');if(!el)return;el.hidden=pv.hidden||VIEW==='arq'||VIEW==='3d'||VIEW==='fr3'||VIEW==='cap3'||VIEW==='ed3'||VIEW==='mold3';
  $('pvZoomLab').textContent=Math.round(PVZ.z*100)+'%';el.classList.toggle('min',PVZ.z<=1.01);pv.style.cursor=PVZ.z>1?'grab':''}
 // berço
-function insGeom(){let iw=GEO.W-1.5,id=GEO.D-1.5;if(S.model==='rigida'){const Rg=rigGeom();iw=Rg.L-2*Rg.t-1.5;id=Rg.W-2*Rg.t-1.5}else if(S.model==='maleta'){iw=S.rw*10-4*Math.max(.3,+S.pT||.4)-1.5;id=S.rh*10-2*Math.max(.3,+S.pT||.4)-1.5}else if(AUTOS.includes(S.model)){iw=S.rw*10+KPmm()-1.5;id=S.rh*10+KPmm()-1.5}else if(XM[S.model]){iw=S.rl*10;id=S.rw*10}const lh=S.insH*10,o=8,mdl=S.insModel||'plataforma',tab=mdl==='suspenso'?lh+10:lh;
+// Mapa de eixos por modelo: plataforma (iw×id), altura interna (hi) e qual campo
+// cresce em cada direção (gw/gd/gh). AUTOS/maleta/hexagonal/pétala têm rl=altura;
+// hexagonal/pétala têm rw=diâmetro de canto a canto e a plataforma é limitada ao
+// círculo interno (2×apótema = rw·cos(π/N)), menos 1,5 mm de folga.
+function insAxes(){const M=S.model;
+ if(M==='cartucho')return{iw:(typeof GEO!=='undefined'&&GEO?GEO.W:S.dw*10)-1.5,id:(typeof GEO!=='undefined'&&GEO?GEO.D:S.dd*10)-1.5,hi:S.dh*10-(S.mInt?0:(+S.pT||.4)),gw:'dw',gd:'dd',gh:'dh'};
+ if(M==='rigida'){const Rg=rigGeom();return{iw:Rg.L-2*Rg.t-1.5,id:Rg.W-2*Rg.t-1.5,hi:Rg.H-Rg.t,gw:'rl',gd:'rw',gh:'rh'}}
+ if(M==='maleta')return{iw:S.rw*10-4*Math.max(.3,+S.pT||.4)-1.5,id:S.rh*10-2*Math.max(.3,+S.pT||.4)-1.5,hi:S.rl*10,gw:'rw',gd:'rh',gh:'rl'};
+ if(AUTOS.includes(M))return{iw:S.rw*10+KPmm()-1.5,id:S.rh*10+KPmm()-1.5,hi:S.rl*10,gw:'rw',gd:'rh',gh:'rl'};
+ if(M==='hexagonal'||M==='petala'){const N=(M==='hexagonal'?[3,4,5,6,8]:[4,5,6,8]).includes(+S.sides)?+S.sides:6,insc=S.rw*10*Math.cos(Math.PI/N);return{iw:insc-1.5,id:insc-1.5,hi:S.rl*10,gw:'rw',gd:'rw',gh:'rl',poly:N,insc}}
+ if(M==='cilindrica')return{iw:S.cd*10-1.5,id:S.cd*10-1.5,hi:S.ch*10,gw:'cd',gd:'cd',gh:'ch'};
+ return{iw:S.rl*10-1.5,id:S.rw*10-1.5,hi:S.rh*10,gw:'rl',gd:'rw',gh:'rh'}}
+function insGeom(){const AX=insAxes();let iw=AX.iw,id=AX.id;const lh=S.insH*10,o=8,mdl=S.insModel||'plataforma',tab=mdl==='suspenso'?lh+10:lh;
  const X0=o+tab,Y0=o+tab,cut=[],fold=[],seg=(a,b,k)=>(k?cut:fold).push([a[0],a[1],b[0],b[1]]);
  for(const[a,b]of[[[X0,Y0],[X0+iw,Y0]],[[X0,Y0+id],[X0+iw,Y0+id]],[[X0,Y0],[X0,Y0+id]],[[X0+iw,Y0],[X0+iw,Y0+id]]])seg(a,b,0);
  const P=[[X0,Y0],[X0,Y0-tab],[X0+iw,Y0-tab],[X0+iw,Y0],[X0+iw+tab,Y0+.8],[X0+iw+tab,Y0+id-.8],[X0+iw,Y0+id],[X0+iw,Y0+id+tab],[X0,Y0+id+tab],[X0,Y0+id],[X0-tab,Y0+id-.8],[X0-tab,Y0+.8],[X0,Y0]];
  P.slice(1).forEach((q,i)=>{const p=P[i];if(!((p[0]===X0||p[0]===X0+iw)&&(q[0]===X0||q[0]===X0+iw)&&p[0]===q[0]&&Math.abs(p[1]-q[1])>=lh-1e-6&&false))seg(p,q,1)});
- const fr=S.insShape==='frasco'||S.insShape==='deitado',fp=(BOT[S.botK]||BOT.retangular).fp,gp=fr?2*Math.max(0,Math.min(5,+S.insGap||0)):0,hw=(S.insShape==='deitado'?S.bH*10*((BOT[S.botK]||{}).hf||1):fr?S.bW*10:S.insA*10)+gp,hd=(S.insShape==='deitado'?S.bW*10:fr?(fp==='circle'?S.bW:S.bD)*10:(S.insShape==='circle'||S.insShape==='estrela'?S.insA:S.insB)*10)+gp,N=Math.max(1,Math.min(4,Math.round(+S.insN||1))),along=iw>=id,gap=6;let slots;
+ const fr=S.insShape==='frasco'||S.insShape==='deitado',fp=(BOT[S.botK]||BOT.retangular).fp,gp=fr?2*Math.max(0,Math.min(5,+S.insGap||0)):0;let hw=(S.insShape==='deitado'?S.bH*10*((BOT[S.botK]||{}).hf||1):fr?S.bW*10:S.insA*10)+gp,hd=(S.insShape==='deitado'?S.bW*10:fr?(fp==='circle'?S.bW:S.bD)*10:(S.insShape==='circle'||S.insShape==='estrela'?S.insA:S.insB)*10)+gp;if(S.insRot&&S.insShape==='frasco')[hw,hd]=[hd,hw];const N=Math.max(1,Math.min(4,Math.round(+S.insN||1))),along=iw>=id,gap=6;let slots;
  if(N===4)slots=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>[a*(hw+gap)/2,b*(hd+gap)/2]);else slots=Array.from({length:N},(_,i)=>{const o2=(i-(N-1)/2)*((along?hw:hd)+gap);return along?[o2,0]:[0,o2]});
  let hw2=hw,hd2=hd;if(mdl==='anel'){hw2=hd2=Math.max(hw,hd)}
  const needW=N===4?2*hw2+gap:along?N*hw2+(N-1)*gap:hw2,needD=N===4?2*hd2+gap:along?hd2:N*hd2+(N-1)*gap,mg={plataforma:3,suspenso:3,cruz:3.5,rampa:3,anel:3}[mdl]||3,ok=needW<=iw-2*mg&&needD<=id-2*mg;
@@ -2233,7 +2300,7 @@ function drawCylIns0(c,I){const x=I.o,y=I.o;c.fillStyle='#fff';c.fillRect(0,0,I.
 
 function labLayout(){const w=S.labW*10,h=S.labH*10,g=4,PW=210,PH=297,nx=Math.max(0,Math.floor((PW-16+g)/(w+g))),ny=Math.max(0,Math.floor((PH-36+g)/(h+g)));
  return{w,h,g,PW,PH,nx,ny,n:nx*ny,ox:(PW-(nx*(w+g)-g))/2,oy:30}}
-function drawLabels(c,L){for(let j=0;j<L.ny;j++)for(let i=0;i<L.nx;i++)drawLabel(c,L.ox+i*(L.w+L.g),L.oy+j*(L.h+L.g),L.w,L.h)}
+function drawLabels(c,L){if(!L.n){c.fillStyle='#a3271b';c.font='600 5px Inter, sans-serif';c.textAlign='center';c.fillText('Rótulo grande demais para a folha A4: diminua a largura ou a altura.',L.PW/2,60);return}for(let j=0;j<L.ny;j++)for(let i=0;i<L.nx;i++)drawLabel(c,L.ox+i*(L.w+L.g),L.oy+j*(L.h+L.g),L.w,L.h)}
 // várias caixas por folha
 function impUnit(){if(S.model==='cartucho'){const[bx0,by0,bx1,by1]=GEO.bounds;return{bw:bx1-bx0,bh:by1-by0,bx0,by0,fn:(c,l)=>draw(c,l)}}
  const G2=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom(),items=S.model==='rigida'?[...G2.lid.items,...G2.base.items]:G2.items,gp=6,lab=items.length>1?5:0;
@@ -2270,6 +2337,7 @@ function valCheck(){const E=[],W=[],M=S.model,bad=v=>!(typeof v==='number'&&isFi
   if(AUTOS.includes(M)&&!E.length){if(S.rh<2)E.push('Fundo automático: a profundidade precisa ter pelo menos 2 cm para o fundo travar.');if(S.rw<3)E.push('Fundo automático: a frente precisa ter pelo menos 3 cm para o fundo travar.');if(S.rh>S.rw*2)W.push('Fundo automático: a profundidade passa do dobro da frente. Troque frente e profundidade para o fundo travar melhor.')}
   if(S.ins&&!E.length&&M!=='cilindrica'){const I=insGeom();if(!I.ok)W.push('Berço: o frasco não cabe na plataforma com borda segura. Veja a sugestão do motor inteligente no passo Berço e toque em “Aplicar ajuste sugerido”.');
    const Hi=insHint();if(Hi&&['frasco','deitado'].includes(S.insShape)){const bh=S.bH*10,bd=S.bD*10;if(S.insShape==='frasco'&&bh>Hi-1)W.push(`Berço: o frasco tem ${fmt(S.bH)} cm de altura e o espaço interno da caixa tem ${fmt(Hi/10)} cm. Ele não fecha: aumente a altura da caixa.`);else if(S.insShape==='frasco'&&I.lh>=bh)W.push('Berço: a plataforma está mais alta que o frasco. Diminua a altura do berço.');if(S.insShape==='deitado'&&I.lh+bd>Hi)W.push(`Berço: com o frasco deitado sobre o berço (${fmt(I.lh/10)} + ${fmt(S.bD)} cm), a altura passa do espaço interno da caixa (${fmt(Hi/10)} cm).`)}}
+  if(S.labOn&&!E.length){const L=labLayout();if(!L.n)E.push(`Rótulos: o rótulo de ${fmt(S.labW)} × ${fmt(S.labH)} cm não cabe na folha A4 (máximo cerca de 19,4 × 26,1 cm por rótulo). Diminua o rótulo para gerar a folha.`);else{const f=botFit();if(!f.ok)W.push('Rótulo: '+f.msg.replace(/^[✓⚠]\s*/,''))}}
  }catch(e){E.push('As medidas atuais geram um molde inválido. Confira os números digitados.')}
  return{E,W}}
 
@@ -2278,19 +2346,19 @@ const INS_MODELS={plataforma:'Plataforma com furo',suspenso:'Suspenso com abas l
 function insSmart(){
  const I=insGeom(),Hi=insHint(),mdl=S.insModel||'plataforma',B=BOT[S.botK]||BOT.retangular,fr=['frasco','deitado'].includes(S.insShape);
  const r1=v=>Math.round(v*10)/10,needW=I.needW||I.hw,needD=I.needD||I.hd,mg=I.mg||2;
- const edgeW=(I.iw-needW)/2,edgeD=(I.id-needD)/2,issues=[],sugs=[];
- const boxGrow=(dWmm,dDmm,dHmm)=>{const a={};if(S.model==='cartucho'){if(dWmm>0)a.dw=r1(S.dw+dWmm/10);if(dDmm>0)a.dd=r1(S.dd+dDmm/10);if(dHmm>0)a.dh=r1(S.dh+dHmm/10)}
-  else if(S.model==='rigida'||XM[S.model]){if(dWmm>0)a.rl=r1(S.rl+dWmm/10);if(dDmm>0)a.rw=r1(S.rw+dDmm/10);if(dHmm>0)a.rh=r1(S.rh+dHmm/10)}return a};
- if(I.cav){if(!I.ok)issues.push('A plataforma é pequena para os itens do kit.');if(!I.fitAll)issues.push('O frasco é maior que o espaço dele no kit.');
+ const edgeW=(I.iw-needW)/2,edgeD=(I.id-needD)/2,issues=[],sugs=[];let fatal=false;const fmtmm=v=>(v<0?'-':'')+Math.abs(v).toFixed(2).replace('.',',');
+ const AX=insAxes(),boxGrow=(dWmm,dDmm,dHmm)=>{const a={},grow=(k,mm)=>{if(mm>0)a[k]=r1(S[k]+Math.ceil(AX.poly&&k==='rw'?mm/Math.cos(Math.PI/AX.poly):mm)/10)};
+  if(AX.gw===AX.gd)grow(AX.gw,Math.max(dWmm,dDmm));else{grow(AX.gw,dWmm);grow(AX.gd,dDmm)}grow(AX.gh,dHmm);return a};
+ if(I.cav){if(!I.ok){fatal=true;issues.push('A plataforma é pequena para os itens do kit.');}if(!I.fitAll)issues.push('O frasco é maior que o espaço dele no kit.');
   if(issues.length){const g=boxGrow(20,20,0);if(Object.keys(g).length)sugs.push({t:'Aumentar a caixa em 2 cm nos dois lados para o kit caber com margem.',a:g});
    sugs.push({t:'Trocar para divisória em cruz, que separa os itens sem reduzir os furos.',a:{insModel:'cruz'}})}}
  else{
-  if(edgeW<mg||edgeD<mg){issues.push(`A borda da plataforma fica com ${fmt(Math.max(0,Math.min(edgeW,edgeD)))} mm (mínimo seguro ${fmt(mg)} mm): o furo de ${fmt(I.hw/10)} × ${fmt(I.hd/10)} cm é grande para a plataforma de ${fmt(I.iw/10)} × ${fmt(I.id/10)} cm.`);
+  if(edgeW<mg||edgeD<mg){if(edgeW<0||edgeD<0)fatal=true;issues.push(`A borda da plataforma fica com ${fmtmm(Math.min(edgeW,edgeD))} mm (mínimo seguro ${fmt(mg)} mm): o furo de ${fmt(I.hw/10)} × ${fmt(I.hd/10)} cm é grande para a plataforma de ${fmt(I.iw/10)} × ${fmt(I.id/10)} cm.`+(Math.min(edgeW,edgeD)<0?' O furo é maior que a plataforma.':''));
    const dW=Math.max(0,needW+2*mg-I.iw),dD=Math.max(0,needD+2*mg-I.id),g=boxGrow(Math.ceil(dW),Math.ceil(dD),0);
    if(Object.keys(g).length)sugs.push({t:`Aumentar a caixa em ${fmt(Math.ceil(dW)/10)} cm na largura e ${fmt(Math.ceil(dD)/10)} cm na profundidade, mantendo o furo com ${fmt(mg)} mm de borda.`,a:g});
    if(fr&&S.insGap>1)sugs.push({t:'Reduzir a folga para 1 mm em volta do frasco.',a:{insGap:1}});
    if(fr&&S.insShape==='deitado')sugs.push({t:'Usar o furo em pé (formato da base), que ocupa bem menos plataforma.',a:{insShape:'frasco'}});
-   if(fr&&Math.abs(S.bW-S.bD)>.3&&needD+2*mg<=I.iw&&needW+2*mg<=I.id)sugs.push({t:'Girar o produto 90° dentro da caixa.',a:{bW:S.bD,bD:S.bW}});
+   if(fr&&S.insShape==='frasco'&&Math.abs(S.bW-S.bD)>.3&&needD+2*mg<=I.iw&&needW+2*mg<=I.id)sugs.push({t:'Girar o produto 90° dentro da caixa (só no berço; as medidas do frasco e do rótulo não mudam).',a:{insRot:!S.insRot}});
    if(!fr)sugs.push({t:`Reduzir o furo para ${fmt(Math.max(.5,(I.iw-2*mg)/10))} × ${fmt(Math.max(.5,(I.id-2*mg)/10))} cm (máximo com borda segura).`,a:{insA:r1(Math.max(.5,(I.iw-2*mg)/10)),insB:r1(Math.max(.5,(I.id-2*mg)/10))}})}
   if(fr&&S.insGap<1){const dW=Math.max(0,needW+3+2*mg-I.iw),dD=Math.max(0,needD+3+2*mg-I.id),g=boxGrow(Math.ceil(dW),Math.ceil(dD),0);sugs.push({t:'Folga recomendada de 1,5 mm em volta do frasco'+(Object.keys(g).length?', aumentando a caixa junto para manter a borda segura':'')+'.',a:{insGap:1.5,...g},soft:!issues.length})}
   if(fr&&S.insGap>2.5)sugs.push({t:'Folga acima de 2,5 mm deixa o frasco balançando: voltar para 1,5 mm.',a:{insGap:1.5},soft:true});
@@ -2298,17 +2366,17 @@ function insSmart(){
   if(S.insH>=S.bH&&fr){issues.push('A plataforma está mais alta que o produto.');sugs.push({t:`Baixar a altura do berço para ${fmt(recH)} cm.`,a:{insH:r1(recH)}})}
   else if(Math.abs(S.insH-recH)>1.2&&fr)sugs.push({t:`Altura sugerida do berço: ${fmt(recH)} cm (cerca de 1/4 da altura do produto).`,a:{insH:r1(recH)},soft:true});
   if(Hi&&fr){const bh=S.bH*10,bd=(B.fp==='circle'?S.bW:S.bD)*10;
-   if(S.insShape==='frasco'&&bh>Hi-1){issues.push(`O produto tem ${fmt(S.bH)} cm e o espaço interno da caixa tem ${fmt(Hi/10)} cm: não fecha.`);
+   if(S.insShape==='frasco'&&bh>Hi-1){fatal=true;issues.push(`O produto tem ${fmt(S.bH)} cm e o espaço interno da caixa tem ${fmt(Hi/10)} cm: não fecha.`);
     const g=boxGrow(0,0,Math.ceil(bh+2-Hi));if(Object.keys(g).length)sugs.push({t:`Aumentar a altura da caixa para ${fmt((Hi+Math.ceil(bh+2-Hi))/10)} cm.`,a:g});
     if(bd+I.lh<=Hi)sugs.push({t:'Deitar o produto no berço (desenho do frasco deitado).',a:{insShape:'deitado'}})}
-   if(S.insShape==='deitado'&&I.lh+bd>Hi){issues.push('Deitado sobre o berço, o produto passa da altura interna da caixa.');
+   if(S.insShape==='deitado'&&I.lh+bd>Hi){fatal=true;issues.push('Deitado sobre o berço, o produto passa da altura interna da caixa.');
     sugs.push({t:`Baixar o berço para ${fmt(Math.max(.5,(Hi-bd)/10))} cm.`,a:{insH:r1(Math.max(.5,(Hi-bd)/10))}})}}
   if(B.fp==='circle'&&mdl==='plataforma')sugs.push({t:'Produto redondo: o berço anel/colmeia segura melhor em volta.',a:{insModel:'anel'},soft:true});
   if((S.insN>1||S.insShape==='kit')&&mdl==='plataforma')sugs.push({t:'Vários itens: a divisória em cruz evita que batam um no outro.',a:{insModel:'cruz'},soft:true});
   if(S.insShape==='kit'&&mdl==='plataforma')sugs.push({t:'Kit com alturas diferentes: a rampa/escada deixa cada item no seu nível.',a:{insModel:'rampa'},soft:true});
  }
- const hard=sugs.filter(x=>!x.soft),status=issues.length?(hard.length?'ajuste':'nao'):'ok';
- return{status,issues,sugs,iw:I.iw,id:I.id,hw:I.hw,hd:I.hd,edgeW,edgeD,mg,mdl,sheet:(I.W<=277&&I.H<=190)||(I.W<=190&&I.H<=277)?'A4':(I.W<=400&&I.H<=277)||(I.W<=277&&I.H<=400)?'A3':'maior que A3',ok:I.ok&&!issues.length};
+ const hard=sugs.filter(x=>!x.soft),status=issues.length?(fatal||!hard.length?'nao':'ajuste'):'ok';
+ return{status,issues,sugs,fatal,insc:AX.insc||0,poly:AX.poly||0,iw:I.iw,id:I.id,hw:I.hw,hd:I.hd,edgeW,edgeD,mg,mdl,sheet:(I.W<=277&&I.H<=190)||(I.W<=190&&I.H<=277)?'A4':(I.W<=400&&I.H<=277)||(I.W<=277&&I.H<=400)?'A3':'maior que A3',ok:I.ok&&!issues.length};
 }
 function insSmartUI(){const box=$('insSmart');if(!box)return;box.textContent='';if(!S.ins||S.model==='cilindrica')return;
  const R=insSmart(),d=document.createElement('div');d.className=R.status==='ok'?'':'w';
@@ -2320,7 +2388,7 @@ function insSmartUI(){const box=$('insSmart');if(!box)return;box.textContent='';
   b.onclick=()=>{Object.assign(S,sg.a);S.ins=true;geom();sync();upd(false);const m=$('msg');if(m)m.textContent='Ajuste do berço aplicado. Confira a prévia do molde e do 3D.'};d.append(b)});
  box.append(d)}
 
-function insHint(){const M=S.model;if(M==='cartucho')return S.dh*10-(S.mInt?0:(+S.pT||.4));if(M==='rigida'){const Rg=rigGeom();return Rg.H-Rg.t}if(AUTOS.includes(M))return S.rl*10;if(XM[M])return S.rh*10;return 0}
+function insHint(){return insAxes().hi||0}
 function showVal(){const V=valCheck(),ul=$('valBox');if(!ul)return V;ul.textContent='';for(const[t,c]of[[V.E,'e'],[V.W,'w']])for(const m of t){const li=document.createElement('li');li.className=c;li.textContent=(c==='e'?'⛔ ':'⚠ ')+m;ul.append(li)}return V}
 function render(){pvzUI();
  {const VV=valCheck();if(VV.E.length&&VIEW!=='tag'&&VIEW!=='lab'&&VIEW!=='arq'){showVal();if(VIEW!=='3d'&&VIEW!=='fr3'){pv.style.aspectRatio='210/90';const r=pv.getBoundingClientRect(),k=Math.min(4,(devicePixelRatio||1)*2);pv.width=Math.round(r.width*k);pv.height=Math.round(r.width*k*90/210);const c=pv.getContext('2d'),s=pv.width/210;c.setTransform(s,0,0,s,0,0);c.fillStyle='#fff';c.fillRect(0,0,210,90);c.fillStyle='#a3271b';c.font='600 6px Inter, sans-serif';c.textAlign='center';c.fillText('Medidas inválidas',105,38);c.font='400 4.4px Inter, sans-serif';c.fillStyle='#555';c.fillText(VV.E[0].slice(0,70),105,50)}$('info').textContent='Corrija as medidas para ver o molde.';return}}
@@ -2605,7 +2673,7 @@ for(const[id,k]of Object.entries(F))$(id).addEventListener('input',e=>{S[k]=['ts
 for(const[id,k]of Object.entries(B))$(id).addEventListener('change',e=>{S[k]=e.target.checked;sync();upd(id==='lgTint'||id==='two')});
 $('twoSug').innerHTML=TWO_SUG.map((p,i)=>`<button type="button" data-i="${i}"><span class="dot" style="background:linear-gradient(180deg,${p.base} 50%,${p.base2} 50%)"></span>${p.n}</button>`).join('');
 $('twoSug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=TWO_SUG[+b.dataset.i];Object.assign(S,{two:true,base:p.base,base2:p.base2,acc:p.acc,lab:p.lab,p:-1});sync();upd(true)});
-for(const[id,[k,lo,hi]]of Object.entries(DX))$(id).addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!(v>=lo&&v<=hi)){msg.textContent=`Use entre ${lo} e ${hi} cm.`;return}msg.textContent='';S[k]=v;upd(false)});
+for(const[id,[k,lo,hi]]of Object.entries(DX))$(id).addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!(v>=lo&&v<=hi)){msg.textContent=`Use entre ${lo} e ${hi} cm.`;return}msg.textContent='';S[k]=v;if(k==='labW'||k==='labH')S.labManual=true;upd(false)});
 const num=v=>{const m=String(v).trim().toLowerCase().replace(',','.').match(/^(\d*\.?\d+)\s*(mm|cm)?$/);return m?{v:+m[1],u:m[2]||''}:null};
 for(const[id,[k,lo,hi]]of Object.entries(DM)){
  $(id).addEventListener('input',e=>{const n=num(e.target.value);if(!n||n.u==='mm')return;if(n.v>=lo&&n.v<=hi){S[k]=n.v;S.sz=-1;upd(false,true)}});
@@ -2821,7 +2889,7 @@ $('ctrFix').addEventListener('click',()=>{const bB=S.frame==='sem'||S.labOp<50?S
  S.tcB=pick([bB],4.5);S.tcT=pick([S.base],4.5);sync();upd(false);msg.textContent='Cores das letras ajustadas para leitura.'});
 $('ctrReset').addEventListener('click',()=>{S.tcB='';S.tcT='';sync();upd(false)});
 const PKEY='atelie_projetos_v1';
-function plist(){try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return[]}}
+function plist(){try{const L=JSON.parse(localStorage.getItem(PKEY)||'[]');return Array.isArray(L)?L.filter(it=>haPlain(it)&&haPlain(it.state)).map(it=>({id:String(it.id??''),name:String(it.name||'Projeto').slice(0,80),date:+it.date||0,state:it.state})):[]}catch(e){return[]}}
 function pdraw(){const L=plist(),box=$('plist');box.textContent='';if(!L.length){const p=document.createElement('p');p.className='sub';p.textContent='Nenhum projeto salvo ainda.';box.append(p);return}
  for(const it of L){const d=document.createElement('div');d.className='pitem';const s=document.createElement('span');s.textContent=it.name;const sm=document.createElement('small');sm.textContent=new Date(it.date).toLocaleDateString('pt-BR');
   const o=document.createElement('button');o.className='btn sec';o.textContent='Abrir';o.onclick=()=>openProj(it);const x=document.createElement('button');x.className='btn sec';x.textContent='Excluir';x.setAttribute('aria-label','Excluir '+it.name);
@@ -2829,23 +2897,41 @@ function pdraw(){const L=plist(),box=$('plist');box.textContent='';if(!L.length)
   const du=document.createElement('button');du.className='btn sec';du.textContent='Duplicar';du.onclick=()=>{const L=plist();let n=it.name+' (cópia)',i=2;while(L.some(p=>p.name===n))n=`${it.name} (cópia ${i++})`;L.unshift({id:Date.now()+'',name:n,date:Date.now(),state:it.state});pput(L,`Projeto duplicado como “${n}”.`)};
   const rn=document.createElement('button');rn.className='btn sec';rn.textContent='Renomear';rn.onclick=()=>{const n=(prompt('Novo nome do projeto:',it.name)||'').trim().slice(0,80);if(!n||n===it.name)return;const L=plist();if(L.some(p=>p.name===n&&p.id!==it.id)){msg.textContent=`Já existe um projeto “${n}”.`;return}const q=L.find(p=>p.id===it.id);if(q)q.name=n;if(curP&&curP.id===it.id){curP.name=n;$('pName').value=n}pput(L,`Projeto renomeado para “${n}”.`)};
   d.append(s,sm,o,du,rn,x);box.append(d)}}
-function pput(L,ok){try{localStorage.setItem(PKEY,JSON.stringify(L));msg.textContent=ok}catch(e){msg.textContent='Não deu para salvar: espaço do aparelho cheio. Baixe um backup e exclua projetos antigos.'}pdraw()}
-function cleanState(st){const o={};if(!st||typeof st!=='object'||Array.isArray(st))return null;for(const k of Object.keys(DEF)){if(!(k in st))continue;const v=st[k],t=typeof DEF[k];if(t==='number'&&typeof v==='number'&&isFinite(v))o[k]=v;else if(t==='boolean'&&typeof v==='boolean')o[k]=v;else if(t==='string'&&typeof v==='string')o[k]=v.slice(0,k==='logo'?8e6:4000)}
- if(o.logo&&!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.logo))o.logo='';if('mInt' in st===false)o.mInt=false;if('insGap' in st===false)o.insGap=0;return o}
+function pput(L,ok){let done=true;try{localStorage.setItem(PKEY,JSON.stringify(L));msg.textContent=ok}catch(e){done=false;msg.textContent='Não deu para salvar: espaço do aparelho cheio. Baixe um backup e exclua projetos antigos.'}pdraw();return done}
+/*HA-SAVE-START*/
+/* Salvar nunca sobrescreve projeto homônimo em silêncio: só substitui sem perguntar
+   quando é o próprio projeto aberto (curP). Retorna true, 'cancel' ou false. */
+function saveProject(name){name=String(name??$('pName').value).trim().slice(0,80)||`${(S.b1+' '+S.b2).trim()} ${S.vol}`.slice(0,80);const all=plist(),ex=all.find(p=>p.name===name);
+ if(ex&&!(curP&&curP.id===ex.id)&&!confirm(`Já existe um projeto “${name}”. Substituir o projeto salvo pelo atual? Cancelar mantém o projeto antigo do jeito que está.`)){msg.textContent=`Não salvei: o projeto “${name}” que já existia foi mantido.`;return'cancel'}
+ let L=all.filter(p=>p.name!==name);const pid=Date.now()+'';L.unshift({id:pid,name,date:Date.now(),state:{...S}});
+ try{localStorage.setItem(PKEY,JSON.stringify(L));msg.textContent=`Projeto “${name}” salvo neste aparelho.`;curP={id:pid,name,j:stKey()};dirtyTick()}
+ catch(e){L[0].state={...S,logo:''};try{localStorage.setItem(PKEY,JSON.stringify(L));msg.textContent='Salvo sem o logo (espaço do aparelho cheio).';curP={id:pid,name,j:stKey()};dirtyTick()}catch(_){msg.textContent='Não deu para salvar: espaço do aparelho cheio. Exclua projetos antigos.';pdraw();return false}}
+ pdraw();return true}
+/*HA-SAVE-END*/
+function cleanState(st){return sanitizeState(st)}
+/* caixa atual de um backup (current), já saneada; null se ausente/inválida */
+function backupCurrentState(o){return haPlain(o)?cleanState(o.current):null}
 function hdraw(){const box=$('hlist');if(!box)return;box.textContent='';const L=hlistGet();if(!L.length){const p=document.createElement('p');p.className='sub';p.textContent='Ainda não há versões guardadas.';box.append(p);return}
  for(const h of L){const d=document.createElement('div');d.className='pitem';const s=document.createElement('span');s.textContent=h.name;const sm=document.createElement('small');sm.textContent=new Date(h.date).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  const b=document.createElement('button');b.className='btn sec';b.textContent='Restaurar';b.onclick=()=>{const st=cleanState(h.state);if(!st)return;histTick(true);const lg=S.logo;S={...DEF,...st,logo:lg};curP=null;drawSizes();geom();sync();loadTex();loadLogo(S.logo,()=>{});loadFonts().then(()=>upd(true));msg.textContent='Versão restaurada. A versão de antes também ficou guardada na lista.';hdraw()};d.append(s,sm,b);box.append(d)}}
+  const b=document.createElement('button');b.className='btn sec';b.textContent='Restaurar';b.onclick=()=>{const st=cleanState(h.state);if(!st)return;histTick(true);const lg=S.logo;S={...DEF,...st,fxEls:{...DEF.fxEls,...(st.fxEls||{})},logo:lg};curP=null;drawSizes();geom();sync();loadTex();loadLogo(S.logo,()=>{});loadFonts().then(()=>upd(true));msg.textContent='Versão restaurada. A versão de antes também ficou guardada na lista.';hdraw()};d.append(s,sm,b);box.append(d)}}
 $('pBak').addEventListener('click',async()=>{const data={app:'henry-atelie',v:1,date:new Date().toISOString(),current:S,projects:plist()};const d=new Date(),fn=`Henry Atelie backup ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
  try{await saveOut(dl,{filename:fn,data:new Blob([JSON.stringify(data)],{type:'application/json'})});msg.textContent=`Backup salvo com ${data.projects.length} projeto${data.projects.length===1?'':'s'} e a caixa atual.`}catch(e){msg.textContent=e&&e.code==='declined'?'Cancelado.':'Não foi possível salvar o backup.'}});
 $('pImp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>40e6){msg.textContent='Arquivo grande demais para ser um backup.';return}
  const rd=new FileReader();rd.onload=()=>{let o;try{o=JSON.parse(rd.result)}catch(_){msg.textContent='Esse arquivo não é um backup válido do Henry Ateliê.';return}
   if(!o||o.app!=='henry-atelie'||!Array.isArray(o.projects)){msg.textContent='Esse arquivo não é um backup válido do Henry Ateliê.';return}
-  const L=plist();let n=0;for(const p of o.projects.slice(0,300)){const st=cleanState(p&&p.state);if(!st)continue;let nm=String(p.name||'Projeto').slice(0,80),i=2;const base=nm;while(L.some(q=>q.name===nm))nm=`${base} (restaurado${i>2?' '+(i-1):''})`,i++;L.push({id:Date.now()+''+n,name:nm,date:+p.date||Date.now(),state:st});n++}
-  pput(L,`${n} projeto${n===1?'':'s'} restaurado${n===1?'':'s'} do backup.`)};rd.readAsText(f)});
+  const L=plist();let n=0;for(const p of o.projects.slice(0,300)){const st=cleanState(p&&p.state);if(!st)continue;let nm=String(p.name||'Projeto').trim().slice(0,80)||'Projeto',i=2;const base=nm;while(L.some(q=>q.name===nm))nm=`${base} (restaurado${i>2?' '+(i-1):''})`,i++;L.push({id:Date.now()+''+n,name:nm,date:+p.date||Date.now(),state:st});n++}
+   const fora=o.projects.length>300?` ${o.projects.length-300} projeto${o.projects.length-300===1?' ficou':'s ficaram'} de fora (limite de 300 por importação).`:'';
+   if(!pput(L,`${n} projeto${n===1?'':'s'} restaurado${n===1?'':'s'} do backup.${fora}`))return;
+   const cur=backupCurrentState(o);
+   if(cur&&confirm('O backup também traz a caixa que estava aberta quando ele foi feito. Restaurar também essa caixa atual? Cancelar mantém a caixa que está aberta agora e restaura só os projetos.')){
+    try{histTick(true)}catch(e){}S={...DEF,...cur,fxEls:{...DEF.fxEls,...(cur.fxEls||{})}};curP=null;drawSizes();geom();sync();loadTex();loadLogo(S.logo,()=>{});loadFonts().then(()=>upd(true));save();
+    msg.textContent=`${n} projeto${n===1?'':'s'} restaurado${n===1?'':'s'} do backup e a caixa atual do backup foi restaurada.${fora}`}
+   else if(cur)msg.textContent=`${n} projeto${n===1?'':'s'} restaurado${n===1?'':'s'} do backup. A caixa que estava aberta foi mantida.${fora}`};
+  rd.readAsText(f)});
 $('pHist').addEventListener('toggle',hdraw);
-function openProj(it){S={...DEF,...it.state};if(!('mInt' in it.state))S.mInt=false;if(!('insGap' in it.state))S.insGap=0;$('pName').value=it.name;drawSizes();geom();sync();loadTex();loadLogo(S.logo,()=>{});loadFonts().then(()=>{upd(true);curP={id:it.id,name:it.name,j:stKey()};dirtyTick()});msg.textContent=`Projeto “${it.name}” aberto.`}
+function openProj(it){const st=cleanState(it&&it.state);if(!st){msg.textContent='Esse projeto está danificado e não pôde ser aberto. Os outros projetos continuam salvos.';return}S={...DEF,...st,fxEls:{...DEF.fxEls,...(st.fxEls||{})}};$('pName').value=it.name;drawSizes();geom();sync();loadTex();loadLogo(S.logo,()=>{});loadFonts().then(()=>{upd(true);curP={id:it.id,name:it.name,j:stKey()};dirtyTick()});msg.textContent=`Projeto “${it.name}” aberto.`}
 $('mInt').addEventListener('change',e=>{S.mInt=e.target.value==='1';geom();upd(false)});$('pT').addEventListener('change',e=>{S.pT=+e.target.value;geom();upd(false)});
-window.__HA_READY=true;window.__HA_LIB_APPLY=id=>libApply(id);if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||new URLSearchParams(location.search).has('ha-test'))window.__HA={XM:()=>XM,insGeom:()=>insGeom(),makeDxf:()=>makeDxf(),makeProva:()=>makeProva(),LIB:()=>LIB,BL:()=>BL(),r3:()=>R3,capLib:()=>CAPLIB.length,capSet:o=>capSet(o),ANIMAIS:()=>ANIMAIS,BOT:()=>BOT,capLibApply:i=>capSet({...CAPDEF,...CAPLIB[i][2]}),anOpen:(a,e)=>{const g=anGeometry(a,e),gi=g.index?g:null;if(!gi)return -1;const I=gi.index.array,M=new Map();for(let i=0;i<I.length;i+=3)for(const[u,v]of[[I[i],I[i+1]],[I[i+1],I[i+2]],[I[i+2],I[i]]]){const k=u<v?u+'_'+v:v+'_'+u;M.set(k,(M.get(k)||0)+1)}let o=0;for(const c of M.values())if(c!==2)o++;return o},capImportText:(name,txt)=>capImport(new File([txt],name)),P3:()=>P3,ED:()=>ED,moldBuild:()=>moldBuild(),moldSet:o=>moldSet(o),edImportText:(name,txt)=>edImport([new File([txt],name)]),edAddPrim:k=>edAddPrim(k),edAddCap:()=>edAddCap(),capFile:async(kind,one)=>{await loadLib('three');const g=buildCap(),C=capS();if(g.userData.real&&kind!=='glb'&&!P3.report(g).ok)g.children.find(o=>o.userData.capPart==='escultura').geometry=anRealClosed(C,anModelReady(C.an));const b=await P3.file(g,kind,one);return{size:b.size,rep:P3.report(g)}},edFile:async(kind,one)=>{const b=await P3.file(edScene(),kind,one);const data=Array.from(new Uint8Array(await b.arrayBuffer()));return{size:b.size,bytes:data.slice(0,4),data,rep:P3.report(edScene())}},moldFile:async kind=>{const b=await P3.file(moldGroup(true),kind);return{size:b.size,rep:P3.report(moldGroup(true))}},anGeo:(a,e)=>{const g=anGeometry(a,e);g.computeBoundingBox();const P=g.attributes.position.count,I=g.index?g.index.count/3:P/3;return{v:P,t:I}},capBox:()=>{const C=capS(),g=buildCap(),b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());return{C,x:z.x,y:z.y,z:z.z}},lib:()=>LIB.map(x=>x.id),libData:()=>LIB,libApply:id=>libApply(id),fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,custom:!!R.userData.custom,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},pvz:()=>({z:PVZ.z,cx:PVZ.cx,cy:PVZ.cy,vx:PVT.vx,vy:PVT.vy,vw:PVT.vw,vh:PVT.vh}),pvzSet:z=>pvzSet(z),svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),insSmart:()=>insSmart(),val:()=>valCheck(),clean:cleanState};
+window.__HA_READY=true;window.__HA_LIB_APPLY=id=>libApply(id);if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||new URLSearchParams(location.search).has('ha-test'))window.__HA={XM:()=>XM,insGeom:()=>insGeom(),makeDxf:()=>makeDxf(),makeProva:()=>makeProva(),LIB:()=>LIB,BL:()=>BL(),r3:()=>R3,capLib:()=>CAPLIB.length,capSet:o=>capSet(o),ANIMAIS:()=>ANIMAIS,BOT:()=>BOT,capLibApply:i=>capSet({...CAPDEF,...CAPLIB[i][2]}),anOpen:(a,e)=>{const g=anGeometry(a,e),gi=g.index?g:null;if(!gi)return -1;const I=gi.index.array,M=new Map();for(let i=0;i<I.length;i+=3)for(const[u,v]of[[I[i],I[i+1]],[I[i+1],I[i+2]],[I[i+2],I[i]]]){const k=u<v?u+'_'+v:v+'_'+u;M.set(k,(M.get(k)||0)+1)}let o=0;for(const c of M.values())if(c!==2)o++;return o},capImportText:(name,txt)=>capImport(new File([txt],name)),P3:()=>P3,ED:()=>ED,moldBuild:()=>moldBuild(),moldSet:o=>moldSet(o),edImportText:(name,txt)=>edImport([new File([txt],name)]),edAddPrim:k=>edAddPrim(k),edAddCap:()=>edAddCap(),capFile:async(kind,one)=>{await loadLib('three');const wait=await capReady(capS());if(wait)throw new Error(wait);const g=buildCap(),C=capS();if(g.userData.loading)throw new Error('modelo realista ainda carregando');if(g.userData.real&&kind!=='glb'&&(()=>{const r=P3.report(g);return r.open||r.nm||r.orient})())g.children.find(o=>o.userData.capPart==='escultura').geometry=anRealClosed(C,anModelReady(C.an));const b=await P3.file(g,kind,one);return{size:b.size,rep:P3.report(g)}},edFile:async(kind,one)=>{const b=await P3.file(edScene(),kind,one);const data=Array.from(new Uint8Array(await b.arrayBuffer()));return{size:b.size,bytes:data.slice(0,4),data,rep:P3.report(edScene())}},moldFile:async kind=>{const b=await P3.file(moldGroup(true),kind);return{size:b.size,rep:P3.report(moldGroup(true))}},anGeo:(a,e)=>{const g=anGeometry(a,e);g.computeBoundingBox();const P=g.attributes.position.count,I=g.index?g.index.count/3:P/3;return{v:P,t:I}},capBox:()=>{const C=capS(),g=buildCap(),b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());return{C,x:z.x,y:z.y,z:z.z}},lib:()=>LIB.map(x=>x.id),libData:()=>LIB,libApply:id=>libApply(id),fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,custom:!!R.userData.custom,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},pvz:()=>({z:PVZ.z,cx:PVZ.cx,cy:PVZ.cy,vx:PVT.vx,vy:PVT.vy,vw:PVT.vw,vh:PVT.vh}),pvzSet:z=>pvzSet(z),svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),insSmart:()=>insSmart(),botFit:()=>botFit(),axes:()=>insAxes(),smart:()=>typeof smartSuggest==='function'?smartSuggest():null,val:()=>valCheck(),clean:cleanState};
 $('insN').addEventListener('change',e=>{S.insN=+e.target.value;geom();sync();upd(false)});
 $('lgEdI').innerHTML='<option value="">Nenhum</option>'+Object.keys(ICONS).map(k=>`<option value="${k}">${(ICONS[k][0]||k)}</option>`).join('');
 for(const[id,k]of[['lgEdF','f'],['lgEdL','l'],['lgEdT','t'],['lgEdFo','fo'],['lgEdI','i'],['lgEdIp','ip'],['lgEdTs','ts'],['lgEdIs','is'],['lgEdCol','col']])$(id).addEventListener(id==='lgEdTs'||id==='lgEdIs'||id==='lgEdCol'?'input':'change',e=>{S.lgEd={...LG_EDDEF,...(S.lgEd||{})};S.lgEd[k]=k==='ts'||k==='is'?+e.target.value:e.target.value;clearTimeout(lgApplyCustom.t);lgApplyCustom.t=setTimeout(lgApplyCustom,120)});
@@ -2961,7 +3047,7 @@ function libSearchText(p){
 const LIBTIER=()=>true; // tudo grátis por enquanto; ponto único para liberar a Biblioteca Premium no futuro
 const libImg=id=>{const p=LIB.find(x=>x.id===id);const file=p?.img||`${id}.jpg`;return((/(^|\\.)vercel\\.app$|^localhost$|^127\\./.test(location.hostname))?'':'https://henry-atelie.vercel.app')+`/assets/biblioteca/${file}`};
 let LIBUNDO=null,LIBF0={q:'',prod:'',est:'',fmt:'',acab:'',mat:'',vis:'todos'};
-const libLS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'[]');localStorage.setItem(k,JSON.stringify(v))}catch(e){return[]}};
+const libLS=(k,v)=>{try{if(v===undefined){const L=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(L)?L.filter(x=>typeof x==='string'):[]}localStorage.setItem(k,JSON.stringify(Array.isArray(v)?v.filter(x=>typeof x==='string'):[]))}catch(e){return[]}};
 function libApply(id,keepUndo){const P=LIB.find(x=>x.id===id);if(!P)return false;if(!keepUndo||!LIBUNDO)LIBUNDO=JSON.stringify(S);
  const st={...P.st};Object.assign(S,{bd:'nenhum',win:'nenhum',ins:false,insN:1,fx:'nenhum',fxEls:{...DEF.fxEls},sides:6,finish:'fosco',two:false,texScale:100,bgStyle2:'igual'},st);S.cat=P.cat;S.type=P.type||CATS[P.cat].type;S.l2=P.type||CATS[P.cat].l2||S.l2;S.p=-1;S.lib=id;drawSizes();
  const rec=libLS('henry_lib_rec').filter(x=>x!==id);rec.unshift(id);libLS('henry_lib_rec',rec.slice(0,12));
@@ -3000,8 +3086,8 @@ function libRenderOne3DPreview(p,canvas){
   R3.cam.position.set(center.x+dist*.62,center.y+dist*.34,center.z+dist*.78);R3.cam.lookAt(center);R3.cam.updateMatrixWorld(true);
   r.render(R3.sc,R3.cam);
   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(r.domElement,0,0,canvas.width,canvas.height);
-  canvas.dataset.done='1';canvas.dataset.previewError='';
- }catch(e){canvas.dataset.previewError='1';canvas.dataset.done='1'}
+  canvas.dataset.done='1';canvas.dataset.previewError='';canvas.style.display='';
+ }catch(e){canvas.dataset.previewError='1';canvas.dataset.done='1';canvas.style.display='none'}
  finally{
   const restored=JSON.parse(before);for(const k of Object.keys(S))if(!(k in restored))delete S[k];Object.assign(S,restored);GEO=oldG;logoImg=oldLogo;
   try{
@@ -3021,7 +3107,7 @@ function libPaint3DPreviews(items){
   if(cv&&!cv.dataset.done){
    LIB3DBUSY=true;
    try{await loadLib('three');if(seq===LIB3DSEQ)libRenderOne3DPreview(p,cv)}
-   catch(e){cv.dataset.previewError='1';cv.dataset.done='1'}
+   catch(e){cv.dataset.previewError='1';cv.dataset.done='1';cv.style.display='none'}
    finally{LIB3DBUSY=false}
   }
   if(queue.length&&seq===LIB3DSEQ){const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,40));idle(run,{timeout:350})}
@@ -3032,7 +3118,7 @@ function libRender(){const box=$('libGrid');if(!box)return;const fav=libLS('henr
  $('libCount').textContent=`${LA.length} de ${LIB.length} modelos`+(car?' · Carrossel, todos de uma vez':np<2?'':` · página ${LIBF0.pg+1} de ${np} · ${LIBF0.mode==='full'?'Tela cheia':'Quadros'}, ${per} por página`);box.classList.toggle('car',car);box.parentNode.classList.toggle('car',car);
  {const pgEl=$('libPager');if(car||np<2)pgEl.innerHTML='';else{const n=[];for(let i=0;i<np;i++)n.push(`<button type="button" class="pg" data-pg="${i}" aria-current="${i===LIBF0.pg}" aria-label="Página ${i+1}">${i+1}</button>`);pgEl.innerHTML=`<button type="button" data-pg="${LIBF0.pg-1}" ${LIBF0.pg?'':'disabled'}>‹ Anterior</button>${n.join('')}<button type="button" data-pg="${LIBF0.pg+1}" ${LIBF0.pg<np-1?'':'disabled'}>Próxima ›</button>`}}
  libChipsR();$('libUndo').hidden=!LIBUNDO;
- box.innerHTML=L.map(p=>`<article class="libCard" data-id="${p.id}"><div class="libImg">${libNeeds3DPreview(p)?'<canvas class="lib3dCanvas" width="900" height="900" data-lib3d-preview="'+p.id+'" aria-label="Prévia montada de '+p.n+'"></canvas>':'<img loading="lazy" alt="'+p.n+'" src="'+libImg(p.id)+'" onerror="this.style.visibility=\'hidden\'">'}<button type="button" class="libFav" data-act="fav" aria-pressed="${fav.includes(p.id)}" aria-label="Favoritar ${p.n}">${fav.includes(p.id)?'♥':'♡'}</button>${p.col==='ar'?'<span class="libTag">Arabian Luxury</span>':p.col==='natal'?'<span class="libTag" style="background:#a31f24">Natal</span>':''}</div>
+ box.innerHTML=L.map(p=>`<article class="libCard" data-id="${p.id}"><div class="libImg">${libNeeds3DPreview(p)?'<img class="libFallback" loading="lazy" alt="'+p.n+'" src="'+libImg(p.id)+'" onerror="this.style.visibility=\'hidden\'"><canvas class="lib3dCanvas" width="900" height="900" data-lib3d-preview="'+p.id+'" aria-label="Prévia montada de '+p.n+'"></canvas>':'<img loading="lazy" alt="'+p.n+'" src="'+libImg(p.id)+'" onerror="this.style.visibility=\'hidden\'">'}<button type="button" class="libFav" data-act="fav" aria-pressed="${fav.includes(p.id)}" aria-label="Favoritar ${p.n}">${fav.includes(p.id)?'♥':'♡'}</button>${p.col==='ar'?'<span class="libTag">Arabian Luxury</span>':p.col==='natal'?'<span class="libTag" style="background:#a31f24">Natal</span>':''}</div>
   <b>${p.n}</b><small>${p.prod} · ${p.est} · ${LIBF(p)}</small><small>${LIBT[p.mat]||p.mat} · ${LIBACAB[p.acab]||p.acab}</small><small>Dimensões do projeto: ${libDims(p)}</small>
   <div class="libBtns"><button type="button" class="btn sec" data-act="ver">Ver em 3D</button><button type="button" class="btn" data-act="usar">Personalizar</button><button type="button" class="lnk" data-act="salvar">Salvar como projeto</button></div></article>`).join('')||'<p class="sub">Nenhum modelo com esses filtros.</p>';libPaint3DPreviews(L)}
 
@@ -3059,7 +3145,7 @@ function libSetup(){const opts=(id,vals,lab)=>{$(id).innerHTML=`<option value=""
   if(!LIBTIER(P)){$('libMsg').textContent='Modelo da Biblioteca Premium.';return}
   libApply(id,a==='ver');
   if(a==='ver'){window.__libVer=true;$('stage').hidden=false;document.querySelector('[data-v="3d"]').click();$('stage').scrollIntoView({behavior:'smooth',block:'start'});$('libMsg').textContent=`“${P.n}” na Caixa montada. Gostou? Toque em Personalizar. Para voltar ao que você tinha, use “Voltar ao meu projeto”.`;libRender();return}
-  if(a==='salvar'){$('pName').value=P.n;$('pSave').click();$('libMsg').textContent=`“${P.n}” salvo em Meus projetos. Pode editar à vontade.`;libRender();return}
+  if(a==='salvar'){$('pName').value=P.n;const saved=saveProject(P.n);$('libMsg').textContent=saved===true?`“${P.n}” salvo em Meus projetos. Pode editar à vontade.`:saved==='cancel'?`Não salvei: já existe um projeto “${P.n}” e ele foi mantido do jeito que estava.`:'Não deu para salvar o projeto. Veja a mensagem em Meus projetos.';libRender();return}
   LIBUNDO=null;showGroup('pers');$('libMsg').textContent='';window.scrollTo({top:0,behavior:'smooth'})});
  libRender()}
 $('libPersonalize3d').addEventListener('click',()=>{if(!S.lib)return;showGroup('pers');$('libMsg').textContent='';const target=document.querySelector('section.card[data-g="pers"]');(target||$('groups')).scrollIntoView({behavior:'smooth',block:'start'});});
@@ -3091,33 +3177,43 @@ function is3V(v){return v==='3d'||v==='fr3'||v==='cap3'||v==='ed3'||v==='mold3'}
 const P3={
  tris(obj){obj.updateMatrixWorld(true);const parts=[],v=new THREE.Vector3();
   obj.traverse(o=>{if(!o.isMesh||!o.geometry||o.userData.noExport||o.userData.capPart==='decal')return;let hid=false,nm='';for(let q=o;q;q=q.parent){if(q.visible===false)hid=true;if(!nm&&q.userData&&q.userData.part)nm=q.userData.part}if(hid)return;
-   const g=o.geometry,P=g.attributes.position;if(!P)return;const I=g.index,n=I?I.count:P.count,a=new Float32Array(n*3);
+   const g=o.geometry,P=g.attributes.position;if(!P)return;const I=g.index,n=I?I.count:P.count,a=new Float32Array(n*3);let partObj=null;for(let q=o;q;q=q.parent)if(q.userData&&q.userData.part){partObj=q;break}
    for(let i=0;i<n;i++){v.fromBufferAttribute(P,I?I.getX(i):i).applyMatrix4(o.matrixWorld);a[i*3]=v.x;a[i*3+1]=v.y;a[i*3+2]=v.z}
    if(o.matrixWorld.determinant()<0)for(let t=0;t+8<a.length;t+=9)for(let k=0;k<3;k++){const q=a[t+3+k];a[t+3+k]=a[t+6+k];a[t+6+k]=q}
-   parts.push({name:nm||o.userData.capPart||o.name||'peça',a})});return parts},
+   parts.push({name:nm||o.userData.capPart||o.name||'peça',key:partObj,a})});return parts},
  // agrupa por nome, gira para Z para cima (padrão das impressoras), centraliza e apoia na mesa
- prep(obj,one){const by=new Map();for(const p of P3.tris(obj)){const k=one?'peça única':p.name,q=by.get(k);if(q)q.L.push(p.a);else by.set(k,{name:k,L:[p.a]})}
-  const parts=[...by.values()].map(q=>{let n=0;for(const a of q.L)n+=a.length;const a=new Float32Array(n);let o=0;for(const x of q.L){a.set(x,o);o+=x.length}return{name:q.name,a}});
+ prep(obj,one){const by=new Map();for(const p of P3.tris(obj)){const k=one?'peça única':(p.key||p.name),q=by.get(k);if(q)q.L.push(p.a);else by.set(k,{name:one?'peça única':p.name,L:[p.a]})}
+  const seen=new Map(),parts=[...by.values()].map(q=>{let n=0;for(const a of q.L)n+=a.length;const a=new Float32Array(n);let o=0;for(const x of q.L){a.set(x,o);o+=x.length}
+   const c=(seen.get(q.name)||0)+1;seen.set(q.name,c);return{name:c>1?`${q.name} (${c})`:q.name,a}});
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9;for(const p of parts){const a=p.a;for(let i=0;i<a.length;i+=3){const y=a[i+1],z=a[i+2];a[i+1]=-z;a[i+2]=y;if(a[i]<x0)x0=a[i];if(a[i]>x1)x1=a[i];if(-z<y0)y0=-z;if(-z>y1)y1=-z;if(y<z0)z0=y}}
   const cx=(x0+x1)/2,cy=(y0+y1)/2;for(const p of parts){const a=p.a;for(let i=0;i<a.length;i+=3){a[i]-=cx;a[i+1]-=cy;a[i+2]-=z0}}return parts},
- weld(a){const m=new Map(),V=[],F=[],q=x=>Math.round(x*1e3);for(let i=0;i+8<a.length;i+=9){const t=[0,1,2].map(k=>{const x=a[i+k*3],y=a[i+k*3+1],z=a[i+k*3+2],key=q(x)+','+q(y)+','+q(z);let id=m.get(key);if(id===undefined){id=V.length/3;V.push(x,y,z);m.set(key,id)}return id});if(t[0]!==t[1]&&t[1]!==t[2]&&t[0]!==t[2])F.push(t[0],t[1],t[2])}return{V,F}},
- check(parts){let tri=0,open=0,nm=0,deg=0,orient=0,vol=0;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
-  for(const p of parts){const{V,F}=P3.weld(p.a),N=V.length/3,E=new Map();let partVol=0;
+ // Solda contando os degenerados ANTES de descartar: colapso na solda, área zero ou
+ // coordenada inválida entram em `deg` (e reprovam no relatório); o arquivo gerado
+ // (STL/OBJ/3MF/GLB) sai só com as faces válidas de F, sem normais zero.
+ weld(a){const m=new Map(),V=[],F=[],q=x=>Math.round(x*1e3);let deg=0,degCol=0,degArea=0;for(let i=0;i+8<a.length;i+=9){const t=[0,1,2].map(k=>{const x=a[i+k*3],y=a[i+k*3+1],z=a[i+k*3+2],key=q(x)+','+q(y)+','+q(z);let id=m.get(key);if(id===undefined){id=V.length/3;V.push(x,y,z);m.set(key,id)}return id});
+   const A=t[0]*3,B=t[1]*3,C=t[2]*3,ux=V[B]-V[A],uy=V[B+1]-V[A+1],uz=V[B+2]-V[A+2],vx=V[C]-V[A],vy=V[C+1]-V[A+1],vz=V[C+2]-V[A+2],cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;
+   // colapso (polo/vértice duplicado) é artefato removível; área zero com vértices
+   // distintos é defeito da malha de origem e reprova no relatório (ex.: cobra voxel).
+   if(t[0]===t[1]||t[1]===t[2]||t[0]===t[2]||!Number.isFinite(cx+cy+cz)){deg++;degCol++}
+   else if(cx*cx+cy*cy+cz*cz<1e-16){deg++;degArea++}
+   else F.push(t[0],t[1],t[2])}return{V,F,deg,degCol,degArea}},
+ check(parts){let tri=0,triRaw=0,open=0,nm=0,deg=0,degCol=0,degArea=0,orient=0,vol=0;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(const p of parts){const{V,F,deg:wd,degCol:dc,degArea:da}=P3.weld(p.a),N=V.length/3,E=new Map();let partVol=0;deg+=wd;degCol+=dc;degArea+=da;triRaw+=Math.floor(p.a.length/9);
    for(let i=0;i<F.length;i+=3){const ids=[F[i],F[i+1],F[i+2]],A=ids[0]*3,B=ids[1]*3,C=ids[2]*3;
     const ux=V[B]-V[A],uy=V[B+1]-V[A+1],uz=V[B+2]-V[A+2],vx=V[C]-V[A],vy=V[C+1]-V[A+1],vz=V[C+2]-V[A+2];
-    const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;if(!Number.isFinite(cx+cy+cz)||cx*cx+cy*cy+cz*cz<1e-16)deg++;
+    const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;if(!Number.isFinite(cx+cy+cz)||cx*cx+cy*cy+cz*cz<1e-16){deg++;degArea++}
     for(let k=0;k<3;k++){const x=ids[k],y=ids[(k+1)%3],key=x<y?x*N+y:y*N+x,e=E.get(key)||{count:0,balance:0};e.count++;e.balance+=x<y?1:-1;E.set(key,e)}
     partVol+=(V[A]*(V[B+1]*V[C+2]-V[B+2]*V[C+1])-V[A+1]*(V[B]*V[C+2]-V[B+2]*V[C])+V[A+2]*(V[B]*V[C+1]-V[B+1]*V[C]))/6;
    }
    tri+=F.length/3;vol+=Math.abs(partVol);
    for(const e of E.values()){if(e.count===1)open++;else if(e.count>2)nm++;if(e.count===2&&e.balance!==0)orient++}
-   for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){if(!Number.isFinite(V[i+k]))deg++;if(V[i+k]<lo[k])lo[k]=V[i+k];if(V[i+k]>hi[k])hi[k]=V[i+k]}
+   for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){if(V[i+k]<lo[k])lo[k]=V[i+k];if(V[i+k]>hi[k])hi[k]=V[i+k]}
   }
-  const sz=tri?[0,1,2].map(k=>hi[k]-lo[k]):[0,0,0],ok=tri>0&&open===0&&nm===0&&deg===0&&orient===0;
-  return{tri,open,nm,deg,orient,vol,sz,ok,parts:parts.length}},
- stl(parts){let n=0;for(const p of parts)n+=Math.floor(p.a.length/9);const b=new ArrayBuffer(84+50*n),d=new DataView(b),h='Henry Atelie - unidades em mm';for(let i=0;i<h.length;i++)d.setUint8(i,h.charCodeAt(i));d.setUint32(80,n,true);let o=84;
-  for(const p of parts){const a=p.a;for(let i=0;i+8<a.length;i+=9){const ux=a[i+3]-a[i],uy=a[i+4]-a[i+1],uz=a[i+5]-a[i+2],vx=a[i+6]-a[i],vy=a[i+7]-a[i+1],vz=a[i+8]-a[i+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
-   d.setFloat32(o,nx/l,true);d.setFloat32(o+4,ny/l,true);d.setFloat32(o+8,nz/l,true);for(let k=0;k<9;k++)d.setFloat32(o+12+k*4,a[i+k],true);o+=50}}return b},
+  const sz=tri?[0,1,2].map(k=>hi[k]-lo[k]):[0,0,0],ok=tri>0&&open===0&&nm===0&&degArea===0&&orient===0;
+  return{tri,triRaw,open,nm,deg,degCol,degArea,orient,vol,sz,ok,parts:parts.length}},
+ stl(parts){const W=parts.map(p=>P3.weld(p.a));let n=0;for(const w of W)n+=w.F.length/3;const b=new ArrayBuffer(84+50*n),d=new DataView(b),h='Henry Atelie - unidades em mm';for(let i=0;i<h.length;i++)d.setUint8(i,h.charCodeAt(i));d.setUint32(80,n,true);let o=84;
+  for(const{V,F}of W)for(let i=0;i<F.length;i+=3){const A=F[i]*3,B=F[i+1]*3,C=F[i+2]*3,ux=V[B]-V[A],uy=V[B+1]-V[A+1],uz=V[B+2]-V[A+2],vx=V[C]-V[A],vy=V[C+1]-V[A+1],vz=V[C+2]-V[A+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+   d.setFloat32(o,nx/l,true);d.setFloat32(o+4,ny/l,true);d.setFloat32(o+8,nz/l,true);for(let k=0;k<9;k++)d.setFloat32(o+12+k*4,V[[A,B,C][Math.floor(k/3)]+k%3],true);o+=50}return b},
  obj(parts){const L=['# Henry Ateliê · unidades em milímetros · Z para cima'];let off=1;for(const p of parts){const{V,F}=P3.weld(p.a);L.push('o '+p.name.replace(/\s+/g,'_'));for(let i=0;i<V.length;i+=3)L.push(`v ${V[i].toFixed(4)} ${V[i+1].toFixed(4)} ${V[i+2].toFixed(4)}`);for(let i=0;i<F.length;i+=3)L.push(`f ${F[i]+off} ${F[i+1]+off} ${F[i+2]+off}`);off+=V.length/3}return L.join('\n')+'\n'},
  tmf(parts){const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));let objs='',items='';
   parts.forEach((p,i)=>{const{V,F}=P3.weld(p.a),vs=[],ts=[];for(let k=0;k<V.length;k+=3)vs.push(`<vertex x="${V[k].toFixed(4)}" y="${V[k+1].toFixed(4)}" z="${V[k+2].toFixed(4)}"/>`);for(let k=0;k<F.length;k+=3)ts.push(`<triangle v1="${F[k]}" v2="${F[k+1]}" v3="${F[k+2]}"/>`);
@@ -3130,12 +3226,24 @@ const P3={
    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);out.push(h.buffer,nb,db);
    const ce=new DataView(new ArrayBuffer(46));ce.setUint32(0,0x02014b50,true);ce.setUint16(4,20,true);ce.setUint16(6,20,true);ce.setUint16(8,0x0800,true);ce.setUint16(14,0x21,true);ce.setUint32(16,c,true);ce.setUint32(20,db.length,true);ce.setUint32(24,db.length,true);ce.setUint16(28,nb.length,true);ce.setUint32(42,off,true);cen.push(ce.buffer,nb);off+=30+nb.length+db.length}
   let cs=0;for(const x of cen)cs+=x.byteLength;const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...out,...cen,e.buffer],{type:'model/3mf'})},
- async glb(obj){await loadJS(EX3+'exporters/GLTFExporter.js');const w=new THREE.Group(),c=obj.clone(true);c.traverse(o=>{if(o.userData.noExport)o.visible=false});w.add(c);w.scale.setScalar(.001);w.updateMatrixWorld(true);
+ async glb(obj){await loadJS(EX3+'exporters/GLTFExporter.js');const w=new THREE.Group(),c=obj.clone(true);c.traverse(o=>{if(o.userData.noExport)o.visible=false;if(o.isMesh&&o.geometry&&o.geometry.attributes.position)o.geometry=P3.cleanGeo(o.geometry)});w.add(c);w.scale.setScalar(.001);w.updateMatrixWorld(true);
   return await new Promise((ok,no)=>{try{new THREE.GLTFExporter().parse(w,ok,{binary:true,maxTextureSize:2048,onlyVisible:true})}catch(e){no(e)}})},
+ cleanGeo(g0){const g=g0.clone(),P=g.attributes.position,idx=g.index?Array.from(g.index.array):Array.from({length:P.count},(_,i)=>i),keep=[];
+  for(let i=0;i+2<idx.length;i+=3){const[a,b,c]=[idx[i],idx[i+1],idx[i+2]],A=[P.getX(a),P.getY(a),P.getZ(a)],B=[P.getX(b),P.getY(b),P.getZ(b)],C=[P.getX(c),P.getY(c),P.getZ(c)];
+   const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2],cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;
+   if(Number.isFinite(cx+cy+cz)&&cx*cx+cy*cy+cz*cz>0)keep.push(i)}
+  if(keep.length*3===idx.length)return g;
+  const groups=g.groups&&g.groups.length?g.groups:[{start:0,count:idx.length,materialIndex:0}];
+  if(g.index){const ni=[];g.clearGroups();for(const gr of groups){const st=ni.length;for(const i of keep)if(i>=gr.start&&i<gr.start+gr.count)ni.push(idx[i],idx[i+1],idx[i+2]);if(ni.length>st)g.addGroup(st,ni.length-st,gr.materialIndex)}g.setIndex(ni);return g}
+  for(const name of Object.keys(g.attributes)){const at=g.attributes[name],sz=at.itemSize,arr=new at.array.constructor(keep.length*3*sz);let o=0;
+   for(const i of keep)for(let k=0;k<3;k++)for(let j=0;j<sz;j++)arr[o++]=at.array[(idx[i+k])*sz+j];
+   g.setAttribute(name,new THREE.BufferAttribute(arr,sz))}
+  g.clearGroups();let pos=0;for(const gr of groups){const cnt=keep.filter(i=>i>=gr.start&&i<gr.start+gr.count).length*3;if(cnt)g.addGroup(pos,cnt,gr.materialIndex);pos+=cnt}
+  return g},
  async file(obj,kind,one){if(kind==='glb')return new Blob([await P3.glb(obj)],{type:'model/gltf-binary'});const parts=P3.prep(obj,one);if(kind==='stl')return new Blob([P3.stl(parts)],{type:'model/stl'});if(kind==='obj')return new Blob([P3.obj(parts)],{type:'text/plain'});return P3.tmf(parts)},
  async save(obj,kind,name,one){const nm=(name||'modelo 3D').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'modelo 3D',data=await P3.file(obj,kind,one);await p3Preview(data,kind,nm+'.'+kind,obj,one);return data},
  report(obj){return P3.check(P3.prep(obj,false))},
- txt(r){const f=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});if(!r.tri)return'Nada para exportar ainda.';const issues=[];if(r.open)issues.push(r.open.toLocaleString('pt-BR')+' bordas abertas');if(r.nm)issues.push(r.nm.toLocaleString('pt-BR')+' arestas não-manifold');if(r.deg)issues.push(r.deg.toLocaleString('pt-BR')+' triângulos degenerados/coordenadas inválidas');if(r.orient)issues.push(r.orient.toLocaleString('pt-BR')+' arestas com orientação inconsistente');return`${r.ok?'✓ Malha fechada e orientada (checagem básica)':'⚠ '+issues.join('; ')} · ${f(r.sz[0])} × ${f(r.sz[1])} × ${f(r.sz[2])} mm (L × P × A) · volume ≈ ${f(r.vol/1000)} cm³ · ${r.tri.toLocaleString('pt-BR')} triângulos · ${r.parts} ${r.parts>1?'peças':'peça'}. Não verifica auto-interseções nem espessura mínima.`}
+ txt(r){const f=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});if(!r.tri)return'Nada para exportar ainda.';const issues=[];if(r.open)issues.push(r.open.toLocaleString('pt-BR')+' bordas abertas');if(r.nm)issues.push(r.nm.toLocaleString('pt-BR')+' arestas não-manifold');if(r.degArea)issues.push(r.degArea.toLocaleString('pt-BR')+' triângulos degenerados de área zero na origem (removidos do arquivo gerado; confira a peça antes de fabricar)');if(r.orient)issues.push(r.orient.toLocaleString('pt-BR')+' arestas com orientação inconsistente');return`${r.ok?'✓ Malha fechada e orientada (checagem básica)':'⚠ '+issues.join('; ')} · ${f(r.sz[0])} × ${f(r.sz[1])} × ${f(r.sz[2])} mm (L × P × A) · volume ≈ ${f(r.vol/1000)} cm³ · ${r.tri.toLocaleString('pt-BR')} triângulos · ${r.parts} ${r.parts>1?'peças':'peça'}${r.degCol?` · ${r.degCol.toLocaleString('pt-BR')} degenerados de polo/duplicados removidos do arquivo`:''}. Não verifica auto-interseções nem espessura mínima.`}
 
 };
 
@@ -3149,7 +3257,7 @@ async function p3Preview(data,kind,fname,obj,one){let M=$('pvModal');if(!M){docu
  // geometria a partir do próprio arquivo
  let view;try{if(kind==='stl'){await loadJS(EX3+'loaders/STLLoader.js');const g=new THREE.STLLoader().parse(await data.arrayBuffer());g.rotateX(-Math.PI/2);g.computeVertexNormals();view=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xc9b37a,roughness:.45,metalness:.3}))}
   else if(kind==='glb'){await loadJS(EX3+'loaders/GLTFLoader.js');}
-  if(kind==='glb'){const buf=await data.arrayBuffer();view=await new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',g=>ok(g.scene),no))}
+  if(kind==='glb'){const buf=await data.arrayBuffer();view=await new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',g=>ok(g.scene),no));view.scale.multiplyScalar(1000);view.updateMatrixWorld(true)}
   if(!view){const parts=P3.prep(obj,one),grp=new THREE.Group();for(const p of parts){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p.a.slice(),3));g.rotateX(-Math.PI/2);g.computeVertexNormals();grp.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xc9b37a,roughness:.45,metalness:.3})))}view=grp}
   const r=P3.report(view.isMesh?(()=>{const g=new THREE.Group();g.add(view.clone());return g})():view);$('pvRep').textContent=P3.txt(r)}catch(e){$('pvRep').textContent='Não consegui ler o arquivo para a prévia, mas ele pode ser baixado.'}
  if(PV)PV.stop();const cv=$('pvCv'),W=cv.clientWidth||400;let r3;try{r3=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return}r3.setPixelRatio(Math.min(2,devicePixelRatio||1));r3.setSize(W,W,false);r3.outputEncoding=THREE.sRGBEncoding;
@@ -3159,9 +3267,13 @@ async function p3Preview(data,kind,fname,obj,one){let M=$('pvModal');if(!M){docu
  const loop=()=>{if(!run)return;if(!dr)ry+=.004;wrap.rotation.y=ry;cam.position.set(0,4.2*Math.sin(el),4.2*Math.cos(el));cam.lookAt(0,0,0);r3.render(sc,cam);requestAnimationFrame(loop)};loop();
  PV={stop(){run=false;try{r3.dispose()}catch(e){}URL.revokeObjectURL(url)}}}
 const P3KIND={stl:'STL (impressora 3D)',['3mf']:'3MF (impressora 3D, peças separadas)',obj:'OBJ',glb:'GLB (com cores e acabamento)'};
-async function capExport(kind,box){const m=box.querySelector('.p3msg');try{await loadLib('three');m.textContent='Gerando o arquivo…';const C=capS(),g=buildCap(),one=box.querySelector('.p3one')&&box.querySelector('.p3one').checked;
+async function capExport(kind,box){const m=box.querySelector('.p3msg');try{await loadLib('three');
+  if(capS().forma==='animal'&&!anModelReady(capS().an))m.textContent='Carregando o modelo realista… aguarde para exportar (não vou exportar só a base).';else m.textContent='Gerando o arquivo…';
+  const wait=await capReady(capS());if(wait){m.textContent=wait;return}
+  const C=capS(),g=buildCap(),one=box.querySelector('.p3one')&&box.querySelector('.p3one').checked;
+  if(g.userData.loading){m.textContent='O modelo realista ainda está carregando. Aguarde um instante e tente de novo — não exportei só a base.';return}
   const nm=C.forma==='animal'?`Tampa ${(ANIMAIS[C.an]||{}).n||''} ${ANEST[C.est]||''}`:C.forma==='importado'?'Tampa escultura importada':`Tampa ${CAPFORM[C.forma]||''}`;
-  let r=P3.report(g);if(!r.ok&&g.userData.real&&kind!=='glb'){const R0=anModelReady(C.an),cg=anRealClosed(C,R0);g.children.find(o=>o.userData.capPart==='escultura').geometry=cg;r=P3.report(g)}await P3.save(g,kind,nm,one);m.textContent=`Prévia aberta: ${P3KIND[kind]}. ${P3.txt(r)}`}catch(e){m.textContent=e&&e.code==='declined'?'Cancelado.':'Não deu para gerar o arquivo agora. Confira a internet e tente de novo.'}}
+  let r=P3.report(g);if(g.userData.real&&kind!=='glb'&&(r.open||r.nm||r.orient)){const R0=anModelReady(C.an),cg=anRealClosed(C,R0);g.children.find(o=>o.userData.capPart==='escultura').geometry=cg;r=P3.report(g)}await P3.save(g,kind,nm,one);m.textContent=`Prévia aberta: ${P3KIND[kind]}. ${P3.txt(r)}`}catch(e){m.textContent=e&&e.code==='declined'?'Cancelado.':'Não deu para gerar o arquivo agora. Confira a internet e tente de novo.'}}
 function p3Row(){return`<div class="p3x" style="margin-top:12px"><label>Exportar para impressão 3D (medidas reais em mm)</label><div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sec" data-x="stl">STL</button><button type="button" class="btn sec" data-x="3mf">3MF</button><button type="button" class="btn sec" data-x="obj">OBJ</button><button type="button" class="btn sec" data-x="glb">GLB com cores</button></div><label class="tg" style="margin-top:6px"><input type="checkbox" class="p3one"> Juntar tudo numa peça só</label><p class="sub p3msg" style="margin-top:4px">STL e 3MF abrem no Cura, PrusaSlicer, Bambu Studio e Chitubox. GLB abre em visualizadores, no Blender e em apresentações.</p></div>`}
 for(const id of['capMsg','anMsg']){const el=$(id);if(!el)continue;el.insertAdjacentHTML('afterend',p3Row());const box=el.nextElementSibling;box.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)capExport(b.dataset.x,box)})}
 
@@ -3241,12 +3353,17 @@ async function edImport(files){const m=$('edMsg');await loadLib('three');for(con
   else if(ext==='glb'||ext==='gltf'){await loadJS(EX3+'loaders/GLTFLoader.js');const data=ext==='glb'?await file.arrayBuffer():await file.text();obj=await new Promise((ok,no)=>new THREE.GLTFLoader().parse(data,'',g=>ok(g.scene),no))}
   else{m.textContent=`“${file.name}”: use .glb, .gltf, .obj, .stl ou cena .henry3d.json.`;continue}
   obj.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(obj);if(bb.isEmpty())throw 0;const sz=bb.getSize(new THREE.Vector3()),mx=Math.max(sz.x,sz.y,sz.z);let note='';
-  if(ext!=='stl'&&mx<=2){obj.scale.multiplyScalar(1000);note=' (estava em metros: convertido para mm)'}
+  if((ext==='glb'||ext==='gltf')&&mx<=2){obj.scale.multiplyScalar(1000);note=' (GLB/GLTF em metros: convertido para mm)'}
+  else if(mx<=2)note=` (tamanho detectado ${mx.toLocaleString('pt-BR',{maximumFractionDigits:2})} mm, mantido como está; se o arquivo estava em metros, ajuste a escala da peça)`
   let tris=0;obj.traverse(q=>{if(q.isMesh)tris+=(q.geometry.index?q.geometry.index.count:q.geometry.attributes.position.count)/3});
   edAdd(obj,file.name.replace(/\.[^.]+$/,'').slice(0,40));m.textContent=`“${file.name}” aberto${note}: ${Math.round(tris).toLocaleString('pt-BR')} triângulos.`}catch(e){m.textContent=`Não consegui ler “${file.name}”.`+(e&&e.message?' '+e.message:' Exporte de novo como .glb ou .stl.')}}
  if(VIEW!=='ed3')$('tabs').querySelector('[data-v="ed3"]').click()}
 async function edAddPrim(k){await loadLib('three');const o=new THREE.Mesh(edPrimGeo(k),new THREE.MeshStandardMaterial({color:0xd8d2c8,roughness:.6}));edAdd(o,EDPRIM[k],{mat:'perolado'})}
-async function edAddCap(){await loadLib('three');const C=capS(),g=buildCap();edAdd(g,C.forma==='animal'?'Tampa '+((ANIMAIS[C.an]||{}).n||''):'Tampa '+(CAPFORM[C.forma]||''))}
+async function edAddCap(){await loadLib('three');const m=$('edMsg');
+ if(capS().forma==='animal'&&!anModelReady(capS().an)&&m)m.textContent='Carregando o modelo realista… aguarde para adicionar a tampa (não vou adicionar só a base).';
+ const wait=await capReady(capS());if(wait){if(m)m.textContent=wait;return}
+ const C=capS(),g=buildCap();if(g.userData.loading){if(m)m.textContent='O modelo realista ainda está carregando. Aguarde um instante e tente de novo — não adicionei só a base.';return}
+ edAdd(g,C.forma==='animal'?'Tampa '+((ANIMAIS[C.an]||{}).n||''):'Tampa '+(CAPFORM[C.forma]||''))}
 function edSet(f){const it=ED.items[ED.sel];if(!it)return;f(it);edApply(it);edUI();edView();edQueueAutoSave()}
 (function edWire(){if(!$('edCard'))return;
  $('edFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)edImport(f)});
@@ -3267,7 +3384,9 @@ function edSet(f){const it=ED.items[ED.sel];if(!it)return;f(it);edApply(it);edUI
  $('edChao').addEventListener('click',()=>edSet(it=>{const bb=edBox(it);if(!bb.isEmpty())it.p[1]-=bb.min.y}));
  $('edCentro').addEventListener('click',()=>edSet(it=>{it.p[0]=0;it.p[2]=0}));
  $('edX').addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const m=$('edMsg');if(!ED.items.length){m.textContent='Adicione ao menos uma peça.';return}
-  try{m.textContent='Gerando o arquivo…';const g=edScene(),r=P3.report(g);await P3.save(g,b.dataset.x,'Cena 3D Henry Atelie',$('edOne').checked);m.textContent=`Prévia aberta: ${P3KIND[b.dataset.x]}. ${P3.txt(r)}`}catch(err){m.textContent=err&&err.code==='declined'?'Cancelado.':'Não deu para gerar o arquivo agora.'}});
+  try{let loading=false;for(const it of ED.items)it.root.traverse(q=>{if(q.userData&&q.userData.loading)loading=true});
+   if(loading){m.textContent='Há uma tampa animal ainda carregando na cena. Aguarde o modelo carregar e exporte de novo — não exportei só a base.';return}
+   m.textContent='Gerando o arquivo…';const g=edScene(),r=P3.report(g);await P3.save(g,b.dataset.x,'Cena 3D Henry Atelie',$('edOne').checked);m.textContent=`Prévia aberta: ${P3KIND[b.dataset.x]}. ${P3.txt(r)}`}catch(err){m.textContent=err&&err.code==='declined'?'Cancelado.':'Não deu para gerar o arquivo agora.'}});
  $('edCheck').addEventListener('click',()=>{const m=$('edMsg');if(!ED.items.length){m.textContent='Adicione ao menos uma peça.';return}m.textContent=P3.txt(P3.report(edScene()))});
  let dn=null;$('c3').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});
  $('c3').addEventListener('pointerup',e=>{if(VIEW!=='ed3'||!dn||!R3||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const r=$('c3').getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,R3.cam);
@@ -3318,7 +3437,7 @@ function moldBuild(){const C0=capS(),M=moldS(),DEMO=C0.forma!=='animal',C=DEMO?{
  const gA=anMesh(null,N,B,VA),gB=anMesh(null,N,B,VB),gC=anMesh(null,N,B,VC);
  const vol=geo=>P3.check([{a:(()=>{const n=geo.toNonIndexed();return n.attributes.position.array})()}]);
  const rC=vol(gC),rA=vol(gA),rB=vol(gB),chv=Math.PI*(rc*rc+rv*rv)*M.esp;
- MOLD={key,demo:DEMO,rot:ROT,gA,gB,gC,C,M,lo,hi,info:{cast:rC.vol,chan:chv,moldVol:rA.vol+rB.vol,open:rA.open+rB.open+rC.open,size:[hi[0]-lo[0],hi[2]-lo[2],hi[1]-lo[1]],ms:performance.now()-t0,pierce,canal:rc*2,resp:rv*2,tris:rA.tri+rB.tri}};return MOLD}
+ MOLD={key,demo:DEMO,rot:ROT,gA,gB,gC,C,M,lo,hi,info:{cast:rC.vol,chan:chv,moldVol:rA.vol+rB.vol,open:rA.open+rB.open+rC.open,nm:rA.nm+rB.nm+rC.nm,deg:rA.degArea+rB.degArea+rC.degArea,degCol:rA.degCol+rB.degCol+rC.degCol,orient:rA.orient+rB.orient+rC.orient,size:[hi[0]-lo[0],hi[2]-lo[2],hi[1]-lo[1]],ms:performance.now()-t0,pierce,canal:rc*2,resp:rv*2,tris:rA.tri+rB.tri}};return MOLD}
 function moldGroup(print){const R=moldBuild();if(R.err)return null;const g=new THREE.Group(),mm=new THREE.MeshPhysicalMaterial({color:0xd6dde2,roughness:.55,metalness:0,clearcoat:.3}),mb=new THREE.MeshPhysicalMaterial({color:0xc6d3dc,roughness:.55,metalness:0,clearcoat:.3});
  const A=new THREE.Mesh(R.gA,mm),Bm=new THREE.Mesh(R.gB,mb);A.userData.part='Molde metade A (com pinos)';Bm.userData.part='Molde metade B (com encaixes)';A.castShadow=Bm.castShadow=true;
  if(print){A.rotation.z=-Math.PI/2;Bm.rotation.z=Math.PI/2;A.updateMatrixWorld(true);Bm.updateMatrixWorld(true);const ba=new THREE.Box3().setFromObject(A),bb=new THREE.Box3().setFromObject(Bm);Bm.position.x=ba.max.x-bb.min.x+8;g.add(A,Bm);return g}
@@ -3331,12 +3450,12 @@ function buildMoldView(){const wrap=new THREE.Group();R3.mesh=wrap;R3.grp.add(wr
  else{A.position.x=-W*.9*e;Bm.position.x=W*.9*e;cap.visible=e>.15}
  grp.add(cap);wrap.add(grp);const bb=new THREE.Box3().setFromObject(grp),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3()),s=1.7/Math.max(sz.x,sz.y,sz.z);grp.position.set(-c.x,-bb.min.y,-c.z);wrap.scale.setScalar(s);R3.ty=sz.y*s*.45;R3.dist=4.6;
  if(R.demo)setTimeout(()=>{const a=$('moGoAn');if(a)a.onclick=ev=>{ev.preventDefault();$('groups').querySelector('[data-g="animal"]').click()}},0);const I=R.info,f=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});$('h3').textContent=`Molde ${f(I.size[0])} × ${f(I.size[1])} × ${f(I.size[2])} mm em 2 metades · arraste para girar`;
- if(msg)msg.innerHTML=(R.demo?'<b>Exemplo com o Leão realista.</b> Para o molde da sua tampa, <a href="#" id="moGoAn">escolha o animal</a>.<br>':'')+`<b>Tampa fundida:</b> ${f(I.cast/1000)} ml de material. Separe <b>${f((I.cast+I.chan)*1.15/1000)} ml</b> de resina (já com canal, respiro e 15% de sobra).<br><b>Molde:</b> ${f(I.size[0])} × ${f(I.size[1])} × ${f(I.size[2])} mm, 2 metades com ${f(I.moldVol/1000)} cm³ de material de impressão. Canal de ${f(I.canal)} mm e respiro de ${f(I.resp)} mm na face de baixo.${I.open?` ⚠ ${I.open} bordas abertas.`:' ✔ Malhas fechadas, prontas para o fatiador.'}${I.pierce?' <b>⚠ O furo do encaixe atravessa a parede desta escultura:</b> diminua o raio ou a profundidade do encaixe na Animal Collection.':''}${R.C.est==='geometrico'?' No estilo facetado o molde sai com a superfície lisa.':''}`}
+ if(msg)msg.innerHTML=(R.demo?'<b>Exemplo com o Leão realista.</b> Para o molde da sua tampa, <a href="#" id="moGoAn">escolha o animal</a>.<br>':'')+`<b>Tampa fundida:</b> ${f(I.cast/1000)} ml de material. Separe <b>${f((I.cast+I.chan)*1.15/1000)} ml</b> de resina (já com canal, respiro e 15% de sobra).<br><b>Molde:</b> ${f(I.size[0])} × ${f(I.size[1])} × ${f(I.size[2])} mm, 2 metades com ${f(I.moldVol/1000)} cm³ de material de impressão. Canal de ${f(I.canal)} mm e respiro de ${f(I.resp)} mm na face de baixo.${(I.open||I.nm||I.deg||I.orient)?` ⚠ Checagem da malha com pendências:${I.open?` ${I.open} bordas abertas;`:''}${I.nm?` ${I.nm} arestas não-manifold;`:''}${I.deg?` ${I.deg} triângulos degenerados de área zero na origem (removidos do arquivo);`:''}${I.orient?` ${I.orient} arestas com orientação inconsistente;`:''} confira no fatiador antes de imprimir — fabricação não aprovada sem validação física.`:' ✔ Malhas fechadas na checagem básica (bordas, não-manifold, degenerados e orientação), prontas para conferir no fatiador — isso não aprova a fabricação; valide fisicamente antes de produzir.'}${I.pierce?' <b>⚠ O furo do encaixe atravessa a parede desta escultura:</b> diminua o raio ou a profundidade do encaixe na Animal Collection.':''}${R.C.est==='geometrico'?' No estilo facetado o molde sai com a superfície lisa.':''}`}
 function moldUI(){const M=moldS();if(!$('moldCard'))return;$('moEsp').value=M.esp;$('moCanal').value=M.canal;$('moResp').value=M.resp;$('moFolga').value=M.folga;$('moVox').value=M.vox;$('moPino').checked=M.pino;$('moChaves').checked=M.chaves;$('moVer').value=M.ver;$('moExpl').value=M.expl}
 function moldSet(o){S.mold={...moldS(),...o};save();moldUI();if(VIEW==='mold3'){$('h3').textContent='Gerando o molde…';setTimeout(()=>build3d(),30)}}
 async function moldExport(kind){const m=$('moldMsg2');try{await loadLib('three');m.textContent='Gerando o arquivo…';await new Promise(r=>setTimeout(r,30));const R=moldBuild();if(R.err){m.textContent=R.err;return}const C=R.C,nm=`Molde ${(ANIMAIS[C.an]||{}).n||''}`;
   if(kind==='a'||kind==='b'){const g=moldGroup(true);g.remove(g.children[kind==='a'?1:0]);await P3.save(g,'stl',nm+' metade '+kind.toUpperCase());m.textContent=`Metade ${kind.toUpperCase()} em STL, já deitada com a face de encontro na mesa.`;return}
-  if(kind==='3mf'){await P3.save(moldGroup(true),'3mf',nm+' completo');m.textContent='Molde completo em 3MF: as 2 metades lado a lado, prontas para fatiar.';return}
+  if(kind==='3mf'){await P3.save(moldGroup(true),'3mf',nm+' completo');m.textContent='Molde completo em 3MF: as 2 metades lado a lado. Confira a prévia e o fatiador antes de imprimir; fabricação não aprovada sem validação física.';return}
   if(kind==='peca'){const g=new THREE.Group(),me=new THREE.Mesh(R.gC);me.userData.part='Tampa';g.add(me);await P3.save(g,'stl',`Tampa ${(ANIMAIS[C.an]||{}).n||''} peça modelo`);m.textContent='Peça modelo em STL (a mesma forma que sai do molde).';return}
   if(kind==='ed'){for(const[geo,n]of[[R.gA,'Molde A'],[R.gB,'Molde B']]){const me=new THREE.Mesh(geo.clone(),new THREE.MeshStandardMaterial({color:0xd6dde2,roughness:.55}));edAdd(me,n)}$('groups').querySelector('[data-g="ed3d"]').click();return}
  }catch(e){m.textContent=e&&e.code==='declined'?'Cancelado.':'Não deu para gerar o arquivo agora.'}}
@@ -3366,9 +3485,7 @@ $('texScale').addEventListener('input',e=>{S.texScale=+e.target.value;TEXC.clear
 $('kOpen').addEventListener('input',e=>{S.kOpen=+e.target.value;if(VIEW==='3d')build3dSoon();save()});$('tampaOpen').addEventListener('input',e=>{S.tampaOpen=+e.target.value;if(VIEW==='3d')build3dSoon();save()});$('sidesPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sides=+b.dataset.n;geom();sync();upd(false)});
 $('bleedMM').addEventListener('change',e=>{S.bleedMM=+e.target.value;geom();upd(false)});
 $('insGap').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)){S.insGap=Math.max(0,Math.min(5,v));upd(false)}});
-$('pSave').addEventListener('click',()=>{const name=$('pName').value.trim()||`${(S.b1+' '+S.b2).trim()} ${S.vol}`;let L=plist().filter(p=>p.name!==name);
- const pid=Date.now()+'';L.unshift({id:pid,name,date:Date.now(),state:{...S}});try{localStorage.setItem(PKEY,JSON.stringify(L));msg.textContent=`Projeto “${name}” salvo neste aparelho.`;curP={id:pid,name,j:stKey()};dirtyTick()}
- catch(e){L[0].state={...S,logo:''};try{localStorage.setItem(PKEY,JSON.stringify(L));msg.textContent='Salvo sem o logo (espaço do aparelho cheio).'}catch(_){msg.textContent='Não deu para salvar: espaço do aparelho cheio. Exclua projetos antigos.'}}pdraw()});
+$('pSave').addEventListener('click',()=>saveProject());
 // ---------- Monte a sua (assistente) ----------
 var WZ={step:1};
 const CONC={perfume:['EAU DE PARFUM','EAU DE TOILETTE','EXTRAIT DE PARFUM','PARFUM','EAU DE COLOGNE','DEO COLÔNIA'],splash:['BODY SPLASH','BODY MIST','HAIR MIST','COLÔNIA'],vela:['VELA AROMÁTICA','VELA PERFUMADA','VELA DE MASSAGEM'],sabonete:['SABONETE EM BARRA','SABONETE ARTESANAL','SABONETE GLICERINADO','SABONETE ESFOLIANTE']};
@@ -3476,21 +3593,58 @@ $('f3_glass').innerHTML=Object.entries(GLASS).map(([k,v])=>`<option value="${k}"
 {const box=$('f3Pick');const ORD=['retangular','facetado','quadrado','arco','redondo','oval','gota','cilindro','spray_bolso','rollon','contagotas','splash','splash_cil','splash_bomba','sab_liquido','pote_creme','difusor','pote','ambar','ambar_madeira','fosco_madeira','copo','copo_baixo','lata','vela_pilar','sabonete','ombro','bolso','splash_oval','splash_pet'];for(const k of ORD){const B=BOT[k];const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('aria-pressed','false');const cv=document.createElement('canvas');cv.width=68;cv.height=68;const c=cv.getContext('2d');c.fillStyle=getComputedStyle(document.body).color;c.translate(34,34);c.scale(24,24);botIcon(k)(c);const sp=document.createElement('span');sp.textContent=B.n;b.append(cv,sp);
  b.onclick=()=>{S.botK=k;const z=(BSZ[k]||[])[Math.min(1,(BSZ[k]||[]).length-1)];if(z)Object.assign(S,{bH:z[1],bW:z[2],bD:z[3]});S.f3Mode='modelo';if(['pote','ambar','copo','lata','vela_pilar','pote_creme'].includes(k)){if(!/cera/.test(S.liqC))S.liqC='cera'}else if(/cera/.test(S.liqC))S.liqC='rosa';if(k==='ambar')S.glass='ambar';f3Auto();sync();upd(false)};box.append(b)}}
 $('f3Sz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=BSZ[S.botK][+b.dataset.i];Object.assign(S,{bH:z[1],bW:z[2],bD:z[3]});f3Auto();sync();upd(false)});
-function f3Auto(){const f=botFit(),r1=v=>Math.round(v)/10;S.labH=r1(f.maxH*.8);S.labW=r1(Math.min(f.maxW*.92,f.round?f.circ*.45:f.maxW*.92))}
-$('f3Fit').onclick=()=>{const f=botFit(),r1=v=>Math.round(v)/10;S.labH=r1(f.maxH*.8);S.labW=r1(Math.min(f.maxW*.92,f.round?f.circ*.45:f.maxW*.92));sync();upd(false);msg.textContent=`Rótulo ajustado para ${fmt(S.labW)} × ${fmt(S.labH)} cm.`};
+function f3Auto(){if(S.labManual)return;const f=botFit(),r1=v=>Math.round(v)/10;S.labH=r1(f.maxH*.8);S.labW=r1(Math.min(f.maxW*.92,f.round?f.circ*.45:f.maxW*.92))}
+$('f3Fit').onclick=()=>{S.labManual=false;const f=botFit(),r1=v=>Math.round(v)/10;S.labH=r1(f.maxH*.8);S.labW=r1(Math.min(f.maxW*.92,f.round?f.circ*.45:f.maxW*.92));sync();upd(false);msg.textContent=`Rótulo ajustado para ${fmt(S.labW)} × ${fmt(S.labH)} cm.`};
 // ---------- Rótulo inteligente: presets por categoria e geometria do recipiente ----------
 const SMART_MODELS={
  perfume:['retangular','facetado','quadrado','arco','redondo','oval','gota','cilindro','ombro','bolso'],
  splash:['splash','splash_cil','splash_bomba','splash_oval','splash_pet'],
+ home_spray:['splash_bomba','splash_cil','splash','splash_oval','splash_pet'],
  vela:['pote','ambar','ambar_madeira','fosco_madeira','lata','copo','copo_baixo','vela_pilar'],
  sabonete:['sabonete','sab_liquido'],
  difusor:['difusor','ambar','cilindro'],
  creme:['pote_creme','ambar','pote']
 };
-const SMART_LABELS={perfume:'EAU DE PARFUM',splash:'BODY SPLASH',vela:'VELA AROMÁTICA',sabonete:'SABONETE ARTESANAL',difusor:'DIFUSOR DE AMBIENTE',creme:'HIDRATANTE'};
+const SMART_LABELS={perfume:'EAU DE PARFUM',splash:'BODY SPLASH',home_spray:'HOME SPRAY',vela:'VELA AROMÁTICA',sabonete:'SABONETE ARTESANAL',difusor:'DIFUSOR DE AMBIENTE',creme:'HIDRATANTE'};
+// Categorias sem caixa própria usam uma base de caixa, mas nunca herdam um tamanho
+// que não comporta o frasco: nesse caso a caixa sugerida é uma estimativa identificada.
+const SMART_BOXCAT={difusor:'splash',creme:'sabonete',home_spray:'splash'};
+let smartPending=null;
+function smartBoxDims(){const M=S.model; // [altura, largura, profundidade] da caixa atual
+ if(M==='cartucho')return[S.dh,S.dw,S.dd];
+ if(M==='cilindrica')return[S.ch,S.cd,S.cd];
+ if(AUTOS.includes(M)||M==='maleta')return[S.rl,S.rw,S.rh];
+ if(M==='hexagonal'||M==='petala')return[S.rl,S.rw,S.rw];
+ return[S.rh,S.rl,S.rw]}
+function smartSuggest(){
+ const cat=$('slProduct').value,k=$('slBottle').value,arr=BSZ[k]||[],idx=$('slSize').value;
+ if(!BOT[k]||!SMART_MODELS[cat])return null;
+ const z=(idx!=='custom'&&arr[+idx])?arr[+idx]:null;
+ const bH=z?z[1]:S.bH,bW=z?z[2]:S.bW,bD=z?z[3]:S.bD,vol=z?z[0].toUpperCase():S.vol;
+ const boxCat=SMART_BOXCAT[cat]||cat,cur=smartBoxDims(),r1=v=>Math.round(v*10)/10;
+ const fitsCur=cur[0]>=bH&&cur[1]>=bW+.3&&cur[2]>=bD+.3;
+ let box,boxNote,boxAction=true;
+ if(boxCat===S.cat&&fitsCur){box=cur;boxAction=false;boxNote='caixa atual mantida'}
+ else{
+  const sizes=CATS[boxCat].sizes,cand=sizes.find(q=>q.vol===vol)||sizes[CATS[boxCat].def];
+  const candFits=!['difusor','creme'].includes(cat)&&cand.h>=bH&&cand.w>=bW+.3&&cand.d>=bD+.3;
+  if(candFits){box=[cand.h,cand.w,cand.d];boxNote=`caixa ${CATS[boxCat].n} ${cand.n}`}
+  else{box=[r1(bH+.6),r1(bW+.5),r1(bD+.5)];boxNote='caixa estimada a partir do frasco (estimativa — confira as medidas reais)'}
+ }
+ const f=botFitFor(k,bH,bW,bD,1,1),rm=v=>Math.round(v)/10;
+ const labH=Math.max(1.5,rm(f.maxH*.78)),labW=Math.max(1.5,rm(Math.min(f.maxW*.88,f.round?f.circ*.42:f.maxW*.88)));
+ return{cat,k,idx,z,bH,bW,bD,vol,labW,labH,box,boxCat,boxNote,boxAction,
+  catNote:cat!==boxCat?` (base da caixa: ${CATS[boxCat].n})`:'',type:SMART_LABELS[cat]||S.type};
+}
+function smartPreview(){
+ const g=smartSuggest();if(!g)return;smartPending=g;
+ const el=$('slPreview');
+ if(el)el.textContent=`Sugestão (ainda não aplicada): ${BOT[g.k].n} ${fmt(g.bH)} × ${fmt(g.bW)} × ${fmt(g.bD)} cm (medidas de referência), volume ${g.vol}, rótulo ${fmt(g.labW)} × ${fmt(g.labH)} cm, ${g.boxNote}${g.catNote}: ${fmt(g.box[0])} × ${fmt(g.box[1])} × ${fmt(g.box[2])} cm. Suas medidas atuais ficam como estão até tocar em “Aplicar sugestão”.`;
+ const keep=$('slKeep');if(keep)keep.hidden=false;
+}
 function smartFillModels(){
  const cat=$('slProduct').value,sel=$('slBottle');sel.innerHTML='';
- for(const k of SMART_MODELS[cat]){if(!BOT[k])continue;const o=document.createElement('option');o.value=k;o.textContent=BOT[k].n;sel.append(o)}
+ for(const k of SMART_MODELS[cat]||[]){if(!BOT[k])continue;const o=document.createElement('option');o.value=k;o.textContent=BOT[k].n;sel.append(o)}
  smartFillSizes();
 }
 function smartFillSizes(){
@@ -3498,39 +3652,48 @@ function smartFillSizes(){
  const arr=BSZ[k]||[];
  if(arr.length){arr.forEach((z,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=z[0];sel.append(o)})}
  else {const o=document.createElement('option');o.value='custom';o.textContent='Medidas personalizadas';sel.append(o)}
+ smartPreview();
 }
 function smartApply(){
- const cat=$('slProduct').value,k=$('slBottle').value,arr=BSZ[k]||[],idx=$('slSize').value;
- if(!BOT[k])return;
+ const g=smartSuggest();if(!g)return;
  const prevCat=S.cat;
- S.cat=({difusor:'splash',creme:'sabonete'})[cat]||cat;S.botK=k;S.f3Mode='modelo';
- if(idx!=='custom'&&arr[+idx]){const z=arr[+idx];S.bH=z[1];S.bW=z[2];S.bD=z[3];S.vol=z[0].toUpperCase()}
+ S.cat=g.boxCat;S.botK=g.k;S.f3Mode='modelo';
+ if(g.z){S.bH=g.bH;S.bW=g.bW;S.bD=g.bD;S.vol=g.vol}
  // Atualiza o texto/tipo sem apagar o nome da fragrância que o usuário já digitou.
- S.type=SMART_LABELS[cat]||S.type;S.l2=S.type;
- // Trocar de categoria pelo rótulo precisa valer para a caixa também, igual ao botão de categoria:
- // redesenha os tamanhos e escolhe o tamanho da caixa que combina com o volume (ou o padrão).
- if(prevCat!==S.cat){drawSizes();const vi=CATS[S.cat].sizes.findIndex(p=>p.vol===S.vol);pickSize(vi>=0?vi:CATS[S.cat].def);
-  if(idx!=='custom'&&arr[+idx])S.vol=arr[+idx][0].toUpperCase()}
- const f=botFit(),r1=v=>Math.round(v)/10;
- S.labH=Math.max(1.5,r1(f.maxH*.78));
- S.labW=Math.max(1.5,r1(Math.min(f.maxW*.88,f.round?f.circ*.42:f.maxW*.88)));
- S.labOn=true;S.f3PhotoLab=false;
- sync();upd(false,prevCat!==S.cat);
- $('slStatus').textContent=`Sugestão: ${fmt(S.labW)} × ${fmt(S.labH)} cm · confira as medidas reais antes de imprimir.`;
- $('labMsg').textContent=`Rótulo inteligente aplicado: ${fmt(S.labW)} × ${fmt(S.labH)} cm para ${BOT[k].n.toLowerCase()}.`;
+ S.type=g.type;S.l2=S.type;
+ if(g.boxAction){
+  const[h,w,d]=g.box,M=S.model;
+  if(M==='cartucho'){S.dh=h;S.dw=w;S.dd=d}
+  else if(M==='cilindrica'){S.ch=h;S.cd=Math.max(w,d);if(S.clh>=S.ch)S.clh=Math.max(.5,Math.round(S.ch*.3*10)/10)}
+  else if(AUTOS.includes(M)||M==='maleta'){S.rl=h;S.rw=w;S.rh=d}
+  else if(M==='hexagonal'||M==='petala'){S.rl=h;S.rw=Math.max(w,d)}
+  else{S.rl=w;S.rw=d;S.rh=h}
+  S.sz=-1;
+ }
+ if(prevCat!==S.cat)drawSizes();
+ S.labW=g.labW;S.labH=g.labH;S.labOn=true;S.labManual=false;S.f3PhotoLab=false;smartPending=null;
+ sync();upd(false,true);
+ $('slStatus').textContent=`Aplicado: rótulo ${fmt(S.labW)} × ${fmt(S.labH)} cm · confira as medidas reais antes de imprimir.`;
+ $('labMsg').textContent=`Rótulo inteligente aplicado: ${fmt(S.labW)} × ${fmt(S.labH)} cm para ${BOT[g.k].n.toLowerCase()}.`;
+ const el=$('slPreview');if(el)el.textContent=`Aplicado: ${BOT[g.k].n} ${fmt(g.bH)} × ${fmt(g.bW)} × ${fmt(g.bD)} cm, volume ${g.vol}, rótulo ${fmt(g.labW)} × ${fmt(g.labH)} cm, ${g.boxNote}${g.catNote}: ${fmt(g.box[0])} × ${fmt(g.box[1])} × ${fmt(g.box[2])} cm.`;
+ const keep=$('slKeep');if(keep)keep.hidden=true;
 }
 function smartSyncCat(cat,apply){
- const map={difusor:'splash',creme:'sabonete'},cur=$('slProduct').value;
- if(!apply&&(map[cur]||cur)===cat)return; // já coerente: não mexe na escolha do usuário
+ // Trocar a categoria da caixa (ou abrir o passo Rótulos) só atualiza a sugestão
+ // mostrada; frasco, rótulo e medidas manuais só mudam no botão “Aplicar sugestão”.
+ const cur=$('slProduct').value;
+ if(!apply&&((SMART_BOXCAT[cur]||cur)===cat))return; // já coerente: não mexe na escolha do usuário
  if(!SMART_MODELS[cat])return;
  $('slProduct').value=cat;smartFillModels();
  const arr=BSZ[$('slBottle').value]||[],vi=arr.findIndex(z=>z[0].toUpperCase()===String(S.vol||'').toUpperCase());
- if(vi>=0){$('slSize').value=String(vi)}
- if(apply)smartApply();
+ if(vi>=0)$('slSize').value=String(vi);
+ smartPreview();
 }
-$('slProduct').addEventListener('change',()=>{smartFillModels();smartApply()});
+$('slProduct').addEventListener('change',smartFillModels);
 $('slBottle').addEventListener('change',smartFillSizes);
+$('slSize').addEventListener('change',smartPreview);
 $('slApply').addEventListener('click',smartApply);
+$('slKeep').addEventListener('click',()=>{smartPending=null;const el=$('slPreview');if(el)el.textContent='Mantidas as suas medidas atuais. A sugestão não foi aplicada.';$('slStatus').textContent='';$('slKeep').hidden=true});
 smartFillModels();
 $('f3View').onclick=()=>$('tabs').querySelector('[data-v="fr3"]').click();
 $('wzF3').onclick=()=>{showGroup('rot');$('tabs').querySelector('[data-v="fr3"]').click();$('f3Card').scrollIntoView({behavior:'smooth',block:'start'})};
@@ -3541,7 +3704,7 @@ $('labMinPre').innerHTML=LAB_MIN.map((p,i)=>`<button type="button" data-i="${i}"
 $('labMinPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=LAB_MIN[+b.dataset.i];Object.assign(S,{labCustom:true,labBg:p[1],labTxt:p[2],labLine:p[3],labGrad:false,labMetal:false,labFrame:true,labFontB:'Marcellus',labFontT:'Montserrat'});sync();labFontsLoad().then(()=>upd(false))});
 $('labBotPre').innerHTML=LAB_BOT.map((p,i)=>`<button type="button" data-i="${i}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${p[1]};border:3px solid ${p[3]};vertical-align:-2px;margin-right:6px"></span>${p[0]}</button>`).join('');
 $('labBotPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=LAB_BOT[+b.dataset.i];Object.assign(S,{labCustom:true,labTpl:'botanico',labBg:p[1],labTxt:p[2],labLine:p[3],labIcon:p[4],labTag:p[5],name:p[0],labGrad:false,labMetal:false,labFrame:true,labFontB:'Playfair Display',labFontT:'Montserrat'});if(S.cat==='sabonete'&&!/ARTESANAL/.test(S.type))S.type='SABONETE ARTESANAL';sync();labFontsLoad().then(()=>upd(false))});
-$('labSzPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.labW=+b.dataset.w;S.labH=+b.dataset.h;sync();upd(false)});
+$('labSzPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.labW=+b.dataset.w;S.labH=+b.dataset.h;S.labManual=true;sync();upd(false)});
 $('f3ModePick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.f3Mode=b.dataset.k;sync();upd(false);if(b.dataset.k==='foto'&&!PH3)$('f3FotoMsg').textContent='Escolha uma foto do frasco.';if(b.dataset.k==='arquivo'&&!IMP3)$('f3FileMsg').textContent='Escolha um arquivo 3D.'});
 function phRun(isNew){if(!PHIMG)return;const P=analyzePhoto(PHIMG,+$('f3Tol').value);if(!P){PH3=null;sync();upd(false);$('f3FotoMsg').textContent='Não consegui separar o frasco do fundo. Mexa no controle de recorte ou use uma foto com fundo liso, com o frasco inteiro.';return}PH3=P;S.f3Mode='foto';$('f3FotoAdj').hidden=false;if(isNew)S.f3Shape=P.asym?'achatado':'redondo';const pv=$('f3FotoPv');pv.width=P.pv.width;pv.height=P.pv.height;pv.getContext('2d').drawImage(P.pv,0,0);$('f3FotoMsg').textContent=`Frasco recortado (área dourada na miniatura). Confira a altura real em “Altura com tampa” (agora ${fmt(S.bH)} cm). A foto não fica salva no aparelho.`;sync();upd(false)}
 $('f3Foto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{PH3=null;PHIMG=im;$('f3Tol').value=0;phRun(true);$('tabs').querySelector('[data-v="fr3"]').click()};im.onerror=()=>{$('f3FotoMsg').textContent='Não consegui abrir essa imagem.'};im.src=URL.createObjectURL(f);e.target.value=''});
@@ -3973,7 +4136,7 @@ if(/(^|\.)vercel\.app$/.test(location.hostname))import('./js/vercel-analytics.mj
 for(const v of[V,...document.querySelectorAll('.vidIn')]){v.src=SRC;v.poster=POS}
 const close=()=>{V.pause();M.hidden=true};window.vidOpen=()=>{M.hidden=false;try{V.currentTime=0;V.play().catch(()=>{})}catch(e){}};
 document.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',window.vidOpen));document.getElementById('vidClose').onclick=close;M.addEventListener('click',e=>{if(e.target===M)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden){e.stopImmediatePropagation();e.preventDefault();close()}},true);})();</script>
-<style>.libGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.libCard{border:1px solid #e6ddd0;border-radius:14px;padding:8px;display:grid;gap:3px;background:#fff}.libCard b{font-size:15px}.libCard small{color:#6f675d;font-size:12px;line-height:1.3}.libImg{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#f1ece4}.libImg img{width:100%;height:100%;object-fit:cover;display:block}.libImg canvas.libMarbleCanvas,.libImg canvas.lib3dCanvas{width:100%;height:100%;display:block;object-fit:cover}.libFav{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:18px;color:#8a6d2c;cursor:pointer}.libTag{position:absolute;left:6px;bottom:6px;background:rgba(14,13,12,.8);color:#e8c878;font:600 11px Inter,sans-serif;padding:3px 8px;border-radius:20px}.libBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.libBtns .btn{flex:1 1 auto;min-height:38px;padding:6px 10px;font-size:14px}</style>
+<style>.libGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.libCard{border:1px solid #e6ddd0;border-radius:14px;padding:8px;display:grid;gap:3px;background:#fff}.libCard b{font-size:15px}.libCard small{color:#6f675d;font-size:12px;line-height:1.3}.libImg{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#f1ece4}.libImg img{width:100%;height:100%;object-fit:cover;display:block}.libImg img.libFallback{position:absolute;inset:0}.libImg canvas.lib3dCanvas{position:absolute;inset:0}.libImg canvas.libMarbleCanvas,.libImg canvas.lib3dCanvas{width:100%;height:100%;display:block;object-fit:cover}.libFav{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:18px;color:#8a6d2c;cursor:pointer}.libTag{position:absolute;left:6px;bottom:6px;background:rgba(14,13,12,.8);color:#e8c878;font:600 11px Inter,sans-serif;padding:3px 8px;border-radius:20px}.libBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.libBtns .btn{flex:1 1 auto;min-height:38px;padding:6px 10px;font-size:14px}</style>
 <style>.icoGrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.icoT{display:grid!important;justify-items:center;gap:4px;padding:6px!important;border-radius:12px!important;min-height:0!important;height:auto!important}.icoT img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:#efe9df}.icoT span{font-size:12px;line-height:1.2;text-align:center}.icoT[aria-pressed=true]{outline:2px solid #8a6d2c}.icoB img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 2px}</style>
 <style>/* navegação no celular: 1 linha de passos + 1 linha de ferramentas, deslizando para o lado */
 @media (max-width:820px){.groups{flex-direction:column;gap:4px;position:sticky;top:0}

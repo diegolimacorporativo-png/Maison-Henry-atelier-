@@ -48,7 +48,7 @@ with sync_playwright() as p:
     ok('Editor 3D no menu com a aba própria',pg.is_visible('#edCard') and pg.evaluate("document.querySelector('#tabs [aria-selected=true]').dataset.v")=='ed3')
     pg.set_input_files('#edFile',[{'name':'tetra.stl','mimeType':'model/stl','buffer':STL.encode()},{'name':'peca.obj','mimeType':'text/plain','buffer':OBJ.encode()}]);pg.wait_for_function("__HA.ED().items.length===2",timeout=60000)
     ok('Abre STL e OBJ (vários arquivos de uma vez)',pg.locator('#edList button[data-i]').count()==2,pg.inner_text('#edList'))
-    ok('OBJ em metros é convertido para mm',pg.evaluate("__HA.ED().items[1].root.children[0].children[0].scale.x")==1000 and 'metros' in pg.inner_text('#edMsg'))
+    ok('OBJ pequeno não é convertido sem perguntar (auditoria 3.0)',pg.evaluate("__HA.ED().items[1].root.children[0].children[0].scale.x")==1 and 'mantido como está' in pg.inner_text('#edMsg'))
     pg.click('#edList [data-i="0"]');pg.wait_for_timeout(400);ok('Tamanho real em mm da peça selecionada',pg.inner_text('#edSize').startswith('Tamanho: 10,0 × 10,0 × 10,0 mm'),pg.inner_text('#edSize'))
     pg.fill('#edSx','200');pg.dispatch_event('#edSx','change');pg.wait_for_timeout(400);ok('Escala proporcional (200%)',pg.inner_text('#edSize').startswith('Tamanho: 20,0 × 20,0 × 20,0'),pg.inner_text('#edSize'))
     pg.fill('#edPy','12');pg.dispatch_event('#edPy','change');pg.wait_for_timeout(300);pg.click('#edChao');pg.wait_for_timeout(300);ok('Apoiar na mesa',pg.evaluate("Math.abs(__HA.ED().items[0].p[1])<.01") and 'apoiada' in pg.inner_text('#edSize'))

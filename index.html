@@ -323,7 +323,15 @@ window.addEventListener('DOMContentLoaded', function(){
 function initAtelier(){
 "use strict";
 var errBox = document.getElementById('err');
-function showErr(msg){ errBox.style.display='block'; errBox.textContent = 'Algo falhou na cena 3D: ' + msg; }
+function showErr(msg){
+  /* erro nunca deixa a tela presa no carregamento: esconde o loading e
+     mostra a saída direta para o editor junto da mensagem */
+  var l=document.getElementById('loading'); if(l) l.classList.add('gone');
+  errBox.style.display='block'; errBox.textContent='';
+  errBox.appendChild(document.createTextNode('Algo falhou na cena 3D: ' + msg + ' '));
+  var a=document.createElement('a'); a.href='/criar'; a.textContent='Criar minha embalagem ›';
+  a.style.color='#e8cf96'; a.style.fontWeight='700'; errBox.appendChild(a);
+}
 window.addEventListener('error', function(e){ showErr(e.message || 'erro desconhecido'); });
 if (!window.THREE){ showErr('biblioteca 3D não carregou.'); return; }
 
@@ -439,7 +447,16 @@ function texOf(id){ for (var i=0;i<TEXTURES.length;i++) if (TEXTURES[i].id===id)
 
 /* ================= cena ================= */
 var holder = document.getElementById('scene');
-var renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+var renderer;
+try{
+  var probe=document.createElement('canvas');
+  if(!(window.WebGLRenderingContext && (probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl'))))
+    throw new Error('este navegador não tem WebGL disponível.');
+  renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+}catch(e){
+  showErr('não foi possível iniciar o 3D (WebGL indisponível neste aparelho/navegador).');
+  return;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
