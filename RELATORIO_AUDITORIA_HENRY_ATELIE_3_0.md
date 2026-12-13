@@ -367,6 +367,10 @@ base auditada). Arquivos publicados: os 9 listados acima, nenhum outro.
 `b6bdab9b20ac4f446d6304f215445c556553ee3e7abadfc5a4dce745fcaf54b3`) e
 `index.html` com 121.531 bytes (SHA-256
 `1f1bf68d16647a2bae60a5fe25340708ae64e4c1a19116103e617e6ef88f1dc1`), os mesmos
-arquivos validados localmente. Commit, deploy e conferência do site ao vivo
-registrados na entrega desta auditoria; o projeto Vercel duplicado não foi
+arquivos validados localmente. Commit de publicação:
+`95307fc86e7b5363f3480e336d9137e13b626678`; deploy de produção do projeto
+henry-atelie `READY` nesse commit; site ao vivo conferido servindo
+`index.html` de 121.531 bytes e `atelie.html` de 785.848 bytes com os mesmos
+SHA-256 acima, e rotas `/`, `/criar`, `/biblioteca`, `/rotulos`, `/tampas`,
+`/animais` e `/editor-3d` respondendo 200. O projeto Vercel duplicado não foi
 tocado.
