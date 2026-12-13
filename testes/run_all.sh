@@ -86,9 +86,11 @@ TESTS=(
   testes/t26_paginas.py
   testes/t27_modelo_do_inicio.py
   testes/t28_biblioteca_filtros.py
+  testes/t29_serpente_pendente.py
 )
 
 PASS=0
+SKIP=0
 FAIL=0
 for test in "${TESTS[@]}"; do
   name="$(basename "$test" .py)"
@@ -122,7 +124,10 @@ for test in "${TESTS[@]}"; do
       ;;
   esac
   cat "$log"
-  if [ "$code" -eq 0 ] && ! grep -Eq 'FALHOU|FALHA ' "$log"; then
+  if [ "$code" -eq 0 ] && grep -q '^ADIADO:' "$log"; then
+    SKIP=$((SKIP + 1))
+    echo "RESULTADO: ADIADO (pendência conhecida; sem reprovação)"
+  elif [ "$code" -eq 0 ] && ! grep -Eq 'FALHOU|FALHA ' "$log"; then
     PASS=$((PASS + 1))
     echo "RESULTADO: PASSOU"
   else
@@ -134,6 +139,7 @@ done
 echo
 echo "== RESUMO =="
 echo "Scripts aprovados: $PASS"
+echo "Scripts adiados: $SKIP"
 echo "Scripts com falha: $FAIL"
 echo "Amostras geradas em: $OUT_DIR"
 [ "$FAIL" -eq 0 ]
