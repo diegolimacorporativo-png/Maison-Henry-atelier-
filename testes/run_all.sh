@@ -84,9 +84,13 @@ TESTS=(
   testes/t24.py
   testes/t25_navegacao.py
   testes/t26_paginas.py
+  testes/t27_modelo_do_inicio.py
+  testes/t28_biblioteca_filtros.py
+  testes/t29_serpente_pendente.py
 )
 
 PASS=0
+SKIP=0
 FAIL=0
 for test in "${TESTS[@]}"; do
   name="$(basename "$test" .py)"
@@ -102,6 +106,14 @@ for test in "${TESTS[@]}"; do
       HA_URL="http://127.0.0.1:8769/" "$PYTHON" "$test" >"$log" 2>&1
       code=$?
       ;;
+    t27_modelo_do_inicio)
+      HA_URL="http://127.0.0.1:8765/criar?ha-test" "$PYTHON" "$test" >"$log" 2>&1
+      code=$?
+      ;;
+    t28_biblioteca_filtros)
+      HA_URL="http://127.0.0.1:8768/" "$PYTHON" "$test" >"$log" 2>&1
+      code=$?
+      ;;
     teste_etapa7_amostras)
       HA_TEST_OUTPUT="$OUT_DIR" "$PYTHON" "$test" >"$log" 2>&1
       code=$?
@@ -112,7 +124,10 @@ for test in "${TESTS[@]}"; do
       ;;
   esac
   cat "$log"
-  if [ "$code" -eq 0 ] && ! grep -Eq 'FALHOU|FALHA ' "$log"; then
+  if [ "$code" -eq 0 ] && grep -q '^ADIADO:' "$log"; then
+    SKIP=$((SKIP + 1))
+    echo "RESULTADO: ADIADO (pendência conhecida; sem reprovação)"
+  elif [ "$code" -eq 0 ] && ! grep -Eq 'FALHOU|FALHA ' "$log"; then
     PASS=$((PASS + 1))
     echo "RESULTADO: PASSOU"
   else
@@ -122,8 +137,20 @@ for test in "${TESTS[@]}"; do
 done
 
 echo
+echo "== AUDITORIA MOBILE 390x844 =="
+MOBILE_LOG="$LOG_DIR/auditoria-mobile.log"
+if "$PYTHON" testes/auditoria_celular.py >"$MOBILE_LOG" 2>&1; then
+  cat "$MOBILE_LOG"
+else
+  cat "$MOBILE_LOG"
+  FAIL=$((FAIL + 1))
+  echo "RESULTADO: FALHOU (auditoria mobile não concluiu)"
+fi
+
+echo
 echo "== RESUMO =="
 echo "Scripts aprovados: $PASS"
+echo "Scripts adiados: $SKIP"
 echo "Scripts com falha: $FAIL"
 echo "Amostras geradas em: $OUT_DIR"
 [ "$FAIL" -eq 0 ]

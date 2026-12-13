@@ -16,7 +16,7 @@ with sync_playwright() as p:
         pg.click('#libProdC [data-v=""]');pg.click('#libEstC [data-v="Árabe"]');pg.wait_for_timeout(300);ok(f'[{vw}px] Filtro de estilo em chips',pg.locator('#libGrid .libCard').count()>=6);pg.click('#libEstC [data-v=""]')
         pg.click('#libVis [data-v=natal]');pg.wait_for_timeout(300);ok(f'[{vw}px] Especial de Natal: 12 embalagens natalinas',pg.inner_text('#libCount').startswith('12 de'));pg.click('#libVis [data-v=todos]');pg.wait_for_timeout(200)
         pg.click('#libMode [data-m=car]');pg.wait_for_timeout(400);ok(f'[{vw}px] Carrossel desliza para o lado',pg.evaluate("(()=>{const g=document.getElementById('libGrid');return g.scrollWidth>g.clientWidth*2&&g.clientHeight<700})()") and pg.is_visible('#libNext'))
-        pg.click('#libNext');pg.wait_for_timeout(700);ok(f'[{vw}px] Setas do carrossel',pg.evaluate("document.getElementById('libGrid').scrollLeft>50"))
+        pg.click('#libNext');pg.wait_for_function("document.getElementById('libGrid').scrollLeft>50",timeout=5000);ok(f'[{vw}px] Setas do carrossel',pg.evaluate("document.getElementById('libGrid').scrollLeft>50"))
         pg.click('#libMode [data-m=full]');pg.wait_for_timeout(500);ok(f'[{vw}px] Tela cheia abre por cima',pg.evaluate("getComputedStyle(document.getElementById('libCard')).position")=='fixed' and pg.is_visible('#libClose'))
         pg.keyboard.press('Escape');pg.wait_for_timeout(300);ok(f'[{vw}px] Fechar a tela cheia',pg.evaluate("getComputedStyle(document.getElementById('libCard')).position")!='fixed')
         pg.click('#libProdC [data-v="Body splash"]');pg.wait_for_timeout(300);pg.click('.libCard[data-id=tropical] [data-act=usar]');pg.wait_for_timeout(1200)

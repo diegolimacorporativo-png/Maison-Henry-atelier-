@@ -18,22 +18,29 @@ with sync_playwright() as p:
     page.wait_for_timeout(1800)
 
     initial = page.locator("#libCount").inner_text()
-    ok("Biblioteca carrega os 65 modelos", "65 de 65" in initial, initial)
+    ok("Biblioteca carrega os 86 modelos", "86 de 86" in initial, initial)
 
     page.fill("#libQ", "árabe")
     page.wait_for_timeout(300)
     filtered = page.locator("#libCount").inner_text()
-    ok("Busca filtra modelos por texto", "65 de 65" not in filtered, filtered)
+    ok("Busca filtra modelos por texto", "86 de 86" not in filtered, filtered)
     ok("Botão limpar filtros aparece quando há busca", page.locator("#libClear").is_visible())
 
-    page.locator("#libProd").select_option(label="Vela")
+    # Os filtros avançados ficam dentro de <details> recolhido por padrão.
+    # Abra a seção antes de selecionar uma opção para não confundir invisibilidade
+    # intencional com falha funcional do seletor.
+    more_filters = page.locator("details.libMore")
+    more_filters.locator("summary").click()
+    product_filter = page.locator("#libProd")
+    product_filter.wait_for(state="visible")
+    product_filter.select_option(label="Vela")
     page.wait_for_timeout(200)
     ok("Filtro de produto combina com a busca", page.locator("#libCount").inner_text() != initial)
 
     page.click("#libClear")
     page.wait_for_timeout(250)
     reset = page.locator("#libCount").inner_text()
-    ok("Limpar filtros restaura os 65 modelos", "65 de 65" in reset, reset)
+    ok("Limpar filtros restaura os 86 modelos", "86 de 86" in reset, reset)
     ok("Busca e filtros voltam ao padrão", page.locator("#libQ").input_value() == "" and page.locator("#libProd").input_value() == "")
 
     page.locator('#libGrid button[data-act="fav"]').first.click()

@@ -18,7 +18,8 @@ with sync_playwright() as p:
     html=urllib.request.urlopen(URL).read().decode()
     ok('HTML sem bibliotecas bloqueando a abertura',len(re.findall(r'<script src="https?://',html))==0,f'{len(html)/1e6:.2f} MB de HTML')
     pg.wait_for_timeout(2000)
-    ok('Textura do fundo carregada do arquivo separado',pg.evaluate("performance.getEntriesByType('resource').some(r=>/assets\\/tex_/.test(r.name))"))
+    pg.evaluate("__HA.set({bgStyle:'marmore',mstyle:'carrara'})");pg.wait_for_timeout(500)
+    ok('Textura de mármore gerada proceduralmente, sem depender de arquivo externo',pg.evaluate("__HA.S.bgStyle==='marmore' && __HA.geom().netW>0 && document.getElementById('pv').width>0"))
     with pg.expect_download(timeout=120000) as d: pg.evaluate("document.getElementById('dlpdf').click()")
     ok('PDF funciona com o gerador carregado sob demanda',open(d.value.path(),'rb').read(4)==b'%PDF')
     import os,tempfile
@@ -47,8 +48,8 @@ with sync_playwright() as p:
     ok('Sem bibliotecas: o molde continua funcionando',pg.evaluate("__HA.geom().netW>0"))
     b.close()
     # 4) textura fora do ar
-    b,pg,errs=page(p,r'assets/tex_')
-    pg.wait_for_timeout(1500)
-    ok('Textura fora do ar: aviso e editor funcionando','textura' in pg.inner_text('#msg') and pg.evaluate("__HA.geom().netW>0"),pg.inner_text('#msg'))
+    b,pg,errs=page(p,r'assets/biblioteca/')
+    pg.evaluate("document.querySelector('#groups [data-g=lib]').click()");pg.wait_for_timeout(1200)
+    ok('Imagens da biblioteca indisponíveis: editor e molde continuam funcionando',pg.evaluate("__HA.geom().netW>0 && document.getElementById('libGrid').children.length>0"),pg.inner_text('#libMsg'))
     b.close()
 print(f"\n{sum(1 for r in R if r[1])}/{len(R)} testes passaram")

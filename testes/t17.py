@@ -82,6 +82,7 @@ with sync_playwright() as p:
     pg.click('#stNext');pg.wait_for_timeout(800)
     if not pg.is_checked('#labOn'):pg.check('#labOn')
     pg.wait_for_timeout(500);pg.click('[data-v="lab"]');pg.wait_for_timeout(900);ok('Rótulo do frasco na folha',pg.evaluate("__HA.S.labOn"),'',snap(pg,'passo5_rotulo','#pv'),G)
+    pg.evaluate("rotCards('tag')")
     if not pg.is_checked('#tagOn'):pg.check('#tagOn')
     pg.wait_for_timeout(500);pg.click('[data-v="tag"]');pg.wait_for_timeout(900);ok('Tags de presente na folha',pg.evaluate("__HA.S.tagOn"),'',snap(pg,'passo5_tags','#pv'),G)
     G='8. Passo 6 · Imprimir'
