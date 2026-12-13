@@ -3966,5 +3966,39 @@ document.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',wi
   const h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir'),pj=h.get('projeto'),md=h.get('modelo'),G=cur[4],g0=md&&G.includes('pers')?'pers':ir&&G.includes(ir)?ir:cur[5];
   setTimeout(()=>{show(g0);document.documentElement.classList.remove('pmLoad');if(location.hash&&!pj&&!md)history.replaceState(null,'',location.pathname)},300)},50);
  setTimeout(()=>document.documentElement.classList.remove('pmLoad'),6000)})()</script>
+<script>(()=>{/* Home 3D -> editor: /criar?modelo=...&categoria=...&cor=...&textura=...
+   Aplica a escolha da vitrine clicando nos controles reais do editor, para
+   tamanhos, rotulo e previa seguirem as mesmas regras do uso manual. */
+ const q=new URLSearchParams(location.search);
+ if(!q.has('modelo')&&!q.has('categoria'))return;
+ const MODELOS={cartucho:'cartucho',cilindrica:'cilindrica',poligonal:'hexagonal',gaveta:'gaveta',
+  'bandeja-tampa':'auto_aberta','luva-sabonete':'luva',natal:'cartucho','natal-cartucho':'cartucho',
+  'natal-tubo':'cilindrica','natal-poligonal':'hexagonal','natal-sacolinha':'auto_alca',
+  'natal-bandeja':'auto_aberta','natal-presente':'rigida'};
+ const TAMPAS=new Set(['bandeja-tampa','natal-bandeja']);
+ const CORES={bordo:16,rosa:4,preto:0,dourado:24,verde:9}; /* indices das paletas PRE */
+ const TEXTURAS={liso:'liso',marmore:'marmore',botanico:'suave'};
+ const clique=sel=>{const el=document.querySelector(sel);if(el)el.click();return !!el};
+ const escolha=(id,valor)=>{const el=document.getElementById(id);if(!el||valor==null)return;
+  el.value=valor;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
+ const aplicar=()=>{
+  const cat=q.get('categoria'),slug=q.get('modelo'),cor=q.get('cor'),tex=q.get('textura');
+  if(cat&&['perfume','splash','vela','sabonete'].includes(cat))
+   clique('#cats [data-k="'+cat+'"]');
+  const modelo=MODELOS[slug];
+  if(modelo)clique('#models [data-m="'+modelo+'"]');
+  if(TAMPAS.has(slug)){const t=document.getElementById('tampaOn');if(t&&!t.checked)t.click()}
+  if(cor in CORES)clique('#sw [data-i="'+CORES[cor]+'"]');
+  if(tex in TEXTURAS)escolha('bgStyle',TEXTURAS[tex]);
+  if(tex==='botanico')escolha('pat','cantos');
+  const w=document.getElementById('welcome');if(w)w.hidden=true;
+  clique('#groups [data-g="caixa"]');
+  for(const k of['modelo','categoria','cor','textura'])q.delete(k);
+  const resto=q.toString();
+  history.replaceState(null,'',location.pathname+(resto?'?'+resto:'')+location.hash);
+ };
+ const t=setInterval(()=>{if(window.__HA_READY){clearInterval(t);setTimeout(aplicar,450)}},100);
+ setTimeout(()=>clearInterval(t),15000);
+})()</script>
 </body>
 </html>
