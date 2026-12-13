@@ -1635,7 +1635,7 @@ function makeLogoTo(c,k,N=600,ink='#1c1a17'){const I=lgInit(),nm=([S.b1,S.b2].jo
 }
 function lgCrop(cv,N){const c=cv.getContext('2d');
  const id=c.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=0,y1=0;for(let y=0;y<N;y+=2)for(let x=0;x<N;x+=2)if(id[(y*N+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
- if(x1<=x0)return cv;const p=8,o=document.createElement('canvas');o.width=x1-x0+2*p;o.height=y1-y0+2*p;o.getContext('2d').drawImage(cv,x0-p,y0-p,o.width,o.height,0,0,o.width,o.height);return o}
+ if(x1<=x0)return cv;const p=8,o=document.createElement('canvas');o.width=x1-x0+2*p;o.height=y1-y0+2*p;const sx=Math.max(0,x0-p),sy=Math.max(0,y0-p),ex=Math.min(N,x1+p),ey=Math.min(N,y1+p);o.getContext('2d').drawImage(cv,sx,sy,ex-sx,ey-sy,sx-(x0-p),sy-(y0-p),ex-sx,ey-sy);return o}
 // ---------- Logos editáveis + exportação vetorial (SVG e PDF) e PNG transparente ----------
 function lgArcPts(cx,cy,rx,ry,rot,a0,a1,ccw,M,out,first){let sw=a1-a0;const T=Math.PI*2;if(!ccw){if(sw<0)sw=((sw%T)+T)%T||(a1!==a0?T:0);if(a1-a0>=T)sw=T}else{if(sw>0)sw=-(((-sw%T)+T)%T)||(a1!==a0?-T:0);if(a0-a1>=T)sw=-T}
  const n=Math.max(1,Math.ceil(Math.abs(sw)/(Math.PI/2))),d=sw/n,cr=Math.cos(rot),sr=Math.sin(rot),P=(a,s)=>{const x=rx*Math.cos(a)*s[0]-0,y=ry*Math.sin(a);return M(cx+x*cr-y*sr,cy+x*sr+y*cr)};
@@ -3820,7 +3820,12 @@ function addInside(par,s,tgt,fit){const OPEN=['maleta','cubo_frente','portao'].i
  if(I.mdl==='suspenso'){for(const[w,x,z,ry]of[[I.iw,0,I.id/2,0],[I.iw,0,-I.id/2,0]]){const tb=mk(new THREE.PlaneGeometry(w*s,(lh+10)*s),white);tb.position.set(x*s,(lh+10)*s/2,z*s);tb.rotation.y=ry;g.add(tb)}}
  par.add(g)}
 function crop0(sh,[x,y,w,h],rot=0){const sw=Math.round(w*sh.px),shh=Math.round(h*sh.px),r=((rot%360)+360)%360,cv=document.createElement('canvas');cv.width=r%180?shh:sw;cv.height=r%180?sw:shh;const c=cv.getContext('2d');
- c.translate(cv.width/2,cv.height/2);c.rotate(r*Math.PI/180);c.drawImage(sh.cv,(x-sh.x0)*sh.px,(y-sh.y0)*sh.px,sw,shh,-sw/2,-shh/2,sw,shh);return cv}
+ c.translate(cv.width/2,cv.height/2);c.rotate(r*Math.PI/180);
+ /* Safari lança IndexSizeError se o retângulo fonte passa do canvas nem que
+    seja por arredondamento (<1 px); o Chrome só recorta. Limita a fonte aos
+    limites reais e desloca o destino na mesma proporção. */
+ const sx=(x-sh.x0)*sh.px,sy=(y-sh.y0)*sh.px,cx0=Math.max(0,sx),cy0=Math.max(0,sy),cx1=Math.min(sh.cv.width,sx+sw),cy1=Math.min(sh.cv.height,sy+shh);
+ if(cx1>cx0&&cy1>cy0)c.drawImage(sh.cv,cx0,cy0,cx1-cx0,cy1-cy0,-sw/2+(cx0-sx),-shh/2+(cy0-sy),cx1-cx0,cy1-cy0);return cv}
 function matFrom(colCv,maskCv){const fin=S.finish,mt0=S.bgStyle==='metal',p={map:tex(colCv,true),roughness:fin==='brilho'?.32:mt0?.38:S.bgStyle==='veludo'?.95:S.bgStyle==='couro'?.62:S.bgStyle==='acetinado'?.45:.78,metalness:mt0?.55:0,envMapIntensity:fin==='brilho'?.9:mt0?1.1:.55};
  if(fin==='brilho')Object.assign(p,{clearcoat:1,clearcoatRoughness:.12});fxMat(p,colCv,maskCv);return new THREE.MeshPhysicalMaterial(p)}
 // ---------- Montagem animada: o molde 2D dobra até virar a caixa ----------
@@ -3871,7 +3876,8 @@ function foldPlan(NP,pose){const{P,E}=NP,big=P.filter(p=>p.area>=4),axis=f=>Math
  for(const x of Fs){if(x.ring){x.w=[0,.45];continue}const k=ranks.indexOf(x.lev*2+(x.leaf?0:1)),m=ranks.length,step=span/(m*.75+.25);x.w=[r0+k*step*.75,Math.min(1,r0+k*step*.75+step)]}
  const up=ring.length?(axis(ring[0])==='h'?[-1,0]:[0,-1]):[0,-1];return{root,order,par,Fs,n,up,kids}}
 function panelCanvases(NP,sh,i,inner){const p=NP.P[i],[bx0,by0,bx1,by1]=p.bb,w=bx1-bx0+2,h=by1-by0+2,cv=document.createElement('canvas'),bk=document.createElement('canvas');cv.width=bk.width=w;cv.height=bk.height=h;
- const c=cv.getContext('2d'),k=sh.px/NP.px;c.drawImage(sh.cv,(NP.x0-sh.x0)*sh.px+(bx0-1)*k,(NP.y0-sh.y0)*sh.px+(by0-1)*k,w*k,h*k,0,0,w,h);
+ const c=cv.getContext('2d'),k=sh.px/NP.px,sx=(NP.x0-sh.x0)*sh.px+(bx0-1)*k,sy=(NP.y0-sh.y0)*sh.px+(by0-1)*k,cx0=Math.max(0,sx),cy0=Math.max(0,sy),cx1=Math.min(sh.cv.width,sx+w*k),cy1=Math.min(sh.cv.height,sy+h*k);
+ if(cx1>cx0&&cy1>cy0)c.drawImage(sh.cv,cx0,cy0,cx1-cx0,cy1-cy0,(cx0-sx)/k,(cy0-sy)/k,(cx1-cx0)/k,(cy1-cy0)/k); /* fonte limitada: Safari não aceita passar do canvas */
  const im=c.getImageData(0,0,w,h),d=im.data,b=bk.getContext('2d');b.fillStyle=inner;b.fillRect(0,0,w,h);const bi=b.getImageData(0,0,w,h),e=bi.data,L=NP.lab,W=NP.W;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const gx=bx0-1+x,gy=by0-1+y;let on=false;for(let dy=-1;dy<=1&&!on;dy++)for(let dx=-1;dx<=1;dx++){const X=gx+dx,Y=gy+dy;if(X>=0&&Y>=0&&X<W&&Y<NP.H&&L[Y*W+X]===i){on=true;break}}const a=on?255:0;d[(y*w+x)*4+3]=a;e[(y*w+x)*4+3]=a}
  c.putImageData(im,0,0);b.putImageData(bi,0,0);return{cv,bk,mm:[NP.x0+(bx0-1)/NP.px,NP.y0+(by0-1)/NP.px,w/NP.px,h/NP.px]}}
