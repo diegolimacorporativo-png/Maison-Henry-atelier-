@@ -119,3 +119,15 @@ Base: branch `main` no momento da criação desta branch de correção
 - A seção de 65 para 82 modelos permanece como histórico; não representa mais a contagem atual.
 - Esta branch não altera `main`, não cria pull request e não aciona deploy.
 - A execução real da suíte ainda depende do ambiente com Playwright, Chromium e dependências externas instaladas.
+
+
+## Estabilização da suíte — branch fix/estabilizacao-suite — 2026-12-12
+
+- Criada branch isolada a partir de `fix/estabilizacao-biblioteca`; nenhuma alteração na `main`.
+- A falha anterior do T22 foi isolada: o cenário do cervo é mantido no T22 e a geometria da cobra não é alterada.
+- Criado T29 como marcador explícito `ADIADO`, sem declarar a cobra aprovada. O executor agora contabiliza separadamente aprovados, adiados e falhas.
+- O workflow foi ampliado para disparar em branches `fix/estabilizacao-*`.
+- A pendência geométrica da cobra continua registrada na Issue #16 e na branch `fix/geometria-tampa-serpente`.
+- A execução automatizada desta nova branch ainda é necessária para confirmar a alteração; nenhum resultado de teste é presumido.
+- A modularização de `atelie.html` não foi iniciada: primeiro será necessário mapear dependências e estabelecer testes de caracterização para reduzir risco de regressão.
+- Nenhum deploy de produção, merge ou alteração do motor geométrico foi realizado.
