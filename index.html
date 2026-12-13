@@ -450,7 +450,7 @@ try{
   showErr('não foi possível iniciar o 3D (WebGL indisponível neste aparelho/navegador).');
   return;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -642,7 +642,7 @@ function mesh(geo, mat, x, y, z, parent){
 
 /* ================= o ateliê ================= */
 var floor = mesh(new THREE.CircleGeometry(34, 48),
-  new THREE.MeshStandardMaterial({ color:0x1a1014, roughness:0.32, metalness:0.25, envMapIntensity:0.7 }),
+  new THREE.MeshStandardMaterial({ color:0x1a1014, roughness:0.22, metalness:0.34, envMapIntensity:0.85 }),
   5, 0, 2, scene);
 floor.rotation.x = -Math.PI/2; floor.castShadow = false;
 
@@ -683,7 +683,7 @@ Object.keys(PRODUCTS).forEach(function(id){
 });
 /* poeira dourada no ar */
 var dustGeo = new THREE.BufferGeometry();
-var dustN = 380, dustPos = new Float32Array(dustN*3);
+var dustN = 260, dustPos = new Float32Array(dustN*3);
 for (var di=0; di<dustN; di++){
   dustPos[di*3]   = -16 + Math.random()*44;
   dustPos[di*3+1] = Math.random()*5.6 + 0.3;
@@ -696,9 +696,72 @@ var dustTex = makeTexture(64, 64, function(ctx){
   ctx.fillStyle = g; ctx.fillRect(0,0,64,64);
 });
 var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-  map:dustTex, size:0.055, transparent:true, opacity:0.55, depthWrite:false,
+  map:dustTex, size:0.05, transparent:true, opacity:0.46, depthWrite:false,
   blending:THREE.AdditiveBlending, color:0xffd9a0 }));
 scene.add(dust);
+
+/* ===== pacote vida e cinema (leve, sem pós-processamento) =====
+   Feixes dourados translúcidos e poças de luz no piso fingem a luz
+   atravessando o ateliê e o reflexo do mármore, com meia dúzia de
+   planos aditivos — custo quase zero no iPhone. O grupo acompanha
+   suavemente o canto visitado (lightFocusX). */
+var shaftTex = makeTexture(128, 256, function(ctx, w, h){
+  var g = ctx.createLinearGradient(0, 0, w, 0);
+  g.addColorStop(0, 'rgba(255,214,150,0)');
+  g.addColorStop(0.5, 'rgba(255,214,150,0.85)');
+  g.addColorStop(1, 'rgba(255,214,150,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  var v = ctx.createLinearGradient(0, 0, 0, h);
+  v.addColorStop(0, 'rgba(0,0,0,0)');
+  v.addColorStop(1, 'rgba(0,0,0,1)');
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+});
+var cinemaLight = new THREE.Group();
+scene.add(cinemaLight);
+var lightShafts = [];
+[[-2.7, 1.15, 0.050], [-0.4, 1.9, 0.075], [2.15, 1.25, 0.045]].forEach(function(cfg){
+  var shaft = new THREE.Mesh(new THREE.PlaneGeometry(cfg[1], 7.6),
+    new THREE.MeshBasicMaterial({ map:shaftTex, color:0xffd9a0, transparent:true,
+      opacity:cfg[2], blending:THREE.AdditiveBlending, depthWrite:false,
+      side:THREE.DoubleSide }));
+  shaft.position.set(cfg[0], 3.55, -1.35);
+  shaft.rotation.z = 0.42;
+  shaft.renderOrder = 2;
+  cinemaLight.add(shaft);
+  lightShafts.push({ mesh:shaft, base:cfg[2], phase:cfg[0] * 1.7 });
+});
+/* poças de luz/reflexo no piso sob pedestais e cantos */
+var poolTex = makeTexture(128, 128, function(ctx){
+  var g = ctx.createRadialGradient(64,64,2,64,64,64);
+  g.addColorStop(0,'rgba(255,205,140,0.9)');
+  g.addColorStop(0.55,'rgba(255,190,120,0.32)');
+  g.addColorStop(1,'rgba(255,190,120,0)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,128,128);
+});
+function floorPool(x, z, rx, rz, opacity, parent){
+  var m = new THREE.Mesh(new THREE.CircleGeometry(1, 40),
+    new THREE.MeshBasicMaterial({ map:poolTex, color:0xffc978, transparent:true,
+      opacity:opacity, blending:THREE.AdditiveBlending, depthWrite:false }));
+  m.rotation.x = -Math.PI/2;
+  m.position.set(x, 0.02, z);
+  m.scale.set(rx, rz, 1);
+  m.renderOrder = 1;
+  (parent || scene).add(m);
+  return m;
+}
+Object.keys(PRODUCTS).forEach(function(id){
+  floorPool(PRODUCTS[id].x, PRODUCTS[id].z + 0.55, 1.55, 1.0, 0.16);
+});
+[-11, 11, 22].forEach(function(x){ floorPool(x, 0.35, 3.4, 1.55, 0.10); });
+/* textura macia das sombras de contato (blob) */
+var blobTex = makeTexture(128, 128, function(ctx){
+  var g = ctx.createRadialGradient(64,64,4,64,64,64);
+  g.addColorStop(0,'rgba(0,0,0,0.92)');
+  g.addColorStop(0.62,'rgba(0,0,0,0.55)');
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,128,128);
+});
 
 /* ================= cantos do ateliê ================= */
 var flames = [], spinners = [], tagPivots = [], zoneGroups = {};
@@ -715,7 +778,7 @@ function decor(geo, mat, x, y, z, parent){
 }
 function blob(x, z, rx, rz, parent){
   var m = new THREE.Mesh(new THREE.CircleGeometry(1, 32),
-    new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:0.42, depthWrite:false }));
+    new THREE.MeshBasicMaterial({ map:blobTex, transparent:true, opacity:0.52, depthWrite:false }));
   m.rotation.x = -Math.PI/2; m.position.set(x, 0.015, z); m.scale.set(rx, rz, 1);
   m.renderOrder = 1; parent.add(m); return m;
 }
@@ -1320,6 +1383,7 @@ function buildProduct(id){
   var ring = new THREE.Mesh(new THREE.RingGeometry(1.02, 1.10, 48),
     new THREE.MeshBasicMaterial({ color:0xe8cf96, transparent:true, opacity:0.18, side:THREE.DoubleSide }));
   ring.rotation.x = -Math.PI/2; ring.position.y = 0.012; root.add(ring);
+  blob(0, 0.08, 1.18, 0.82, root);
 
   var box = new THREE.Group(); box.position.y = 1.0; root.add(box);
   var trayH = p.h*0.38, lidH = p.h*0.66, t = 0.04;
@@ -1363,7 +1427,7 @@ function buildProduct(id){
 
   /* produto dentro da caixa */
   var inner = new THREE.Group(); inner.position.y = 0.05; box.add(inner);
-  var flame = null, flameGlow = null;
+  var flame = null, flameGlow = null, mist = null, mistPos = null;
   if (id === 'perfume'){
     var glass = new THREE.MeshStandardMaterial({ color:0xd98a3a, roughness:0.12, metalness:0,
       transparent:true, opacity:0.82, envMapIntensity:1.2 });
@@ -1373,6 +1437,21 @@ function buildProduct(id){
     var lab = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.50),
       new THREE.MeshStandardMaterial({ map:labelTexture(), roughness:0.6 }));
     lab.position.set(0, 0.50, 0.175); inner.add(lab);
+    /* névoa discreta do perfume: 42 pontinhos que sobem ao abrir */
+    var mistN = 42;
+    mistPos = new Float32Array(mistN * 3);
+    for (var mi = 0; mi < mistN; mi++){
+      mistPos[mi*3]   = (Math.random() - 0.5) * 0.34;
+      mistPos[mi*3+1] = 1.52 + Math.random() * 0.85;
+      mistPos[mi*3+2] = (Math.random() - 0.5) * 0.24;
+    }
+    var mistGeo = new THREE.BufferGeometry();
+    mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
+    mist = new THREE.Points(mistGeo, new THREE.PointsMaterial({
+      map:dustTex, size:0.06, transparent:true, opacity:0, depthWrite:false,
+      blending:THREE.AdditiveBlending, color:0xffd9a8 }));
+    mist.renderOrder = 4;
+    inner.add(mist);
   } else if (id === 'vela'){
     var jar = new THREE.MeshStandardMaterial({ color:0x8a4a20, roughness:0.15, metalness:0,
       transparent:true, opacity:0.85, envMapIntensity:1.1 });
@@ -1401,7 +1480,7 @@ function buildProduct(id){
   }
 
   var prod = { id:id, p:p, root:root, box:box, lid:lid, inner:inner, ring:ring,
-               mats:mats, openT:0, openTarget:0, flame:flame, flameGlow:flameGlow,
+               mats:mats, openT:0, openTarget:0, flame:flame, flameGlow:flameGlow, mist:mist, mistPos:mistPos,
                lidBaseY: trayH - 0.04 };
   root.traverse(function(o){ o.userData.productId = id; });
   applyArt(prod);
@@ -1499,6 +1578,7 @@ scene.add(luxuryCounter);
   var halo = glowSprite(0xffbe78, 2.5, 0.32);
   halo.position.set(-0.25, 1.75, -0.85); luxuryCounter.add(halo);
   blob(0, 0.15, 1.35, 0.75, luxuryCounter);
+  floorPool(0, 0.62, 1.7, 0.85, 0.13, luxuryCounter);
   luxuryCounter.traverse(function(o){ o.userData.zoneId = 'caixas'; });
 })();
 function counterSpot(){
@@ -1909,9 +1989,28 @@ function updateMascot(dt){
       Math.abs(Math.sin(elapsed * 2.1)) * 0.018 * (1 - sit);
     glbGroup.rotation.z = reduced ? 0 :
       Math.sin(elapsed * 1.5 + 0.4) * 0.016 * (1 - sit);
+    /* gestos por canto, só com transformações do grupo (sem rig):
+       tampas = apresenta girando o corpo; rótulos = balanço de quem
+       cola/apresenta; moldes = vai-e-vem curto de corte sobre a folha */
+    var zoneGestureY = 0, zoneGestureX = 0, zoneGestureZ = 0, cutSaw = 0;
+    if (!reduced && typeof currentZone !== 'undefined'){
+      if (currentZone === 'tampas'){
+        zoneGestureY = Math.sin(elapsed * 0.85) * 0.16 * (1 - sit);
+        zoneGestureX = Math.max(0, Math.sin(elapsed * 0.85 + 0.7)) * 0.05 * (1 - sit);
+      } else if (currentZone === 'rotulos'){
+        zoneGestureZ = Math.sin(elapsed * 1.15) * 0.045 * (1 - sit);
+        zoneGestureY = Math.sin(elapsed * 0.7 + 1.2) * 0.10 * (1 - sit);
+      } else if (currentZone === 'moldes'){
+        cutSaw = Math.sin(elapsed * 2.7) * 0.014 * sit;
+        zoneGestureX = Math.sin(elapsed * 2.7) * 0.018 * sit;
+      }
+    }
+    glbGroup.position.x = cutSaw;
     glbGroup.rotation.y = (reduced ? 0 : Math.sin(elapsed * 0.6) * 0.06) +
-      mascotPresent * (0.08 * (1 - sit) + 0.30 * wave);
-    glbGroup.rotation.x = 0.055 * sit + (reduced ? 0 : 0.045 * wave * (1 - sit));
+      mascotPresent * (0.08 * (1 - sit) + 0.30 * wave) + zoneGestureY;
+    glbGroup.rotation.x = 0.055 * sit + zoneGestureX +
+      (reduced ? 0 : 0.045 * wave * (1 - sit));
+    glbGroup.rotation.z += zoneGestureZ;
   }
   /* balão ao lado do rosto, sem bloquear toques; some no foco fechado */
   if (!mascotSpeechOn){ mascotBubble.classList.remove('show'); return; }
@@ -2013,11 +2112,12 @@ function zonePose(id){
 /* giro manual ao redor do foco (arrastar com dedo/mouse) */
 var orbit = { yaw:0, pitch:0, vYaw:0, vPitch:0, dragging:false };
 function flyTo(pose, dur){
-  orbit.yaw = 0; orbit.pitch = 0; orbit.vYaw = 0; orbit.vPitch = 0;
+  orbit.vYaw = 0; orbit.vPitch = 0;
   tween = { t:0, dur: reduced ? 0.35 : dur,
     fromPos: camera.position.clone(), toPos: pose.pos.clone(),
     fromTgt: baseTarget.clone(), toTgt: pose.tgt.clone(),
-    curTgt: baseTarget.clone() };
+    curTgt: baseTarget.clone(),
+    fromYaw: orbit.yaw, fromPitch: orbit.pitch };
   basePos.copy(pose.pos); baseTarget.copy(pose.tgt);
 }
 /* interagir interrompe o voo onde ele estiver */
@@ -2298,8 +2398,21 @@ flyTo(start, 2.4);
 
 var lastT = performance.now(), elapsed = 0, firstFrame = true;
 var lastRender = 0, frameCost = 0, frameCount = 0;
+var qualityTier = 0; /* 0 cheio · 1 leve · 2 mínimo (iPhone antigo) */
+function applyQuality(tier){
+  qualityTier = tier;
+  renderScale = tier === 0 ? 1 : tier === 1 ? 0.78 : 0.58;
+  dustGeo.setDrawRange(0, tier === 0 ? dustN : tier === 1 ? 150 : 70);
+  lightShafts.forEach(function(sh){ sh.mesh.visible = tier < 2; });
+  resize();
+}
+document.addEventListener('visibilitychange', function(){
+  /* volta da aba oculta sem salto de tempo nem voo acumulado */
+  lastT = performance.now(); lastRender = 0;
+});
 function animate(){
   requestAnimationFrame(animate);
+  if (document.hidden){ lastT = performance.now(); return; }
   var nowMs = performance.now();
   if (nowMs - lastRender < 32) return;
   lastRender = nowMs;
@@ -2314,6 +2427,8 @@ function animate(){
       camera.position.lerpVectors(tween.fromPos, tween.toPos, k);
       camera.position.y += Math.sin(Math.min(tween.t,1) * Math.PI) * 0.38;
       tween.curTgt.lerpVectors(tween.fromTgt, tween.toTgt, k);
+      orbit.yaw = tween.fromYaw * (1 - k);
+      orbit.pitch = tween.fromPitch * (1 - k);
       camera.lookAt(tween.curTgt);
       if (tween.t >= 1) tween = null;
     } else {
@@ -2329,11 +2444,16 @@ function animate(){
       var off = new THREE.Vector3().subVectors(basePos, baseTarget);
       var sph = new THREE.Spherical().setFromVector3(off);
       sph.theta += orbit.yaw + sway + pointer.x * (focused ? 0.03 : 0.045);
+      /* respiração da câmera: aproxima/afasta de leve quando parada */
+      if (!reduced && !orbit.dragging)
+        sph.radius *= 1 + Math.sin(elapsed * 0.32) * (focused ? 0.004 : 0.007);
       sph.phi = Math.max(0.32, Math.min(1.48,
         sph.phi + orbit.pitch - pointer.y * 0.035 +
         (reduced ? 0 : Math.sin(elapsed * 0.18) * 0.008)));
       camera.position.copy(baseTarget).add(new THREE.Vector3().setFromSpherical(sph));
-      camera.lookAt(baseTarget.x + pointer.x * 0.1, baseTarget.y - pointer.y * 0.07, baseTarget.z);
+      camera.lookAt(baseTarget.x + pointer.x * 0.1,
+        baseTarget.y - pointer.y * 0.07 + (reduced ? 0 : Math.sin(elapsed * 0.42) * 0.018),
+        baseTarget.z);
     }
     /* caixas abrindo / girando */
     Object.keys(products).forEach(function(id){
@@ -2345,9 +2465,9 @@ function animate(){
         prod.openT = Math.max(0, Math.min(1, prod.openT));
       }
       var o = easeInOut(prod.openT);
-      prod.lid.position.set(o * 0.26, prod.lidBaseY + o * 0.52, -o * 0.34);
+      prod.lid.position.set(o * 0.26, prod.lidBaseY + o * 0.62, -o * 0.38);
       prod.lid.rotation.set(-o * 0.16, o * 0.16, o * 0.035);
-      prod.inner.position.y = 0.05 + o * (id === 'sabonete' ? 0.10 : 0.20);
+      prod.inner.position.y = 0.05 + o * (id === 'perfume' ? 0.34 : id === 'vela' ? 0.28 : 0.16);
       prod.inner.rotation.y = o * (reduced ? 0 : Math.sin(elapsed * 0.55) * 0.12);
       prod.box.rotation.y = o * (reduced ? 0 : Math.sin(elapsed * 0.4) * 0.05);
       prod.ring.material.opacity = 0.16 + o * (0.55 + Math.sin(elapsed * 2.4) * 0.14);
@@ -2355,7 +2475,26 @@ function animate(){
       if (prod.flame){
         var f = 1 + Math.sin(elapsed * 11) * 0.10 + Math.sin(elapsed * 23.7) * 0.06;
         prod.flame.scale.set(0.75 * (2 - f) * 0.92, 1.7 * f, 0.75);
+        prod.flame.position.x = reduced ? 0 : Math.sin(elapsed * 7.3) * 0.012;
         prod.flameGlow.material.opacity = (0.25 + o * 0.55) * f;
+        var gs = 0.85 * (0.92 + f * 0.12);
+        prod.flameGlow.scale.set(gs, gs, 1);
+      }
+      if (prod.mist){
+        prod.mist.material.opacity = reduced ? 0 : o * 0.38;
+        if (!reduced && o > 0.03){
+          var mp = prod.mistPos;
+          for (var mi2 = 0; mi2 < mp.length; mi2 += 3){
+            mp[mi2+1] += dt * (0.16 + (mi2 % 7) * 0.012);
+            mp[mi2] += Math.sin(elapsed * 1.6 + mi2) * dt * 0.035;
+            if (mp[mi2+1] > 2.45){
+              mp[mi2] = (Math.random() - 0.5) * 0.3;
+              mp[mi2+1] = 1.52;
+              mp[mi2+2] = (Math.random() - 0.5) * 0.22;
+            }
+          }
+          prod.mist.geometry.attributes.position.needsUpdate = true;
+        }
       }
     });
     /* luz de destaque acompanha a escolhida */
@@ -2371,8 +2510,15 @@ function animate(){
     } else {
       glow.position.lerp(new THREE.Vector3(lightFocusX, 3.7, 3.4), Math.min(1, dt * 2.2));
     }
+    /* feixes de luz acompanham o canto e respiram de leve */
+    cinemaLight.position.x += (lightFocusX - cinemaLight.position.x) * Math.min(1, dt * 1.7);
+    lightShafts.forEach(function(sh){
+      sh.mesh.material.opacity = sh.base *
+        (reduced ? 1 : 0.82 + Math.sin(elapsed * 0.45 + sh.phase) * 0.18);
+    });
     /* poeira subindo devagar */
     if (!reduced){
+      dust.material.opacity = 0.40 + Math.sin(elapsed * 0.8) * 0.08;
       var arr = dustGeo.attributes.position.array;
       for (var i=0;i<dustN;i++){
         arr[i*3+1] += dt * 0.07;
@@ -2400,15 +2546,18 @@ function animate(){
       var fl = 1 + Math.sin(elapsed * 11 + f.phase) * 0.12
                  + Math.sin(elapsed * 23.7 + f.phase * 2.1) * 0.07;
       f.mesh.scale.set(0.75 * (2 - fl) * 0.95, 1.7 * fl, 0.75);
+      f.mesh.position.x = reduced ? 0 : Math.sin(elapsed * 6.7 + f.phase) * 0.008;
       f.glow.material.opacity = 0.6 * fl;
     });
     updateMascot(dt);
     var renderStart = performance.now();
     renderer.render(scene, camera);
     frameCost += performance.now() - renderStart; frameCount++;
-    if (frameCount >= 24){
+    if (frameCount >= 30){
       var avg = frameCost / frameCount; frameCost = 0; frameCount = 0;
-      if (avg > 42 && renderScale > 0.5){ renderScale *= 0.72; resize(); }
+      /* só desce de qualidade (nunca oscila): render pesado no aparelho
+         reduz resolução, poeira e feixes, mantendo a cena legível */
+      if (avg > 26 && qualityTier < 2) applyQuality(qualityTier + 1);
     }
     if (firstFrame){
       firstFrame = false;
