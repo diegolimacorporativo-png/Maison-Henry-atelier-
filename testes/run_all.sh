@@ -137,6 +137,17 @@ for test in "${TESTS[@]}"; do
 done
 
 echo
+echo "== AUDITORIA MOBILE 390x844 =="
+MOBILE_LOG="$LOG_DIR/auditoria-mobile.log"
+if "$PYTHON" testes/auditoria_celular.py >"$MOBILE_LOG" 2>&1; then
+  cat "$MOBILE_LOG"
+else
+  cat "$MOBILE_LOG"
+  FAIL=$((FAIL + 1))
+  echo "RESULTADO: FALHOU (auditoria mobile não concluiu)"
+fi
+
+echo
 echo "== RESUMO =="
 echo "Scripts aprovados: $PASS"
 echo "Scripts adiados: $SKIP"
