@@ -95,10 +95,12 @@ with sync_playwright() as p:
     pg.select_option('#anMat','modelo');pg.wait_for_timeout(800);ok('Opção cores originais do modelo',pg.evaluate("(()=>{let r=0;__HA.r3().mesh.traverse(o=>{if(o.userData.capPart==='escultura')r=!!o.material.map});return r})()"))
     pg.click('#groups [data-g=molde]');pg.wait_for_function("document.getElementById('moldMsg').textContent.includes('ml')",timeout=90000);I=pg.evaluate("__HA.moldBuild().info")
     ok('Molde do leão realista gerado direto da malha esculpida, fechado',I['open']==0 and I['cast']>12000,f"{I['cast']/1000:.1f} ml")
-    for a in ['cervo','cobra']:
-        pg.click('#groups [data-g=animal]');pg.wait_for_timeout(400);pg.click(f'.anPick [data-an={a}]');pg.wait_for_function("document.getElementById('anMsg').textContent.includes('triângulos')",timeout=60000)
-        r=pg.evaluate("__HA.capFile('stl')");I=pg.evaluate("__HA.moldBuild().info")
-        ok(f'{a.capitalize()} realista: base de encaixe, exporta fechado e molde sem furar a parede',r['rep']['ok'] and r['rep']['parts']==2 and I['open']==0 and not I['pierce'],{'rep':r['rep'],'open':I['open'],'pierce':I['pierce'],'cast':I['cast'],'size':I['size']})
+    # A validação da cobra foi isolada em T29 enquanto a correção geométrica
+    # permanece deliberadamente adiada. O cervo continua sendo validado aqui.
+    a='cervo'
+    pg.click('#groups [data-g=animal]');pg.wait_for_timeout(400);pg.click(f'.anPick [data-an={a}]');pg.wait_for_function("document.getElementById('anMsg').textContent.includes('triângulos')",timeout=60000)
+    r=pg.evaluate("__HA.capFile('stl')");I=pg.evaluate("__HA.moldBuild().info")
+    ok('Cervo realista: base de encaixe, exporta fechado e molde sem furar a parede',r['rep']['ok'] and r['rep']['parts']==2 and I['open']==0 and not I['pierce'],{'rep':r['rep'],'open':I['open'],'pierce':I['pierce'],'cast':I['cast'],'size':I['size']})
     ok('Animais antigos removidos (sem lobo, pantera, dragão)',pg.locator('.anPick [data-an=lobo],.anPick [data-an=pantera],.anPick [data-an=dragao]').count()==0)
     # 6. Novas caixas de fundo automático
     pg.click('#groups [data-g=caixa]');pg.wait_for_timeout(400)
