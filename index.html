@@ -253,7 +253,7 @@
 
 <section id="intro">
   <h1>O futuro das suas <em>embalagens</em></h1>
-  <p>Um ateliê inteiro em 3D: caixas nas prateleiras, tampas, moldes e rótulos. Toque numa caixa para ir direto ao molde dela — ou arraste para girar o cenário.</p>
+  <p>Um ateliê inteiro em 3D: caixas nas prateleiras, tampas, moldes e rótulos. Toque numa caixa para ver de perto — ou arraste para girar o cenário.</p>
   <div class="pick" role="group" aria-label="Escolher uma caixa">
     <button type="button" data-pick="perfume"><b>Perfume</b><span>50 ml</span></button>
     <button type="button" data-pick="vela"><b>Vela</b><span>150 g</span></button>
@@ -279,7 +279,7 @@
 
   <div class="actions">
     <button type="button" class="back" id="back">← Voltar</button>
-    <a class="cta" id="p-cta" href="/criar">Criar este molde</a>
+    <a class="cta" id="p-cta" href="/criar">Criar embalagem</a>
   </div>
 </section>
 
@@ -433,15 +433,8 @@ function modelOf(id){
   for (var i=0;i<MODELS.length;i++) if (MODELS[i].id === id) return MODELS[i];
   return null;
 }
-/* link profundo p/ o editor já no molde certo (integração lê os parâmetros) */
+/* CTA da embalagem leva só à rota genérica de criar o molde, sem parâmetros */
 var EDITOR_URL = '/criar';
-function editorUrl(params){
-  var parts = [];
-  Object.keys(params).forEach(function(k){
-    parts.push(k + '=' + encodeURIComponent(params[k]));
-  });
-  return EDITOR_URL + '?' + parts.join('&');
-}
 function colorOf(id){ for (var i=0;i<COLORS.length;i++) if (COLORS[i].id===id) return COLORS[i]; return COLORS[0]; }
 function texOf(id){ for (var i=0;i<TEXTURES.length;i++) if (TEXTURES[i].id===id) return TEXTURES[i]; return TEXTURES[0]; }
 
@@ -1990,7 +1983,7 @@ var SITE = '';
 var ZONES = {
   caixas:  { title:'Biblioteca de <em>Caixas</em>', cta:'Ver a biblioteca',
              href:SITE + '/biblioteca',
-             desc:'Toca numa caixa e vá direto ao molde dela.' },
+             desc:'Toca numa caixa para ver de perto e crie a sua embalagem.' },
   tampas:  { title:'Estúdio 3D de <em>Tampas</em>', cta:'Ver as tampas',
              href:SITE + '/tampas',
              desc:'Premium, leão e esférica girando na bancada.' },
@@ -2187,15 +2180,15 @@ function syncPanel(){
     b.classList.toggle('on', b.dataset.pick === selected);
   });
   var cta = document.getElementById('p-cta');
-  cta.textContent = 'Criar este molde';
-  cta.href = editorUrl({ modelo:p.model, categoria:selected, cor:p.color, textura:p.tex });
+  cta.textContent = 'Criar embalagem';
+  cta.href = EDITOR_URL;
 }
 function syncModelPanel(m){
   document.getElementById('p-title').innerHTML = m.name;
   document.getElementById('p-desc').textContent = m.desc;
   var cta = document.getElementById('p-cta');
-  cta.textContent = 'Criar este molde';
-  cta.href = editorUrl({ modelo:m.slug, categoria:m.categoria, cor:m.cor, textura:m.textura });
+  cta.textContent = 'Criar embalagem';
+  cta.href = EDITOR_URL;
 }
 Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function(b){
   b.addEventListener('click', function(){ select(b.dataset.pick); });
