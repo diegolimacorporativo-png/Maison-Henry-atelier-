@@ -131,3 +131,12 @@ Base: branch `main` no momento da criação desta branch de correção
 - A execução automatizada desta nova branch ainda é necessária para confirmar a alteração; nenhum resultado de teste é presumido.
 - A modularização de `atelie.html` não foi iniciada: primeiro será necessário mapear dependências e estabelecer testes de caracterização para reduzir risco de regressão.
 - Nenhum deploy de produção, merge ou alteração do motor geométrico foi realizado.
+
+## Auditoria de experiência mobile — 2026-12-13
+
+- O script `testes/auditoria_celular.py` foi ampliado para registrar overflow lateral, alvos de toque abaixo de 40 px e campos com fonte abaixo de 16 px em viewport 390 × 844.
+- A coleta percorre 10 grupos da interface nos modos simples e avançado (20 cenários).
+- O relatório JSON é gerado em `/tmp/henry-atelier-tests/auditoria-mobile.json` e incluído no artefato do GitHub Actions.
+- A auditoria é diagnóstica: as ocorrências precisam ser revisadas por contexto antes de virar critérios de falha ou correções de interface.
+- A execução automatizada desta coleta está pendente nesta revisão; nenhum número de ocorrência é presumido.
+- Nenhum arquivo de produção, estilo do app ou motor geométrico foi alterado nesta etapa.
