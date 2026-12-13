@@ -3,7 +3,7 @@ name: Henry Atelier regression tests
 on:
   push:
     branches:
-      - fix/estabilizacao-biblioteca
+      - 'fix/estabilizacao-*'
   workflow_dispatch:
 
 permissions:
