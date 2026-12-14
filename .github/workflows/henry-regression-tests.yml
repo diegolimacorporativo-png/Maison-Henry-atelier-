@@ -3,6 +3,7 @@ name: Henry Atelier regression tests
 on:
   push:
     branches:
+      - main
       - 'fix/estabilizacao-*'
       - 'fix/berco-kit-indexsizeerror'
       - 'fix/unificar-fluxo-criacao-embalagens'
