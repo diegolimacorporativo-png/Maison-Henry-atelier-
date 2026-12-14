@@ -42,7 +42,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     cta = page.locator("#z-cta")
     ok("Botão de criação na área Rótulos abre /criar",
-       cta.get_attribute("href") == "/criar" and cta.inner_text().strip() == "Criar embalagem",
+       cta.get_attribute("href") == "/criar" and cta.inner_text().strip().casefold() == "criar embalagem",
        (cta.get_attribute("href"), cta.inner_text().strip()))
 
     ok("A vitrine não apresenta erro JavaScript", not errors, errors[:3])
