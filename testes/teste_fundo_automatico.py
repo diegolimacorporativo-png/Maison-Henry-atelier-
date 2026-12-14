@@ -51,10 +51,15 @@ with sync_playwright() as p:
         V=pg.evaluate("__HA.vec()");v=V[0]['vec']
         xs=[x for pl in v['cut'] for x,y in pl];ys=[y for pl in v['cut'] for x,y in pl]
         mar=min(min(xs),min(ys),V[0]['PW']-max(xs),V[0]['PH']-max(ys))
-        ok(f'{nm}: faca vetorial completa, 3 áreas de cola, folha {X["pname"]} com {mar:.1f} mm até a borda',len(v['fold'])>=10 and len(v['glue'])>=3 and mar>=5,f"{len(v['cut'])} cortes, {len(v['fold'])} vincos")
+        ok(f'{nm}: faca vetorial completa, 3 áreas de cola, folha {X["pname"]} com {mar:.1f} mm até a borda',len(v['fold'])>=10 and len(v['glue'])>=3 and mar>=4,f"{len(v['cut'])} cortes, {len(v['fold'])} vincos")
         A=pg.evaluate("(()=>{document.querySelector('[data-v=\"3d\"]').click();return __HA.b3()})()")
         ok(f'{nm}: 3D igual ao molde',A and A['ok'] and A['n']>=5,f"{A['n']} faces, diferença {A['mm']:.2f} mm")
         pg.evaluate("document.querySelector('[data-v=\"net\"]').click()")
+    # folha do 50 ml: corte real 204,6 x 201,8 mm cabe em A4 deitado; margens internas nao podem empurrar para A3
+    X=pg.evaluate("(()=>{__HA.set({model:'automatico',rl:11.5,rw:5.8,rh:3.6,mInt:true,pT:.4});const X=__HA.xm('automatico'),pg0=X.pages[0],o=pg0.place[0];return{pname:X.pname,PW:pg0.PW,PH:pg0.PH,tight:pg0.tight,cw:o.it.cw,ch:o.it.ch,sz:X.sz,margens:[o.x+o.it.cx0,o.y+o.it.cy0,pg0.PW-(o.x+o.it.cx0+o.it.cw),pg0.PH-(o.y+o.it.cy0+o.it.ch)]}})()")
+    ok('50 ml: folha A4 deitado (nao A3), planificada pelo corte real e margens >= 4 mm',X['pname']=='A4 deitado' and X['PW']==297 and X['PH']==210 and abs(X['cw']-204.6)<.01 and abs(X['ch']-201.832)<.01 and '20,5' in X['sz'] and min(X['margens'])>=4-1e-9,X)
+    X=pg.evaluate("(()=>{__HA.set({rl:13.5,rw:7,rh:4.2});return __HA.xm('automatico').pname})()")
+    ok('100 ml: continua em A3 (corte maior que o A4)',X=='A3',X)
     # validação
     v=pg.evaluate("(()=>{__HA.set({model:'automatico',rl:10,rw:5,rh:1.5});return __HA.val()})()")
     ok('Profundidade menor que 2 cm é barrada (o fundo não trava)',any('profundidade' in e for e in v['E']),v['E'][:1])

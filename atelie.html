@@ -1759,16 +1759,16 @@ function autoGeom(){const H=S.rl*10,L=S.rw*10,D=S.rh*10;
  const polys=[rectP(X0,Y0,2*L+2*D,H),rectP(xb,Y0-D-T,L,D+T),rectP(xa,Y0-F,D,F),rectP(xc,Y0-F,D,F),
   [[X0-G,Y0+gc],[X0,Y0],[X0,Y1],[X0-G,Y1-gc]],
   ...[X0,xb].flatMap(x=>[rectP(x,Y1,L/2,tall),rectP(x+L/2,Y1,L/2,short)]),...[xa,xc].map(x=>[[x,Y1],[x+D,Y1],[x+D,Y1+dS],[x+dS,Y1+dS]])];
- const it={name:'Caixa fundo automático',tight:true,hdrW:xb-4,w:xd+3,h:Y1+tall+3,cut,fold,fn:(c,l)=>{artFill(c,polys,[X0-G-3,Y0-D-T-3,xd+3,Y1+tall+3],[X0+L/2,Y0+H/2],0);
+ const it={name:'Caixa fundo automático',tight:true,hdrW:xb-4,w:xd+3,h:Y1+tall+3,cw:xd-3,ch:Y1+tall-3,cx0:3,cy0:3,cut,fold,fn:(c,l)=>{artFill(c,polys,[X0-G-3,Y0-D-T-3,xd+3,Y1+tall+3],[X0+L/2,Y0+H/2],0);
    faceArt(c,X0,Y0,L,H,false,false);faceArt(c,xb,Y0,L,H,false,true);sideTxt(c,xa+D/2,Y0+H/2,H,D,-Math.PI/2);sideTxt(c,xc+D/2,Y0+H/2,H,D,-Math.PI/2);
    if(l){strokeLines(c,cut,fold);c.fillStyle='rgba(224,80,80,.12)';for(const q of glue){c.beginPath();q.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
     c.fillStyle='#888';c.font='500 2.4px Inter, sans-serif';c.textAlign='center';c.save();c.translate(X0-G/2,Y0+H/2);c.rotate(-Math.PI/2);c.fillText('cola',0,1);c.restore();
     for(const x of[xb,xd])c.fillText('cola',x-dS*.3,Y1+dS*.72)}}};
  const X={H,L,D,G,T,F,ov,tall,short,dS,X0,Y0,Y1,xa,xb,xc,xd,P,glue,items:[it]};X.pages=packPages(X.items);X.pname=paperNames(X.pages);
- X.info=`Fundo automático: ${fmt(H/10)} cm de altura, frente ${fmt(L/10)} cm, profundidade ${fmt(D/10)} cm`;X.sz=`Planificada: ${fmt((xd+3)/10)} × ${fmt((Y1+tall+3)/10)} cm · ${X.pname}`;
+ X.info=`Fundo automático: ${fmt(H/10)} cm de altura, frente ${fmt(L/10)} cm, profundidade ${fmt(D/10)} cm`;X.sz=`Planificada: ${fmt((xd-3)/10)} × ${fmt((Y1+tall-3)/10)} cm · ${X.pname}`;
  X.checks=[['Medidas','✓ '+`${fmt(H/10)} × ${fmt(L/10)} × ${fmt(D/10)} cm (altura × frente × profundidade), de vinco a vinco.`],
   ['Fundo',(D<20||L<30?'⚠ ':'✓ ')+`abas da frente e das costas passam ${fmt(ov)} mm do meio, com degrau na metade; abinhas de cola de ${fmt(dS)} mm com vinco a 45°.`+(D<20||L<30?' Medida pequena demais para o fundo travar (mínimo 2 cm de profundidade e 3 cm de frente).':'')],
-  ['Cola','✓ aba lateral de '+fmt(G/10)+' cm e duas abinhas triangulares no fundo (áreas vermelhas claras).'],['Folhas',(/Personalizado/.test(X.pname)?'⚠ ':'✓ ')+X.pname+'.']];
+  ['Cola','✓ aba lateral de '+fmt(G/10)+' cm e duas abinhas triangulares no fundo (áreas vermelhas claras).'],['Folhas',(/Personalizado/.test(X.pname)?'⚠ ':'✓ ')+X.pname+(X.pages[0].tight&&(X.pages[0].PH-it.ch)/2<5?` com margem apertada de ${fmt((X.pages[0].PH-it.ch)/2)} mm em cima e embaixo: confira se a sua impressora não corta a borda; se cortar, imprima em A3.`:'')+'.']];
  return X}
 Object.assign(XM,{automatico:{n:'Fundo automático',g:autoGeom,info:'Caixa de fundo automático: vem colada achatada e, ao apertar as quinas, o fundo arma e trava sozinho. Tampa de encaixe por cima. Ideal para perfume e body splash.',paper:'Cartão triplex ou supremo 300 g/m² (vincos firmes, inclusive os diagonais).',
  steps:[['Imprima e confira a escala','Imprima em 100% e meça a régua de 5 cm no topo do PDF.'],['Corte e vinque','Corte na linha cinza. Vinque todas as dobras tracejadas, inclusive as duas diagonais das abas laterais de baixo, com régua e caneta sem tinta.'],
@@ -1813,7 +1813,7 @@ function autoGeomV(v){const H=S.rl*10,L=S.rw*10,D=S.rh*10;
  const glue=[[[X0-G+.8,yD+gc+.8],[X0-.8,yD+1],[X0-.8,Y1-1],[X0-G+.8,Y1-gc-.8]],tab(xb),tab(xd)];if(v==='auto_alca')glue.push(rectP(xb+2,Y0-Rf-Ha+2,L-4,Ha*.3,0));
  polys.push([[X0-G,yD+gc],[X0,yD],[X0,Y1],[X0-G,Y1-gc]],...[X0,xb].flatMap(x=>[rectP(x,Y1,L/2,tall),rectP(x+L/2,Y1,L/2,short)]),...[xa,xc].map(x=>[[x,Y1],[x+D,Y1],[x+D,Y1+dS],[x+dS,Y1+dS]]));
  const NM={auto_expositor:'Expositor de balcão',auto_aberta:'Bandeja aberta',auto_alca:'Caixa com alça'}[v];
- const it={name:NM+' fundo automático',tight:true,hdrW:xb-4,w:xd+3,h:Y1+tall+3,cut,fold,fn:(c,l)=>{artFill(c,polys,[X0-G-3,3,xd+3,Y1+tall+3],[X0+L/2,Y0+H/2],0);
+ const it={name:NM+' fundo automático',tight:true,hdrW:xb-4,w:xd+3,h:Y1+tall+3,cw:xd-3,ch:Y1+tall-6,cx0:3,cy0:6,cut,fold,fn:(c,l)=>{artFill(c,polys,[X0-G-3,3,xd+3,Y1+tall+3],[X0+L/2,Y0+H/2],0);
    faceArt(c,X0,yF,L,Hf,false,false);faceArt(c,xb,Y0,L,H,false,true);if(v==='auto_expositor')faceArt(c,xb,Y0-Hh,L,Hh,false,false);if(v==='auto_alca'){faceArt(c,X0,Y0-Rf-Ha*.25,L,Rf*.9,true,false);faceArt(c,xb,Y0-Rf-Ha*.25,L,Rf*.9,true,false)}
    sideTxt(c,xa+D/2,Y0+H/2,H*.8,D,-Math.PI/2);sideTxt(c,xc+D/2,Y0+H/2,H*.8,D,-Math.PI/2);
    if(l){strokeLines(c,cut,fold);c.fillStyle='rgba(224,80,80,.12)';for(const q of glue){c.beginPath();q.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
@@ -1821,7 +1821,7 @@ function autoGeomV(v){const H=S.rl*10,L=S.rw*10,D=S.rh*10;
  {const td=Math.atan2(D/2,Hr||1)*180/Math.PI;FOLDANG={m:v,L:v==='auto_aberta'?[[X0,Y0,xa,Y0,172],[xa,Y0,xb,Y0,172],[xb,Y0,xc,Y0,172],[xc,Y0,xd,Y0,172]]:v==='auto_alca'?[[X0,Y0,xa,Y0,td],[xb,Y0,xc,Y0,td],[X0,Y0-Rf,xa,Y0-Rf,-td],[xb,Y0-Rf,xc,Y0-Rf,-td]]:[]}}
  const tampa=v==='auto_aberta'&&S.tampaOn?tampaBandejaItem(L,D,Math.min(80,Math.max(25,(+S.tampaSaia||4)*10)),Math.min(3,Math.max(1,+S.tampaFolga||2))):null;
  const X={v,H,L,D,G,Hf,Hh,Rm,Hr,Rf,Ha,yF,ov,tall,short,dS,X0,Y0,Y1,xa,xb,xc,xd,P,glue,tampa,items:tampa?[it,tampa]:[it]};X.pages=packPages(X.items);X.pname=paperNames(X.pages);
- X.info=`${NM} com fundo automático: ${fmt(H/10)} cm de altura, frente ${fmt(L/10)} cm, profundidade ${fmt(D/10)} cm`+(tampa?` · com tampa separada de saia ${fmt(tampa.saia/10)} cm`:'');X.sz=tampa?`2 peças (bandeja e tampa) · tampa aberta: ${fmt(tampa.w/10)} × ${fmt(tampa.h/10)} cm · ${X.pname}`:`Planificada: ${fmt((xd+3)/10)} × ${fmt((Y1+tall+3)/10)} cm · ${X.pname}`;
+ X.info=`${NM} com fundo automático: ${fmt(H/10)} cm de altura, frente ${fmt(L/10)} cm, profundidade ${fmt(D/10)} cm`+(tampa?` · com tampa separada de saia ${fmt(tampa.saia/10)} cm`:'');X.sz=tampa?`2 peças (bandeja e tampa) · tampa aberta: ${fmt(tampa.w/10)} × ${fmt(tampa.h/10)} cm · ${X.pname}`:`Planificada: ${fmt((xd-3)/10)} × ${fmt((Y1+tall-6)/10)} cm · ${X.pname}`;
  const top2=v==='auto_expositor'?`frente baixa de ${fmt(Hf/10)} cm, laterais em diagonal e testeira de ${fmt(Hh/10)} cm atrás para a marca.`:v==='auto_aberta'?`topo aberto com borda de ${fmt(Rm/10)} cm dobrada para dentro (reforça e acaba a borda).`:`telhado de ${fmt(Hr/10)} cm e alça de ${fmt(Ha/10)} cm com furo para os dedos; as duas alças são coladas juntas.`;
  X.checks=[['Medidas','✓ '+`${fmt(H/10)} × ${fmt(L/10)} × ${fmt(D/10)} cm (altura × frente × profundidade), de vinco a vinco.`],['Topo','✓ '+top2],
   ['Fundo',(D<20||L<30?'⚠ ':'✓ ')+`automático: abas passam ${fmt(ov)} mm do meio; abinhas de cola de ${fmt(dS)} mm com vinco a 45°.`+(D<20||L<30?' Medida pequena demais para o fundo travar (mínimo 2 cm de profundidade e 3 cm de frente).':'')],
@@ -2163,9 +2163,9 @@ function packPages(items){const gap=10,A4s=PAPERS.slice(0,2),pages=[];
  const fitIn=(list,P)=>{const w=Math.max(...list.map(i=>i.w)),h=list.reduce((s,i)=>s+i.h,0)+gap*(list.length-1);return P.find(([,pw,ph])=>w<=pw-12&&h<=ph-40)};
  let all=fitIn(items,A4s);if(all)pages.push({p:all,list:items});
  else for(const it of items){const last=pages[pages.length-1];const p2=last&&fitIn([...last.list,it],A4s);if(p2){last.list.push(it);last.p=p2;continue}
-  const tp=it.tight&&A4s.find(([,pw,ph])=>it.w+4<=pw&&it.h+4<=ph);if(tp){pages.push({p:tp,list:[it],tight:true});continue}
+  const tp=it.tight&&A4s.find(([,pw,ph])=>(it.cw?it.cw+8:it.w+4)<=pw&&(it.ch?it.ch+8:it.h+4)<=ph);if(tp){pages.push({p:tp,list:[it],tight:true});continue}
   const p=fitIn([it],PAPERS)||choosePaper(it.w+2,it.h+4);pages.push({p,list:[it]})}
- return pages.map(({p,list,tight})=>{let y=tight?(p[2]-list[0].h)/2:34;return{name:p[0],PW:p[1],PH:p[2],tight:!!tight,place:list.map(it=>{const o={it,x:(p[1]-it.w)/2,y};y+=it.h+gap;return o})}})}
+ return pages.map(({p,list,tight})=>{const it0=list[0];let y=tight?(it0.ch?(p[2]-it0.ch)/2-(it0.cy0||0):(p[2]-it0.h)/2):34;return{name:p[0],PW:p[1],PH:p[2],tight:!!tight,place:list.map(it=>{const o={it,x:tight&&it.cw?(p[1]-it.cw)/2-(it.cx0||0):(p[1]-it.w)/2,y};y+=it.h+gap;return o})}})}
 function drawPageP(c,pg,lines){for(const o of pg.place){c.save();c.translate(o.x,o.y);const l0=LNS;LNS=!!lines;try{o.it.fn(c,lines)}finally{LNS=l0}c.restore();if(lines&&o.y>=10){c.fillStyle='#888';c.font='600 3px Inter, sans-serif';c.textAlign='left';c.fillText(o.it.name.toUpperCase(),o.x,o.y-4.5)}}}
 function paperNames(P){const n=P.map(p=>p.name),u=[...new Set(n)];return P.length===1?n[0]:`${P.length} folhas (${u.join(', ')})`}
 const rectP=(x,y,w,h,bl=3)=>[[x-bl,y-bl],[x+w+bl,y-bl],[x+w+bl,y+h+bl],[x-bl,y+h+bl]];
