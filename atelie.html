@@ -3714,12 +3714,12 @@ $('f3Foto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return
 $('f3File').addEventListener('change',e=>{const f=e.target.files[0];if(f)import3d(f);e.target.value=''});
 $('f3Glb').onclick=()=>exp3d('glb');$('f3Stl').onclick=()=>exp3d('stl');
 $('advTg').onclick=()=>{setAdv(!S.adv);if(!S.adv&&$('groups').querySelector('[aria-pressed="true"]')?.classList.contains('adv'))showGroup('monte')};setAdv(S.adv);
-const welcome=$('welcome'),welOpen=()=>{welcome.hidden=false;welcome.querySelector('.go').focus()},welClose=()=>{welcome.hidden=true;try{localStorage.setItem('henry_seen','1')}catch(e){}};
+const welcome=$('welcome'),isLanding=()=>['','index.html'].includes(location.pathname.replace(/^\\/+|\\/+$/g,'')),welOpen=()=>{if(!isLanding()){welcome.hidden=true;return}welcome.hidden=false;welcome.querySelector('.go').focus()},welClose=()=>{welcome.hidden=true;try{localStorage.setItem('henry_seen','1')}catch(e){}};
 welcome.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b){if(e.target===welcome)welClose();return}welClose();const g=b.dataset.go;
  if(g==='box'){showGroup('monte');wzGo(1)}else if(g==='rot'){showGroup('rot');S.labOn=true;sync();upd(false)}else if(g==='fr3'){showGroup('rot');setTimeout(()=>{$('tabs').querySelector('[data-v="fr3"]').click();$('f3Card').scrollIntoView({behavior:'smooth',block:'start'})},50)}
  document.querySelector('.wrap').scrollIntoView({behavior:'smooth'})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.hidden)welClose()});$('helpBtn').onclick=welOpen;
-try{if(!localStorage.getItem('henry_seen'))welOpen()}catch(e){}
+try{if(isLanding()&&!localStorage.getItem('henry_seen'))welOpen()}catch(e){}
 function setPin(on){S.pin=!!on;$('stage').classList.toggle('pin',S.pin);$('pinBtn').setAttribute('aria-pressed',S.pin);$('pinBtn').textContent=S.pin?'Prévia fixa no topo: ligada':'Prévia fixa no topo: desligada';save();render()}
 $('pinBtn').onclick=()=>setPin(!S.pin);setPin(S.pin!==false);
 $('lgNoBg').addEventListener('change',()=>{if(LOGOSRC)procLogo(LOGOSRC)});
