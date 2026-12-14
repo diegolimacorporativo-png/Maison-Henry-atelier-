@@ -2617,16 +2617,16 @@ const KITS={frasco_cartao:{n:'Frasco + cartão ou buquê',c:[['frasco',0,0,.45,1
 const KITN={frasco:'FRASCO',cartao:'CARTÃO / BUQUÊ',varetas:'VARETAS',vela:'VELA',fosforo:'FÓSFOROS',vaso:'VASO',bandeja:'BANDEJA',sabonete:'SABONETE'};
 function kitCav(iw,id){const K=KITS[S.insKit]||KITS.frasco_cartao,tr=id>iw*1.05,mg=4,gp=3,B=BOT[S.botK]||BOT.retangular;
  return K.c.map(([k,u0,v0,u1,v1])=>{if(tr)[u0,v0,u1,v1]=[v0,u0,v1,u1];
-  const x0=-iw/2+mg+u0*(iw-2*mg)+gp,x1=-iw/2+mg+u1*(iw-2*mg)-gp,y0=-id/2+mg+v0*(id-2*mg)+gp,y1=-id/2+mg+v1*(id-2*mg)-gp,cw=x1-x0,ch=y1-y0;let w=cw,h=ch,sh='rect',fit=true;
-  if(k==='frasco'){let bw=S.bW*10+1.5,bd=(B.fp==='circle'?S.bW:S.bD)*10+1.5;if((bw>cw||bd>ch)&&bd<=cw&&bw<=ch)[bw,bd]=[bd,bw];fit=bw<=cw+.01&&bd<=ch+.01;w=Math.min(cw,bw);h=Math.min(ch,bd);sh=B.fp==='circle'?'circ':B.fp==='oval'?'oval':'rect'}
+  const x0=-iw/2+mg+u0*(iw-2*mg)+gp,x1=-iw/2+mg+u1*(iw-2*mg)-gp,y0=-id/2+mg+v0*(id-2*mg)+gp,y1=-id/2+mg+v1*(id-2*mg)-gp,rawW=x1-x0,rawH=y1-y0,cw=Math.max(0,rawW),ch=Math.max(0,rawH);let w=cw,h=ch,sh='rect',fit=rawW>0&&rawH>0;
+  if(k==='frasco'){let bw=S.bW*10+1.5,bd=(B.fp==='circle'?S.bW:S.bD)*10+1.5;if((bw>cw||bd>ch)&&bd<=cw&&bw<=ch)[bw,bd]=[bd,bw];fit=fit&&bw<=cw+.01&&bd<=ch+.01;w=Math.min(cw,bw);h=Math.min(ch,bd);sh=B.fp==='circle'?'circ':B.fp==='oval'?'oval':'rect'}
   else if(k==='vela'||k==='vaso'||k==='fosforo'&&Math.abs(cw-ch)<cw*.3){w=h=Math.min(cw,ch);sh='circ'}else if(k==='bandeja')sh='oval';else if(k==='varetas')sh='slot';
-  return{k,x:(x0+x1)/2,y:(y0+y1)/2,w,h,sh,ok:w>=8&&h>=8,fit}})}
-function kitPath(c,cx,cy,v){const x=cx+v.x,y=cy+v.y;if(v.sh==='circ'||v.sh==='oval'){c.moveTo(x+v.w/2,y);c.ellipse(x,y,v.w/2,v.h/2,0,0,Math.PI*2)}
- else if(v.sh==='slot'){const r=Math.min(v.w,v.h)/2;c.moveTo(x-v.w/2+r,y-v.h/2);c.arcTo(x+v.w/2,y-v.h/2,x+v.w/2,y+v.h/2,r);c.arcTo(x+v.w/2,y+v.h/2,x-v.w/2,y+v.h/2,r);c.arcTo(x-v.w/2,y+v.h/2,x-v.w/2,y-v.h/2,r);c.arcTo(x-v.w/2,y-v.h/2,x+v.w/2,y-v.h/2,r);c.closePath()}
- else{c.moveTo(x-v.w/2,y-v.h/2);c.rect(x-v.w/2,y-v.h/2,v.w,v.h)}}
+  return{k,x:(x0+x1)/2,y:(y0+y1)/2,w,h,sh,ok:fit&&w>=8&&h>=8,fit}})}
+function kitPath(c,cx,cy,v){if(!v||![v.x,v.y,v.w,v.h].every(Number.isFinite)||v.w<=0||v.h<=0)return false;const x=cx+v.x,y=cy+v.y;if(!Number.isFinite(x)||!Number.isFinite(y))return false;if(v.sh==='circ'||v.sh==='oval'){c.moveTo(x+v.w/2,y);c.ellipse(x,y,v.w/2,v.h/2,0,0,Math.PI*2)}
+ else if(v.sh==='slot'){const r=Math.min(v.w,v.h)/2;if(!Number.isFinite(r)||r<=0)return false;c.moveTo(x-v.w/2+r,y-v.h/2);c.arcTo(x+v.w/2,y-v.h/2,x+v.w/2,y+v.h/2,r);c.arcTo(x+v.w/2,y+v.h/2,x-v.w/2,y+v.h/2,r);c.arcTo(x-v.w/2,y+v.h/2,x-v.w/2,y-v.h/2,r);c.arcTo(x-v.w/2,y-v.h/2,x+v.w/2,y-v.h/2,r);c.closePath()}
+ else{c.moveTo(x-v.w/2,y-v.h/2);c.rect(x-v.w/2,y-v.h/2,v.w,v.h)}return true}
 function kitLabels(c,cx,cy,I){c.save();c.fillStyle='#9a9a9a';c.textAlign='center';c.textBaseline='middle';for(const v of I.cav){const t=KITN[v.k]||'',fs=Math.min(2.6,v.w*.8/Math.max(4,t.length*.62));c.font=`600 ${fs}px Inter, sans-serif`;c.fillText(t,cx+v.x,cy+v.y)}c.restore()}
 function kit3d(g,s,I,mk,lh){const T=(c,r=.5,o={})=>new THREE.MeshPhysicalMaterial({color:new THREE.Color(c),roughness:r,...o});
- for(const v of I.cav){const p=new THREE.Group();p.position.set(v.x*s,0,v.y*s);g.add(p);const m=Math.min(v.w,v.h);
+ for(const v of I.cav){if(!v.ok||![v.x,v.y,v.w,v.h].every(Number.isFinite)||v.w<=0||v.h<=0)continue;const p=new THREE.Group();p.position.set(v.x*s,0,v.y*s);g.add(p);const m=Math.min(v.w,v.h);
   if(v.k==='frasco'){const b=realBottle(s);if(v.w<v.h&&(BOT[S.botK]||{}).fp!=='circle')b.rotation.y=Math.PI/2;p.add(b)}
   else if(v.k==='vela'){const r=m/2*.94,jh=Math.max(lh+12,r*1.7),j=mk(new THREE.CylinderGeometry(r*s,r*s*.97,jh*s,48),T(mix(S.base||'#e8dfcf','#ffffff',.3),.35,{clearcoat:.5}));j.position.y=jh*s/2;p.add(j);
    const w=mk(new THREE.CircleGeometry(r*.9*s,48),T('#f5efe2',.85));w.rotation.x=-Math.PI/2;w.position.y=(jh-2)*s;p.add(w);const lb=mk(new THREE.CylinderGeometry(r*1.004*s,r*1.004*s,jh*.4*s,48,1,true,-.6,1.2),T(S.lab||'#3e5a44',.7));lb.position.y=jh*.5*s;p.add(lb)}
