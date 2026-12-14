@@ -18,13 +18,13 @@ with sync_playwright() as p:
     pg.goto(URL)
     pg.wait_for_timeout(600)
 
-    # Caso da captura: 50 x 70 mm -> 10 cópias (2 x 5, rótulo girado, A4 em pé)
+    # Caso da captura: 50 x 70 mm, encaixe misto Seguro -> 11 cópias (2 colunas em pé x3 + 1 deitada x5)
     title = pg.inner_text('#sheetTitle')
     info = pg.inner_text('#sheetInfo')
     cells = pg.eval_on_selector_all('#sheetPreview rect', 'els => els.length')
-    ok('50x70 mostra 10 cópias na folha A4', '10 cópias' in title, title)
-    ok('info explica grade 2 x 5 em tamanho real', '2 × 5' in info and 'tamanho real' in info, info)
-    ok('prévia da folha tem 10 células + fundo', cells == 11, cells)
+    ok('50x70 Seguro mostra 11 cópias na folha A4', '11 cópias' in title, title)
+    ok('info explica encaixe misto em tamanho real', '2 colunas em pé × 3' in info and '1 coluna deitada × 5' in info and 'tamanho real' in info, info)
+    ok('prévia da folha tem 11 células + fundo', cells == 12, cells)
 
     # PDF da folha: A4 em pé (595.28 x 841.89 pt), 1 página, imagem 300 dpi
     with pg.expect_download() as dl:
@@ -36,7 +36,7 @@ with sync_playwright() as p:
     ok('PDF é A4 em pé em tamanho real (210x297 mm)',
        abs(wpt - 595.28) < 1 and abs(hpt - 841.89) < 1, (wpt, hpt))
     ok('PDF tem 1 página', len(re.findall(rb'/Type /Page[^s]', data)) == 1 and b'/Count 1' in data)
-    ok('nome do PDF diz 10 cópias', '10-copias' in dl.value.suggested_filename,
+    ok('nome do PDF diz 11 cópias', '11-copias' in dl.value.suggested_filename,
        dl.value.suggested_filename)
     ok('PDF não é vazio (folha renderizada 300 dpi)', len(data) > 20000, len(data))
 
@@ -44,8 +44,15 @@ with sync_playwright() as p:
     with pg.expect_download() as dl:
         pg.click('#sheetSvg')
     svg = open(dl.value.path(), encoding='utf-8').read()
-    ok('SVG da folha tem 10 cópias', svg.count('<image') == 10, svg.count('<image'))
+    ok('SVG da folha tem 11 cópias', svg.count('<image') == 11, svg.count('<image'))
     ok('SVG da folha é 210x297 mm', 'width="210mm"' in svg and 'height="297mm"' in svg)
+
+    # Modo Máximo: 50x70 -> 14 cópias, com aviso de corte apertado
+    pg.select_option('#sheetMode', 'max'); pg.wait_for_timeout(200)
+    t, i = pg.inner_text('#sheetTitle'), pg.inner_text('#sheetInfo')
+    ok('50x70 Máximo mostra 14 cópias', '14 cópias' in t, t)
+    ok('Máximo avisa corte apertado', 'corte apertado' in i, i)
+    pg.select_option('#sheetMode', 'safe'); pg.wait_for_timeout(200)
 
     # Outros tamanhos: pequeno, redondo, grande que só cabe 1, maior que A4
     def set_size(w, h, shape=None):
