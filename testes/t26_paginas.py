@@ -6,10 +6,13 @@ PG={'criar':'caixa','biblioteca':'lib','rotulos':'rot','tampas':'cap','animais':
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);pg=b.new_page(viewport={'width':1440,'height':950});E=[];pg.on('pageerror',lambda e:E.append(str(e)))
     for k,g in PG.items():
-        pg.goto(U+k);pg.wait_for_function('window.__HA');pg.wait_for_timeout(1300)
+        pg.goto(U+k);pg.wait_for_function('window.__HA_READY && window.__HA');pg.wait_for_function(f"document.querySelector('#pmSide a[data-p=\\\"{k}\\\"]')?.classList.contains('on')",timeout=10000)
+        if g=='ed3d':pg.wait_for_function("document.querySelector('#tabs [data-v=ed3]')?.getAttribute('aria-selected')==='true'",timeout=10000)
+        if g=='arq':pg.wait_for_function("document.querySelector('#tabs [data-v=arq]')?.getAttribute('aria-selected')==='true'",timeout=10000)
         r=pg.evaluate(f"""(()=>{{const vis=[...document.querySelectorAll('section.card[data-g]')].filter(s=>!s.hidden).map(s=>s.dataset.g);const w=document.getElementById('welcome');
-         return {{vis:[...new Set(vis)],on:(document.querySelector('#pmSide a.on')||{{}}).dataset?.p,wel:!w||w.hidden,side:!document.getElementById('pmSide').hidden,title:document.title,h1:document.querySelector('header.top h1').textContent}}}})()""")
-        ok(f'/{k}: mostra só a função {g}, menu certo, sem boas-vindas',r['vis']==[g] and r['on']==k and r['wel'] and r['side'],r)
+         return {{vis:[...new Set(vis)],tab:(document.querySelector('#tabs [aria-selected=true]')||{{}}).dataset?.v,on:(document.querySelector('#pmSide a.on')||{{}}).dataset?.p,wel:!w||w.hidden,side:!document.getElementById('pmSide').hidden,title:document.title,h1:document.querySelector('header.top h1').textContent}}}})()""")
+        content_ok=(r['tab']=='ed3' if g=='ed3d' else r['tab']=='arq' if g=='arq' else r['vis']==[g])
+        ok(f'/{k}: mostra a função correta, menu certo, sem boas-vindas',content_ok and r['on']==k and r['wel'] and r['side'],r)
         if k in('criar','tampas','biblioteca'):pg.screenshot(path=f'/tmp/pg_{k}.png')
     pg.goto(U+'criar');pg.wait_for_function('window.__HA');pg.wait_for_timeout(1000)
     pg.click('#groups [data-g=pers]');pg.wait_for_timeout(500);ok('/criar: os 6 passos continuam navegando na mesma página',pg.url.endswith('/criar') and pg.evaluate("[...document.querySelectorAll('section.card[data-g=pers]')].some(s=>!s.hidden)"))
@@ -20,8 +23,8 @@ with sync_playwright() as p:
     btn=pg.evaluate("(()=>{const b=[...document.querySelectorAll('#libGrid [data-act]')].find(x=>!['ver','salvar','fav'].includes(x.dataset.act));if(b){b.click();return b.dataset.act+':'+b.textContent.trim()}return null})()")
     pg.wait_for_timeout(2500)
     ok('Biblioteca: usar um modelo leva para Criar embalagem',btn and '/criar' in pg.url,(btn,pg.url))
-    pg.goto(U+'atelie.html#ir=cap');pg.wait_for_timeout(2500);ok('Link antigo #ir=cap leva para /tampas','/tampas' in pg.url,pg.url)
-    pg.goto(U);pg.wait_for_timeout(1500);pg.click('.tools a[href="/animais"]');pg.wait_for_timeout(2500);ok('Início: ferramenta abre a sua página','/animais' in pg.url,pg.url)
+    pg.goto(U+'atelie.html#ir=cap');pg.wait_for_function("location.pathname==='/tampas' && document.querySelector('#groups [data-g=cap]')?.getAttribute('aria-pressed')==='true'",timeout=10000);ok('Link antigo #ir=cap leva para Cap Designer','/tampas' in pg.url && pg.evaluate("document.querySelector('#groups [data-g=cap]').getAttribute('aria-pressed')==='true'"),pg.url)
+    pg.goto(U);pg.wait_for_timeout(1500);pg.click('a[href="/criar"]');pg.wait_for_function("location.pathname==='/criar'",timeout=10000);ok('CTA da página inicial abre Criar embalagem',pg.url.includes('/criar'),pg.url)
     m=b.new_page(viewport={'width':390,'height':844});m.goto(U+'tampas');m.wait_for_function('window.__HA');m.wait_for_timeout(1500);m.screenshot(path='/tmp/pg_mob.png')
 
     # troca de página pelo menu sem recarregar
