@@ -59,7 +59,7 @@ with sync_playwright() as p:
     X=pg.evaluate("(()=>{__HA.set({model:'automatico',rl:11.5,rw:5.8,rh:3.6,mInt:true,pT:.4});const X=__HA.xm('automatico'),pg0=X.pages[0],o=pg0.place[0];return{pname:X.pname,PW:pg0.PW,PH:pg0.PH,tight:pg0.tight,cw:o.it.cw,ch:o.it.ch,sz:X.sz,margens:[o.x+o.it.cx0,o.y+o.it.cy0,pg0.PW-(o.x+o.it.cx0+o.it.cw),pg0.PH-(o.y+o.it.cy0+o.it.ch)]}})()")
     ok('50 ml: folha A4 deitado (nao A3), planificada pelo corte real e margens >= 4 mm',X['pname']=='A4 deitado' and X['PW']==297 and X['PH']==210 and abs(X['cw']-204.6)<.01 and abs(X['ch']-201.832)<.01 and '20,5' in X['sz'] and min(X['margens'])>=4-1e-9,X)
     X=pg.evaluate("(()=>{__HA.set({rl:13.5,rw:7,rh:4.2});return __HA.xm('automatico').pname})()")
-    ok('100 ml: continua em A3 (corte maior que o A4)',X=='A3',X)
+    ok('100 ml: continua em A3 deitado (corte maior que o A4)',X=='A3 deitado',X)
     # validação
     v=pg.evaluate("(()=>{__HA.set({model:'automatico',rl:10,rw:5,rh:1.5});return __HA.val()})()")
     ok('Profundidade menor que 2 cm é barrada (o fundo não trava)',any('profundidade' in e for e in v['E']),v['E'][:1])
@@ -67,6 +67,21 @@ with sync_playwright() as p:
     ok('Frente menor que 3 cm é barrada',any('frente' in e for e in v['E']),v['E'][:1])
     v=pg.evaluate("(()=>{__HA.set({rl:10,rw:3,rh:7});return __HA.val()})()")
     ok('Aviso quando a profundidade passa do dobro da frente',any('Troque' in w for w in v['W']))
+    # Regra global: todos os moldes do editor devem gerar páginas em paisagem.
+    MODELS=['cartucho','luva','gaveta','travesseiro','hexagonal','livro','vitrine','automatico','auto_expositor','auto_aberta','auto_alca','maleta','cubo_frente','portao','pedestal','petala','rigida','cilindrica']
+    for model in MODELS:
+        dims=pg.evaluate("""model=>{__HA.set({model,rl:12,rw:8,rh:4,dh:12,dw:8,dd:4,cd:8,ch:12,clh:4,imp:false,ins:false,tagOn:false,labOn:false});return __HA.vec().map(p=>[p.PW,p.PH])}""",model)
+        ok(f'{model}: todas as folhas saem deitadas',bool(dims) and all(w>=h for w,h in dims),dims)
+    # Conferência do PDF real, incluindo a caixa livro e o fundo automático.
+    import re
+    for model in ['livro','automatico']:
+        pg.evaluate("""model=>__HA.set({model,rl:12,rw:8,rh:4,dh:12,dw:8,dd:4,cd:8,ch:12,clh:4,imp:false,ins:false,tagOn:false,labOn:false})""",model)
+        with pg.expect_download(timeout=180000) as d:
+            pg.evaluate("document.getElementById('dlpdf').click()")
+        pdf_data=open(d.value.path(),'rb').read()
+        media=[(float(w),float(h)) for w,h in re.findall(rb'/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]',pdf_data)]
+        ok(f'{model}: PDF exportado com todas as páginas em paisagem',bool(media) and all(w>=h for w,h in media),media)
+    pg.evaluate("__HA.set({model:'automatico',rl:11.5,rw:5.8,rh:3.6,dh:11.5,dw:5.8,dd:3.6,imp:false,ins:false,tagOn:false,labOn:false})")
     # berço, interface e arquivos
     A=pg.evaluate("(()=>{__HA.set({rl:11.5,rw:5.8,rh:3.6,ins:true,see3d:true,insShape:'frasco',botK:'retangular',bH:10,bW:4.5,bD:2.6,insH:2,insGap:1});document.querySelector('[data-v=\"3d\"]').click();return __HA.b3()})()")
     I=pg.evaluate("__HA.ins()")
