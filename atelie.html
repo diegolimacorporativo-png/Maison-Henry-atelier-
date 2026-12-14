@@ -673,6 +673,7 @@ let GEO;
 
 
 const PAPERS=[['A4',210,297],['A4 deitado',297,210],['A3',297,420],['A3 deitado',420,297]];
+function landscapePaperName(name,w,h){if(h<=w)return name;if(/^A4/.test(name))return'A4 deitado';if(/^A3/.test(name))return'A3 deitado';return name==='Personalizado'?'Personalizado horizontal':name+' deitado'}
 function arcPts(cx,cy,r,a0,a1,n=10){const p=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return p}
 function winShape(w,h){const ww=w*S.winW/100,wh=h*S.winH/100,cu=w/2,cv=h*S.winY/100,P=[];
  if(S.win==='oval'||S.win==='circulo'){const rx=S.win==='circulo'?Math.min(ww,wh)/2:ww/2,ry=S.win==='circulo'?rx:wh/2;for(let i=0;i<48;i++){const a=i/48*Math.PI*2;P.push([cu+Math.cos(a)*rx,cv+Math.sin(a)*ry])}}
@@ -688,7 +689,7 @@ function geom(){
  if(!pp&&netH+2*BL()<=210&&netW<=267){pp=['A4 (molde de lado)',297,210];rot=true}
  if(!pp)pp=fitP(PAPERS);
  const custom=!pp;if(custom)pp=['Personalizado',Math.ceil(netW+30),Math.ceil(netH+50)];
- const[pname,PW,PH]=pp;
+ const[rawPname,PW,PH]=pp,pname=landscapePaperName(rawPname,PW,PH);
  const xL=(PW-H)/2,xR=xL+H,yA=rot?(PH-netH)/2:Math.max(32,(PH-netH)/2+8),yB=yA+D,yC=yB+W,yD=yC+D,yE=yD+W,yZ=yE+G;
  const cut=[],fold=[],pieces=[[[xL,yA],[xR,yA],[xR,yE],[xL,yE]]];
  const seg=(a,b,k)=>(k?cut:fold).push([a[0],a[1],b[0],b[1]]),poly=p=>p.slice(1).forEach((q,i)=>seg(p[i],q,1));
@@ -2169,7 +2170,7 @@ function packPages(items){const gap=10,pages=[];
   const p=fitIn([it],ordered([it],PAPERS))||choosePaper(it.w+2,it.h+4);pages.push({p,list:[it]})}
  return pages.map(({p,list,tight})=>{const it0=list[0];let y=tight?(it0.ch?(p[2]-it0.ch)/2-(it0.cy0||0):(p[2]-it0.h)/2):34;return{name:p[0],PW:p[1],PH:p[2],tight:!!tight,place:list.map(it=>{const o={it,x:tight&&it.cw?(p[1]-it.cw)/2-(it.cx0||0):(p[1]-it.w)/2,y};y+=it.h+gap;return o})}})}
 function drawPageP(c,pg,lines){for(const o of pg.place){c.save();c.translate(o.x,o.y);const l0=LNS;LNS=!!lines;try{o.it.fn(c,lines)}finally{LNS=l0}c.restore();if(lines&&o.y>=10){c.fillStyle='#888';c.font='600 3px Inter, sans-serif';c.textAlign='left';c.fillText(o.it.name.toUpperCase(),o.x,o.y-4.5)}}}
-function paperNames(P){const n=P.map(p=>p.name),u=[...new Set(n)];return P.length===1?n[0]:`${P.length} folhas (${u.join(', ')})`}
+function paperNames(P){const n=P.map(p=>landscapePaperName(p.name,p.PW,p.PH)),u=[...new Set(n)];return P.length===1?n[0]:`${P.length} folhas (${u.join(', ')})`}
 const rectP=(x,y,w,h,bl=3)=>[[x-bl,y-bl],[x+w+bl,y-bl],[x+w+bl,y+h+bl],[x-bl,y+h+bl]];
 function cylGeom(){return withKP(cylGeom0)}
 function cylGeom0(){const NK=S.ctipo==='pescoco'||S.ctipo==='pescoco_vis',tk=Math.max(.5,+S.pT||.5),gv=S.ctipo==='pescoco_vis'?Math.max(3,Math.min(6,S.ch*10*.07)):0,H0=S.ch*10,Hl=Math.min(S.clh*10,H0*.7),Dl=NK?S.cd*10:S.cd*10*1.03,D=S.cd*10,H=NK?H0-Hl-gv:H0,ov=10,tab=8,gap=9,Cb=Math.PI*D,Cl=Math.PI*Dl;
@@ -4087,18 +4088,23 @@ async function makeSvg(){const P=await vecPagesTxt(),FXP=fxActive()?fxPages():nu
    `<g id="arte-${n}" inkscape:groupmode="layer" inkscape:label="Arte ${n} (imagem com sangria)"><image width="${p.PW}" height="${p.PH}" preserveAspectRatio="none" href="${p.img}"/></g>`+
    svgText(rec.txt,n)+(FXP&&FXP[i]?`<g id="acabamento-${n}" inkscape:groupmode="layer" inkscape:label="Acabamento especial ${n}: ${esc(FXT[S.fx].n)} (áreas em preto)" style="display:none"><image width="${p.PW}" height="${p.PH}" preserveAspectRatio="none" href="${FXP[i].img}"/></g>`:'')+grp(`sangria-${n}`,`Sangria ${n}`,'bleed',S.vBleed?rec.bleed:null)+grp(`area-segura-${n}`,`Área segura ${n}`,'safe',S.vSafe?rec.safe:null)+grp(`cola-${n}`,`Área de cola ${n}`,'glue',rec.glue)+grp(`vinco-${n}`,`Vinco ${n}`,'fold',rec.fold)+grp(`corte-${n}`,`Corte ${n}`,'cut',rec.cut)+grp(`marcas-${n}`,`Marcas de corte ${n}`,'marks',S.vMarks?vecMarks(rec,p.PW,p.PH):null)+'</g>';y+=p.PH+gap});
  const svgOut=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}">\n<title>${esc('Henry Ateliê · '+((S.b1+' '+S.b2).trim()||'Caixa'))}</title>\n${body}\n</svg>`;return P.txtFail?Object.assign(new String(svgOut),{txtFail:P.txtFail}):svgOut}
-function page(PW,PH,fn,h1,h2){const dpi=Math.min(450,Math.sqrt((IOS?15.5e6:18e6)/(PW*PH/645.16))),s=dpi/25.4,cv=document.createElement('canvas');cv.width=Math.round(PW*s);cv.height=Math.round(PH*s);
- const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.setTransform(s,0,0,s,0,0);const rec=VMODE?{s,cut:[],fold:[],safe:[],bleed:[],glue:[],hide:true,txt:S.vText?[]:null,need:new Set()}:null;fn(rec?vecWrap(c,rec):FXON?fxCtx(c):c);
+function page(PW,PH,fn,h1,h2){
+ const rotateToLandscape=PH>PW,OW=rotateToLandscape?PH:PW,OH=rotateToLandscape?PW:PH;
+ const dpi=Math.min(450,Math.sqrt((IOS?15.5e6:18e6)/(OW*OH/645.16))),s=dpi/25.4,cv=document.createElement('canvas');cv.width=Math.round(OW*s);cv.height=Math.round(OH*s);
+ const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.setTransform(s,0,0,s,0,0);
+ const rec=VMODE?{s,cut:[],fold:[],safe:[],bleed:[],glue:[],hide:true,txt:S.vText?[]:null,need:new Set()}:null;
+ if(rotateToLandscape){c.save();c.translate(OW,0);c.rotate(Math.PI/2)}
+ fn(rec?vecWrap(c,rec):FXON?fxCtx(c):c);
+ if(rotateToLandscape)c.restore();
  c.strokeStyle='#000';c.lineWidth=.3;c.beginPath();c.moveTo(8,8);c.lineTo(58,8);for(let i=0;i<=5;i++){c.moveTo(8+i*10,8);c.lineTo(8+i*10,i%5?10:11.5)}c.stroke();c.fillStyle='#000';c.font=`500 ${6*PT}px Inter, sans-serif`;c.textAlign='left';c.fillText('5 cm (confira com régua)',8,14.5);
  if(S.ruler){c.strokeStyle='#000';c.fillStyle='#000';c.font=`400 ${5*PT}px Inter, sans-serif`;c.textAlign='center';c.lineWidth=.15;c.beginPath();
-  for(let x=10;x<=PW-10;x++){const l=(x-10)%10===0?3:(x-10)%5===0?2:1.2;c.moveTo(x,PH-6);c.lineTo(x,PH-6-l)}for(let y=30;y<=PH-12;y++){const l=(y-30)%10===0?3:(y-30)%5===0?2:1.2;c.moveTo(4,y);c.lineTo(4+l,y)}c.stroke();
-  for(let x=10;x<=PW-10;x+=10)c.fillText(String((x-10)/10),x,PH-1.6);c.textAlign='left';for(let y=30;y<=PH-12;y+=10)c.fillText(String((y-30)/10),7.5,y+.8)}
- const hl=HDRL;c.fillStyle='#333';if(hl){c.textAlign='left';c.font=`600 ${9*PT}px Inter, sans-serif`;c.fillText(h1,8,21,hl-8);c.font=`400 ${6.5*PT}px Inter, sans-serif`;c.fillText(h2,8,26,hl-8)}else{c.textAlign='center';c.font=`600 ${11*PT}px Inter, sans-serif`;c.fillText(h1,PW/2,14);c.font=`400 ${7.5*PT}px Inter, sans-serif`;c.fillText(h2,PW/2,20)}
- return{PW,PH,img:cv.toDataURL('image/jpeg',.97),vec:rec,hdrL:hl}}
+  for(let x=10;x<=OW-10;x++){const l=(x-10)%10===0?3:(x-10)%5===0?2:1.2;c.moveTo(x,OH-6);c.lineTo(x,OH-6-l)}for(let y=30;y<=OH-12;y++){const l=(y-30)%10===0?3:(y-30)%5===0?2:1.2;c.moveTo(4,y);c.lineTo(4+l,y)}c.stroke();
+  for(let x=10;x<=OW-10;x+=10)c.fillText(String((x-10)/10),x,OH-1.6);c.textAlign='left';for(let y=30;y<=OH-12;y+=10)c.fillText(String((y-30)/10),7.5,y+.8)}
+ const hl=HDRL;c.fillStyle='#333';if(hl){c.textAlign='left';c.font=`600 ${9*PT}px Inter, sans-serif`;c.fillText(h1,8,21,hl-8);c.font=`400 ${6.5*PT}px Inter, sans-serif`;c.fillText(h2,8,26,hl-8)}else{c.textAlign='center';c.font=`600 ${11*PT}px Inter, sans-serif`;c.fillText(h1,OW/2,14);c.font=`400 ${7.5*PT}px Inter, sans-serif`;c.fillText(h2,OW/2,20)}
+ return{PW:OW,PH:OH,img:cv.toDataURL('image/jpeg',.97),vec:rec,hdrL:hl}}
 function pages(art){const nm=`${CATS[S.cat].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.dh)} × ${fmt(S.dw)} × ${fmt(S.dd)} cm`,P=[];
  const box=lines=>{if(S.imp){const L=impLayout();if(L.n)return page(L.PW,L.PH,c=>drawImp(c,lines,L),nm+` · ${L.n} por folha`,`Imprimir em 100% · ${S.impPaper} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte com sangria de 3 mm'))}
   const sub2=`Imprimir em 100% (tamanho real) · ${GEO.custom?'folha personalizada':GEO.pname} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
-  if(GEO.rot)return page(210,297,c=>{c.save();c.translate(210,0);c.rotate(Math.PI/2);draw(c,lines);c.restore()},nm,sub2);
   return page(GEO.PW,GEO.PH,c=>draw(c,lines),nm,sub2)};
  const hd=l=>'Imprimir em 100% (tamanho real) · '+(l?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
  if(S.model!=='cartucho'){const G2=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom(),nm2=XM[S.model]?`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`:S.model==='cilindrica'?`CILÍNDRICA · ${(S.b1+' '+S.b2).trim()} ${S.vol} — Ø ${fmt(S.cd)} × ${fmt(S.ch)} cm`:`RÍGIDA · ${(S.b1+' '+S.b2).trim()} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`,sub=' · folha '+G2.pname+' — imprimir em 100% (não ajustar à página)'+(S.model==='rigida'?' · papel couché 120–157 g':'');
