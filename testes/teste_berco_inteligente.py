@@ -136,6 +136,22 @@ with sync_playwright() as p:
     r=pg.evaluate("""async()=>{__HA.set({model:'rigida',rl:16,rw:10,rh:6,ins:true,insModel:'cruz',insShape:'frasco',botK:'ombro',bH:10,bW:5.2,bD:5.2,insH:2,insGap:1.5});
       const svg=await __HA.svg();return{len:String(svg).length,berco:/BERÇO|berço/i.test(String(svg))}}""")
     ok('SVG exporta com berço em cruz',r['len']>1000,r)
+    # Regressão: cavidade de varetas estreita no kit difusor pode produzir altura negativa.
+    # O render deve ignorar geometrias degeneradas sem lançar IndexSizeError.
+    before_errors=len(errs)
+    bad_kit_cases=[
+        {'model':'rigida','rl':8,'rw':5,'rh':5,'ins':True,'insShape':'kit','insKit':'difusor','insH':2,'botK':'retangular','bW':5.3,'bD':3.1,'bH':10.5},
+        {'model':'rigida','rl':9,'rw':5,'rh':5,'ins':True,'insShape':'kit','insKit':'spa','insH':2,'botK':'retangular','bW':5.3,'bD':3.1,'bH':10.5},
+        {'model':'cartucho','cat':'perfume','dh':9.4,'dw':5.4,'dd':2.8,'ins':True,'insShape':'kit','insKit':'vela_fosforo','insH':2},
+    ]
+    for idx,cfg in enumerate(bad_kit_cases,1):
+        result=pg.evaluate("""cfg=>{__HA.set(cfg);const I=__HA.ins();return{cav:I.cav.map(v=>({k:v.k,w:v.w,h:v.h,ok:v.ok})),finite:I.cav.every(v=>[v.x,v.y,v.w,v.h].every(Number.isFinite)),nonnegative:I.cav.every(v=>v.w>=0&&v.h>=0),invalidMarked:I.cav.every(v=>v.w>0&&v.h>0||!v.ok)}}""",cfg)
+        ok(f'Regressão berço kit {idx}: dimensões finitas e não negativas',result['finite'] and result['nonnegative'],result)
+        ok(f'Regressão berço kit {idx}: cavidade degenerada não aprovada',result['invalidMarked'],result)
+        pg.evaluate("__HA.sg('extras')")
+        pg.wait_for_timeout(150)
+    ok('Renderização de kits degenerados não lança erro JavaScript/Canvas',len(errs)==before_errors,errs[before_errors:])
+
     ok('Nenhum erro de JavaScript',not errs,errs[:3])
     b.close()
 print(f"\n{sum(1 for r in R if r[1])}/{len(R)} testes passaram")

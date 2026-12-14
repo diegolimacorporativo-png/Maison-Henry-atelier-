@@ -1018,7 +1018,7 @@ function shelfBoard(parent, y, w, z){
     var t = decor(new THREE.TorusGeometry(0.43, 0.025, 8, 36), goldSmooth, 0, 0.26, 0, spin);
     t.rotation.x = Math.PI/2;
     decor(new THREE.SphereGeometry(0.07, 14, 12), std(0x7a1622, 0.2, 0.3), 0, 1.05, 0, spin);
-  }, 0.35, '/tampas');
+  }, 0.35, '/criar');
   /* tampa do leão */
   capStand(0, function(spin){
     spin.scale.setScalar(1.12);
@@ -1040,7 +1040,7 @@ function shelfBoard(parent, y, w, z){
     });
     decor(rbox(0.36, 0.24, 0.2, 0.07), goldSmooth, 0, 0.86, 0.3, spin);
     decor(rbox(0.14, 0.09, 0.07, 0.03), std(0x5e1224, 0.35, 0.2), 0, 0.95, 0.42, spin);
-  }, -0.22, '/animais');
+  }, -0.22, '/criar');
   /* tampa esférica preta */
   capStand(1.55, function(spin){
     decor(new THREE.CylinderGeometry(0.3, 0.38, 0.22, 24), goldSmooth, 0, 0.35, 0, spin);
@@ -1049,7 +1049,7 @@ function shelfBoard(parent, y, w, z){
     var t = decor(new THREE.TorusGeometry(0.43, 0.02, 8, 44), goldSmooth, 0, 0.82, 0, spin);
     t.rotation.x = Math.PI/2;
     decor(new THREE.SphereGeometry(0.08, 14, 12), goldSmooth, 0, 1.3, 0, spin);
-  }, 0.3, '/tampas');
+  }, 0.3, '/criar');
 
   /* molde de fundição em duas partes, aberto na bancada */
   var mold = new THREE.Group(); mold.position.set(0.92, 1.12, -0.08); mold.rotation.y = -0.18; g.add(mold);
@@ -2089,8 +2089,8 @@ var ZONES = {
   moldes:  { title:'Mesa de <em>Moldes</em>', cta:'Criar meu molde',
              href:SITE + '/criar',
              desc:'Faca em tamanho real, pronta pra gráfica.' },
-  rotulos: { title:'Rótulos <em>& Tags</em>', cta:'Fazer meu rótulo',
-             href:SITE + '/estudio-rotulos',
+  rotulos: { title:'Rótulos <em>& Tags</em>', cta:'Criar embalagem',
+             href:SITE + '/criar',
              desc:'Rótulos e tags no tamanho do frasco.' }
 };
 function zonePose(id){

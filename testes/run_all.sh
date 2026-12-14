@@ -87,6 +87,7 @@ TESTS=(
   testes/t27_modelo_do_inicio.py
   testes/t28_biblioteca_filtros.py
   testes/t29_serpente_pendente.py
+  testes/t30_fluxo_criacao_unificado.py
   testes/teste_berco_inteligente.py
   testes/teste_rotulo_inteligente.py
   testes/teste_projetos_backup.py
