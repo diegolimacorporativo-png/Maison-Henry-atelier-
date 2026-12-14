@@ -2159,12 +2159,14 @@ function patternAt(c,[bx0,by0,bx1,by1],up){if(S.pat==='nenhum')return;const keys
 function choosePaper(w,h){const p=PAPERS.find(([,pw,ph])=>w<=pw-10&&h<=ph-36);return p||['Personalizado',Math.ceil(w+20),Math.ceil(h+46)]}
 const segRect=(arr,x,y,w,h)=>{arr.push([x,y,x+w,y],[x+w,y,x+w,y+h],[x+w,y+h,x,y+h],[x,y+h,x,y])};
 function tabsRow(cut,x,y,len,dir,th){const n=Math.max(6,Math.round(len/9)),tw=len/n,ins=Math.min(1.6,tw*.25);for(let i=0;i<n;i++){const a=x+i*tw,b=a+tw;cut.push([a,y,a+ins,y+dir*th],[a+ins,y+dir*th,b-ins,y+dir*th],[b-ins,y+dir*th,b,y])}}
-function packPages(items){const gap=10,A4s=PAPERS.slice(0,2),pages=[];
+function packPages(items){const gap=10,pages=[];
+ const ordered=(list,P)=>{const q=[...P];return list.some(i=>i.preferLandscape)?q.sort((a,b)=>Number(b[1]>b[2])-Number(a[1]>a[2])):q};
+ const A4s=PAPERS.slice(0,2);
  const fitIn=(list,P)=>{const w=Math.max(...list.map(i=>i.w)),h=list.reduce((s,i)=>s+i.h,0)+gap*(list.length-1);return P.find(([,pw,ph])=>w<=pw-12&&h<=ph-40)};
- let all=fitIn(items,A4s);if(all)pages.push({p:all,list:items});
- else for(const it of items){const last=pages[pages.length-1];const p2=last&&fitIn([...last.list,it],A4s);if(p2){last.list.push(it);last.p=p2;continue}
-  const tightPapers=it.preferLandscape?[...A4s,...PAPERS.slice(2)].sort((a,b)=>Number(b[1]>b[2])-Number(a[1]>a[2])):A4s;const tp=it.tight&&tightPapers.find(([,pw,ph])=>(it.cw?it.cw+8:it.w+4)<=pw&&(it.ch?it.ch+8:it.h+4)<=ph);if(tp){pages.push({p:tp,list:[it],tight:true});continue}
-  const p=fitIn([it],PAPERS)||choosePaper(it.w+2,it.h+4);pages.push({p,list:[it]})}
+ let all=fitIn(items,ordered(items,A4s));if(all)pages.push({p:all,list:items});
+ else for(const it of items){const last=pages[pages.length-1],combined=last?[...last.list,it]:null;const p2=combined&&fitIn(combined,ordered(combined,A4s));if(p2){last.list.push(it);last.p=p2;continue}
+  const tightPapers=it.preferLandscape?ordered([it],PAPERS):A4s;const tp=it.tight&&tightPapers.find(([,pw,ph])=>(it.cw?it.cw+8:it.w+4)<=pw&&(it.ch?it.ch+8:it.h+4)<=ph);if(tp){pages.push({p:tp,list:[it],tight:true});continue}
+  const p=fitIn([it],ordered([it],PAPERS))||choosePaper(it.w+2,it.h+4);pages.push({p,list:[it]})}
  return pages.map(({p,list,tight})=>{const it0=list[0];let y=tight?(it0.ch?(p[2]-it0.ch)/2-(it0.cy0||0):(p[2]-it0.h)/2):34;return{name:p[0],PW:p[1],PH:p[2],tight:!!tight,place:list.map(it=>{const o={it,x:tight&&it.cw?(p[1]-it.cw)/2-(it.cx0||0):(p[1]-it.w)/2,y};y+=it.h+gap;return o})}})}
 function drawPageP(c,pg,lines){for(const o of pg.place){c.save();c.translate(o.x,o.y);const l0=LNS;LNS=!!lines;try{o.it.fn(c,lines)}finally{LNS=l0}c.restore();if(lines&&o.y>=10){c.fillStyle='#888';c.font='600 3px Inter, sans-serif';c.textAlign='left';c.fillText(o.it.name.toUpperCase(),o.x,o.y-4.5)}}}
 function paperNames(P){const n=P.map(p=>p.name),u=[...new Set(n)];return P.length===1?n[0]:`${P.length} folhas (${u.join(', ')})`}
