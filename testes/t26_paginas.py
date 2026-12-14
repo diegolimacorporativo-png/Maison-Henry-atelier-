@@ -7,6 +7,9 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']);pg=b.new_page(viewport={'width':1440,'height':950});E=[];pg.on('pageerror',lambda e:E.append(str(e)))
     for k,g in PG.items():
         pg.goto(U+k);pg.wait_for_function('window.__HA_READY && window.__HA');pg.wait_for_function(f"document.querySelector('#pmSide a[data-p=\\\"{k}\\\"]')?.classList.contains('on')",timeout=10000)
+        first={'caixa':'net','lib':'3d','rot':'lab','cap':'cap3','animal':'cap3','ed3d':'ed3','molde':'mold3','arq':'arq','proj':'net','tut':'net'}[g]
+        pg.wait_for_function(f"document.querySelector('section.card[data-g=\\\"{g}\\\"]:not([hidden])')",timeout=10000)
+        pg.wait_for_function(f"document.querySelector('#tabs [data-v=\\\"{first}\\\"]')?.getAttribute('aria-selected')==='true'",timeout=10000)
         if g=='ed3d':pg.wait_for_function("document.querySelector('#tabs [data-v=ed3]')?.getAttribute('aria-selected')==='true'",timeout=10000)
         if g=='arq':pg.wait_for_function("document.querySelector('#tabs [data-v=arq]')?.getAttribute('aria-selected')==='true'",timeout=10000)
         r=pg.evaluate(f"""(()=>{{const vis=[...document.querySelectorAll('section.card[data-g]')].filter(s=>!s.hidden).map(s=>s.dataset.g);const w=document.getElementById('welcome');
