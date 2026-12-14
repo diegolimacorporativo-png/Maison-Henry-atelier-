@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Caixa montada vindo da home 3D, com as regras reais do WebKit/Safari.
+"""Caixa montada a partir do estado salvo (sem direção pela embalagem da home), com as regras reais do WebKit/Safari.
 
 Conferido no WebKit real: drawImage fora dos limites NÃO lança; quem lança
 IndexSizeError é getImageData/createImageData com dimensão zero, arc/ellipse
@@ -79,14 +79,15 @@ CAPTURA = {
 LOGO_1PX = ('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwC'
             'AAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=')
 
+# Sem parâmetros de modelo: cada caso entra pelo estado salvo no aparelho,
+# como quem toca em "Criar embalagem" na animação e cai no editor genérico.
 PATHS = [
-    ('perfume-captura', 'modelo=cartucho&categoria=perfume&cor=bordo&textura=botanico', CAPTURA),
-    ('perfume-lgSize0', 'modelo=cartucho&categoria=perfume&cor=bordo&textura=botanico',
-     {**CAPTURA, 'lgSize': 0, 'logo': LOGO_1PX, 'lgTint': True}),
-    ('cilindrica', 'modelo=cilindrica&categoria=perfume&cor=verde&textura=liso', None),
-    ('bandeja-tampa', 'modelo=bandeja-tampa&categoria=vela&cor=bordo&textura=liso', None),
-    ('natal-tubo', 'modelo=natal-tubo&categoria=perfume&cor=verde&textura=liso', None),
-    ('natal-bandeja', 'modelo=natal-bandeja&categoria=vela&cor=bordo&textura=liso', None),
+    ('perfume-captura', '', CAPTURA),
+    ('perfume-lgSize0', '', {**CAPTURA, 'lgSize': 0, 'logo': LOGO_1PX, 'lgTint': True}),
+    ('cilindrica', '', {'cat': 'perfume', 'model': 'cilindrica'}),
+    ('bandeja-tampa', '', {'cat': 'vela', 'model': 'auto_aberta', 'tampaOn': True}),
+    ('natal-tubo', '', {'cat': 'perfume', 'model': 'cilindrica', 'bd': 'natal_noel'}),
+    ('natal-bandeja', '', {'cat': 'vela', 'model': 'auto_aberta', 'tampaOn': True, 'bd': 'natal_noel'}),
 ]
 
 fails = 0
@@ -103,7 +104,7 @@ with sync_playwright() as p:
             page.add_init_script(
                 "localStorage.setItem('henry_seen','1');"
                 "localStorage.setItem('atelie_caixas_v1', %s)" % json.dumps(json.dumps(autosave)))
-        page.goto(BASE + '&' + q, wait_until='domcontentloaded')
+        page.goto(BASE + ('&' + q if q else ''), wait_until='domcontentloaded')
         page.wait_for_timeout(3500)
         page.evaluate("document.querySelector('[data-v=\"3d\"]').click()")
         page.wait_for_timeout(3500)

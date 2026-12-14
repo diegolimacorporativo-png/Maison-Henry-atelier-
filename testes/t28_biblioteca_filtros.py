@@ -61,8 +61,25 @@ with sync_playwright() as p:
     ok("Busca encontra Ambré Vanille", "1 de 87" in ambre, ambre)
     card = page.locator('.libCard[data-id="ambre_vanille"]')
     ok("Cartão Ambré Vanille visível", card.count() == 1)
-    img_ok = card.locator("img").evaluate("(i) => i.complete && i.naturalWidth > 0")
-    ok("Miniatura da arte aprovada carrega", img_ok)
+    # Sem foto encenada: o cartão mostra a embalagem real, renderizada pelo
+    # motor 3D do editor (canvas), igual ao que o Personalizar aplica.
+    ok("Cartão sem foto/cenário", card.locator("img").count() == 0)
+    page.wait_for_function(
+        "document.querySelector('.libCard[data-id=\"ambre_vanille\"] canvas')?.dataset.done === '1'",
+        timeout=20000,
+    )
+    preview = card.locator("canvas").evaluate(
+        """(cv) => {
+            const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+            let painted = 0, amber = 0;
+            for (let i = 0; i < d.length; i += 16) {
+                if (d[i + 3] > 0) painted++;
+                if (d[i] > 110 && d[i] < 215 && d[i + 1] > 55 && d[i + 1] < 135 && d[i + 2] < 80) amber++;
+            }
+            return {done: cv.dataset.done, error: cv.dataset.previewError, painted, amber};
+        }"""
+    )
+    ok("Prévia 3D real da embalagem no cartão", preview["done"] == "1" and not preview["error"] and preview["painted"] > 1000 and preview["amber"] > 200, preview)
     card.locator('button[data-act="usar"]').click()
     page.wait_for_timeout(700)
     applied = page.evaluate("({lib: window.__HA.S.lib, model: window.__HA.S.model, cat: window.__HA.S.cat, name: window.__HA.S.name, vol: window.__HA.S.vol, base: window.__HA.S.base})")
@@ -72,7 +89,13 @@ with sync_playwright() as p:
     page.click("#libClear")
     page.wait_for_timeout(250)
 
-    page.wait_for_timeout(900)
+    try:
+        page.wait_for_function(
+            "Array.from(document.querySelectorAll('#libGrid img')).every(i => i.complete && i.naturalWidth > 0)",
+            timeout=20000,
+        )
+    except Exception:
+        pass
     image_ok = page.locator("#libGrid img").evaluate_all("(imgs) => imgs.length > 0 && imgs.every(i => i.complete && i.naturalWidth > 0)")
     ok("Imagens dos cartões visíveis carregam", image_ok)
     ok("Sem erros de JavaScript", not errors, errors[:3])

@@ -8,7 +8,7 @@
 <meta name="description" content="Crie caixas de presente para perfume, vela e sabonete, rótulos, tags e tampas 3D. Molde em tamanho real para imprimir e PDF pronto para gráfica.">
 <link rel="canonical" href="https://henry-atelie.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:title" content="Henry Ateliê"><meta property="og:description" content="Da ideia ao arquivo pronto para produzir."><meta property="og:url" content="https://henry-atelie.vercel.app/"><meta property="og:image" content="https://henry-atelie.vercel.app/og-image.jpg">
-<script>addEventListener('pageshow',e=>{if(e.persisted)location.reload()});(()=>{const h=location.hash,q=location.search;if((h&&h.length>1&&!/^#(colecao|inicio)$/.test(h))||q)location.replace('atelie.html'+q+h)})()</script>
+<script>addEventListener('pageshow',e=>{if(e.persisted)location.reload()});(()=>{/* Sem direção pela embalagem escolhida: parâmetros da vitrine antiga são descartados, nunca repassados ao editor. */const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));let dirty=false;for(const k of['modelo','categoria','cor','textura'])if(q.has(k)){q.delete(k);dirty=true}if(h.has('modelo')){h.delete('modelo');dirty=true}if(dirty){history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+(h.toString()?'#'+h:''));return}const hh=location.hash,qq=location.search;if((hh&&hh.length>1&&!/^#(colecao|inicio)$/.test(hh))||qq)location.replace('atelie.html'+qq+hh)})()</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root{
