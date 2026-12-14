@@ -79,7 +79,7 @@ with sync_playwright() as p:
         with pg.expect_download(timeout=180000) as d:
             pg.evaluate("document.getElementById('dlpdf').click()")
         pdf_data=open(d.value.path(),'rb').read()
-        media=[(float(w),float(h)) for w,h in re.findall(rb'/MediaBox \\[0 0 ([\\d.]+) ([\\d.]+)\\]',pdf_data)]
+        media=[(float(w),float(h)) for w,h in re.findall(rb'/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]',pdf_data)]
         ok(f'{model}: PDF exportado com todas as páginas em paisagem',bool(media) and all(w>=h for w,h in media),media)
     pg.evaluate("__HA.set({model:'automatico',rl:11.5,rw:5.8,rh:3.6,dh:11.5,dw:5.8,dd:3.6,imp:false,ins:false,tagOn:false,labOn:false})")
     # berço, interface e arquivos
