@@ -4192,7 +4192,7 @@ document.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',wi
  function deco(){const[k,nm,h1,sub,G]=cur;const B=document.body.classList;[...B].filter(c=>c.startsWith('pm-')).forEach(c=>B.remove(c));B.add('pm','pm-'+k);if(G.length===1)B.add('pm-solo');if(!['criar','rotulos'].includes(k))B.add('pm-nocat');
   document.title=nm+' · Henry Ateliê';side.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.p===k));
   const H=document.querySelector('header.top h1');if(H)H.textContent=h1;const sb=document.querySelector('header.top .sub');if(sb)sb.textContent=sub;window.__HAPAGE=k}
- function show(g){og(g);document.querySelectorAll('#groups button[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g))}
+ function show(g){const guard=window.__pmGuard;window.__pmGuard=null;try{og(g)}finally{window.__pmGuard=guard}document.querySelectorAll('#groups button[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g))}
  // troca de página sem recarregar o site
  function go(k,g,push){const p=find(k);if(!p)return false;try{save()}catch(e){}cur=p;if(push)history.pushState({k},'','/'+k);deco();show(g&&p[4].includes(g)?g:p[5]);scrollTo({top:0});return true}
  window.__pmGuard=g=>{if(!og||cur[4].includes(g)||!PG.some(p=>p[4].includes(g)))return false;go(pageOf(g),g,true);return true};
