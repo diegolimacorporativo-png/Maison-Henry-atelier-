@@ -1,7 +1,7 @@
 # Novo modelo: caixa de fundo automático (crash-lock) — testes de geometria e integração
 import math, re
 from playwright.sync_api import sync_playwright
-URL='http://localhost:8765/'
+URL='http://localhost:8765/atelie.html?ha-test=1'
 R=[]
 def ok(n,c,i=''):
     R.append((n,bool(c)));print(('PASSOU ' if c else 'FALHOU ')+n+(' — '+str(i) if i!='' else ''))
@@ -40,7 +40,7 @@ with sync_playwright() as p:
                 x,y=L*i/80,D*j/80
                 if not(front(x,y) or back(x,y)):holes+=1
         ok(f'{nm}: abas da frente e das costas cobrem o fundo inteiro (sem buraco)',holes==0,f'{holes} pontos descobertos')
-        ok(f'{nm}: travamento: cada aba passa {ov:.1f} mm do meio, uma por cima da outra em cada metade',abs(tall-D/2-ov)<1e-9 and abs(short-D/2)<1e-9 and ov>=3)
+        ok(f'{nm}: travamento: cada aba passa {ov:.1f} mm do meio, uma por cima da outra em cada metade',abs(tall-D/2-ov)<1e-9 and abs(short-D/2)<1e-9 and ov>=min(16,max(6,D*.38),D/2-2.5)-1e-9 and tall<=D-2.5)
         # abinha da lateral direita (vinco na quina direita-costas) fica sobre a aba das costas; a da esquerda sobre a aba da frente
         tabR=[(L-v, u) for u,v in [(D,0),(D,dS),(D-dS,dS)]];tabL=[(v, D-u) for u,v in [(D,0),(D,dS),(D-dS,dS)]]
         cR=(sum(p[0] for p in tabR)/3,sum(p[1] for p in tabR)/3);cL=(sum(p[0] for p in tabL)/3,sum(p[1] for p in tabL)/3)

@@ -1741,7 +1741,7 @@ function corners(c,x,y,w,h,k,col){if(S.corner==='nenhum')return;const keys=S.cor
 // abas laterais têm uma abinha triangular depois de um vinco a 45° na quina onde a caixa achata, colada por dentro da aba vizinha.
 function autoGeom(){const H=S.rl*10,L=S.rw*10,D=S.rh*10;
  const G=Math.min(15,Math.max(8,L*.28),D-2),gc=Math.min(G,H*.12),T=Math.min(18,Math.max(8,D*.55),H*.4),F=Math.min(D*.75,L/2-1),
-  ov=Math.min(10,Math.max(3,D*.2)),tall=D/2+ov,short=D/2,dS=Math.max(5,Math.min(D/2,L/2)-1.5),tp=.8;
+  ov=Math.min(16,Math.max(6,D*.38),D/2-2.5),tall=D/2+ov,short=D/2,dS=Math.max(5,Math.min(D/2-.8,L/2-1)),tp=.8;
  const X0=3+G,Y0=3+D+T,Y1=Y0+H,xa=X0+L,xb=xa+D,xc=xb+L,xd=xc+D;
  const dust=x=>[[x+1,Y0-F+2],[x+3,Y0-F],[x+D-3,Y0-F],[x+D-1,Y0-F+2],[x+D,Y0]];
  const P=[[X0,Y0],[xa,Y0],...dust(xa),[xb,Y0-D],[xb+1.5,Y0-D-T+3],[xb+4,Y0-D-T],[xb+L-4,Y0-D-T],[xb+L-1.5,Y0-D-T+3],[xb+L,Y0-D],[xc,Y0],...dust(xc),
@@ -1790,7 +1790,7 @@ function tampaBandejaItem(L,D,saia,folga){const TL=L+2*folga,TD=D+2*folga,X0=sai
    c.fillStyle='#888';c.font='500 2.4px Inter, sans-serif';c.textAlign='center';c.fillText('cola por dentro',X0+TL+saia/2,Y0-gf/2+1)}}}}
 const AUTOS=['automatico','auto_expositor','auto_aberta','auto_alca'];
 function autoGeomV(v){const H=S.rl*10,L=S.rw*10,D=S.rh*10;
- const G=Math.min(15,Math.max(8,L*.28),D-2),gc=Math.min(G,H*.12),ov=Math.min(10,Math.max(3,D*.2)),tall=D/2+ov,short=D/2,dS=Math.max(5,Math.min(D/2,L/2)-1.5),tp=.8;
+ const G=Math.min(15,Math.max(8,L*.28),D-2),gc=Math.min(G,H*.12),ov=Math.min(16,Math.max(6,D*.38),D/2-2.5),tall=D/2+ov,short=D/2,dS=Math.max(5,Math.min(D/2-.8,L/2-1)),tp=.8;
  // alturas do topo de cada parede (acima de Y0 = mais alto)
  const Hf=v==='auto_expositor'?Math.max(H*.45,Math.min(H*.6,H-15)):H,Hh=v==='auto_expositor'?Math.min(L*.55,H*.45,45):0,
   Rm=v==='auto_aberta'?Math.min(14,Math.max(8,D*.35),H*.3):0,Hr=v==='auto_alca'?Math.min(D*.45,25):0,Rf=v==='auto_alca'?Math.hypot(D/2,Hr):0,Ha=v==='auto_alca'?Math.min(Math.max(28,L*.45),45):0;
