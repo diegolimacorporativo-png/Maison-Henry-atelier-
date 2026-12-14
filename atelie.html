@@ -2942,6 +2942,7 @@ $('lgExSvg').onclick=()=>lgExport('svg');$('lgExPng').onclick=()=>lgExport('png'
 const LIBC=(b,v,a,l)=>({base:b,vein:v,acc:a,lab:l,p:-1});
 const LIBD={cartucho:(h,w,d)=>({dh:h,dw:w,dd:d}),box:(l,w,h)=>({rl:l,rw:w,rh:h}),cil:(d,h,l)=>({cd:d,ch:h,clh:l})};
 const LIB=[
+ {id:'ambre_vanille',n:'Ambré Vanille — Maison Henry',prod:'Perfume',cat:'perfume',est:'Alta perfumaria',acab:'ouro',mat:'liso',img:'ambre_vanille.svg',foto:1,st:{model:'cartucho',...LIBD.cartucho(13.5,7,4.2),...LIBC('#a85a24','#c47a35','#e8c77a','#8a4718'),bgStyle:'esfumado',bd:'artdeco',bdOp:22,bdScale:100,frame:'dupla',fx:'ouro',metal:true,finish:'foil',b1:'Maison',b2:'Henry',mono:'H',name:'Ambré Vanille',vol:'100 ML',type:'EAU DE PARFUM',l1:'MAISON  HENRY',l2:'AMBRÉ VANILLE',fontB:'Cinzel',fontT:'Cinzel',emblem:'coroa',crown:true,info:true,backPlate:'oval',backPlateColor:'#f7ead2',backPlateOpacity:92}},
  {id:'renda_noite',n:'Noite Bordada',prod:'Perfume',cat:'perfume',est:'Bordado',acab:'ouro',mat:'liso',st:{model:'automatico',...LIBD.box(13.5,7,4.2),...LIBC('#13202a','#c9a55c','#b8893a','#fbf8f2'),bgStyle:'liso',bd:'renda',bdColor:'vein',bdOp:100,bdScale:100,frame:'medalhao',labOp:100,fx:'ouro'}},
  {id:'renda_onix',n:'Ônix Bordado',prod:'Perfume',cat:'perfume',est:'Bordado',acab:'ouro',mat:'liso',st:{model:'automatico',...LIBD.box(13.5,7,4.2),...LIBC('#0c0c0c','#d2b06a','#b8893a','#fbf8f2'),bgStyle:'liso',bd:'renda',bdColor:'vein',bdOp:100,bdScale:100,frame:'medalhao',labOp:100,fx:'ouro'}},
  {id:'renda_bordo',n:'Bordô Imperial',prod:'Perfume',cat:'perfume',est:'Bordado',acab:'ouro',mat:'liso',st:{model:'automatico',...LIBD.box(13.5,7,4.2),...LIBC('#4a0f1d','#d8b062','#a8792f','#fbf5ea'),bgStyle:'liso',bd:'renda',bdColor:'vein',bdOp:100,bdScale:100,frame:'medalhao',labOp:100,fx:'ouro'}},
@@ -3045,7 +3046,7 @@ function libSearchText(p){
  return [p.n,p.prod,p.type,p.est,LIBF(p),LIBM(p.st.model),mat,acab,colecao].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 }
 const LIBTIER=()=>true; // tudo grátis por enquanto; ponto único para liberar a Biblioteca Premium no futuro
-const libImg=id=>{const p=LIB.find(x=>x.id===id);const file=p?.img||`${id}.jpg`;return((/(^|\\.)vercel\\.app$|^localhost$|^127\\./.test(location.hostname))?'':'https://henry-atelie.vercel.app')+`/assets/biblioteca/${file}`};
+const libImg=id=>{const p=LIB.find(x=>x.id===id);const file=p?.img||`${id}.jpg`;return((/(^|\.)vercel\.app$|^localhost$|^127\./.test(location.hostname))?'':'https://henry-atelie.vercel.app')+`/assets/biblioteca/${file}`};
 let LIBUNDO=null,LIBF0={q:'',prod:'',est:'',fmt:'',acab:'',mat:'',vis:'todos'};
 const libLS=(k,v)=>{try{if(v===undefined){const L=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(L)?L.filter(x=>typeof x==='string'):[]}localStorage.setItem(k,JSON.stringify(Array.isArray(v)?v.filter(x=>typeof x==='string'):[]))}catch(e){return[]}};
 function libApply(id,keepUndo){const P=LIB.find(x=>x.id===id);if(!P)return false;if(!keepUndo||!LIBUNDO)LIBUNDO=JSON.stringify(S);
@@ -3058,7 +3059,7 @@ function libList(){const F=LIBF0,fav=libLS('henry_lib_fav'),rec=libLS('henry_lib
 function libPage(){const full=LIBF0.mode==='full',mob=innerWidth<700;return full?(mob?8:24):(mob?6:12)}
 // Prévia 3D premium gerada pelo motor e pela geometria reais de cada modelo.
 let LIB3DSEQ=0,LIB3DBUSY=false;
-function libNeeds3DPreview(p){return p.mat==='marmore'||/\.svg$/i.test(p.img||'')}
+function libNeeds3DPreview(p){return !p.foto&&(p.mat==='marmore'||/\.svg$/i.test(p.img||''))}
 function libRenderOne3DPreview(p,canvas){
  const before=JSON.stringify(S),oldView=VIEW,oldG=GEO,oldLogo=logoImg;
  const oldSize=R3&&R3.r?(()=>{const v=R3.r.getSize(new THREE.Vector2());return{w:v.x,h:v.y,pixelRatio:R3.r.getPixelRatio()}})():null;

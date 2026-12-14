@@ -18,12 +18,12 @@ with sync_playwright() as p:
     page.wait_for_timeout(1800)
 
     initial = page.locator("#libCount").inner_text()
-    ok("Biblioteca carrega os 86 modelos", "86 de 86" in initial, initial)
+    ok("Biblioteca carrega os 87 modelos", "87 de 87" in initial, initial)
 
     page.fill("#libQ", "árabe")
     page.wait_for_timeout(300)
     filtered = page.locator("#libCount").inner_text()
-    ok("Busca filtra modelos por texto", "86 de 86" not in filtered, filtered)
+    ok("Busca filtra modelos por texto", "87 de 87" not in filtered, filtered)
     ok("Botão limpar filtros aparece quando há busca", page.locator("#libClear").is_visible())
 
     # Os filtros avançados ficam dentro de <details> recolhido por padrão.
@@ -40,7 +40,7 @@ with sync_playwright() as p:
     page.click("#libClear")
     page.wait_for_timeout(250)
     reset = page.locator("#libCount").inner_text()
-    ok("Limpar filtros restaura os 86 modelos", "86 de 86" in reset, reset)
+    ok("Limpar filtros restaura os 87 modelos", "87 de 87" in reset, reset)
     ok("Busca e filtros voltam ao padrão", page.locator("#libQ").input_value() == "" and page.locator("#libProd").input_value() == "")
 
     page.locator('#libGrid button[data-act="fav"]').first.click()
@@ -54,6 +54,23 @@ with sync_playwright() as p:
     ok("Visão Todos é restaurada", page.locator('#libVis button[data-v="todos"]').get_attribute("aria-pressed") == "true")
     fav_after = page.evaluate("JSON.parse(localStorage.getItem('henry_lib_fav') || '[]').length")
     ok("Limpar filtros preserva favoritos salvos", fav_after == fav_before and fav_after > 0, (fav_before, fav_after))
+
+    page.fill("#libQ", "ambre vanille")
+    page.wait_for_timeout(400)
+    ambre = page.locator("#libCount").inner_text()
+    ok("Busca encontra Ambré Vanille", "1 de 87" in ambre, ambre)
+    card = page.locator('.libCard[data-id="ambre_vanille"]')
+    ok("Cartão Ambré Vanille visível", card.count() == 1)
+    img_ok = card.locator("img").evaluate("(i) => i.complete && i.naturalWidth > 0")
+    ok("Miniatura da arte aprovada carrega", img_ok)
+    card.locator('button[data-act="usar"]').click()
+    page.wait_for_timeout(700)
+    applied = page.evaluate("({lib: window.__HA.S.lib, model: window.__HA.S.model, cat: window.__HA.S.cat, name: window.__HA.S.name, vol: window.__HA.S.vol, base: window.__HA.S.base})")
+    ok("Personalizar aplica cartucho âmbar 100 ml", applied == {"lib": "ambre_vanille", "model": "cartucho", "cat": "perfume", "name": "Ambré Vanille", "vol": "100 ML", "base": "#a85a24"}, applied)
+    page.evaluate("document.querySelector('[data-g=lib]').click()")
+    page.wait_for_timeout(300)
+    page.click("#libClear")
+    page.wait_for_timeout(250)
 
     page.wait_for_timeout(900)
     image_ok = page.locator("#libGrid img").evaluate_all("(imgs) => imgs.length > 0 && imgs.every(i => i.complete && i.naturalWidth > 0)")
