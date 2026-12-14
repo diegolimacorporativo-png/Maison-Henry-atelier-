@@ -1759,7 +1759,7 @@ function autoGeom(){const H=S.rl*10,L=S.rw*10,D=S.rh*10;
  const polys=[rectP(X0,Y0,2*L+2*D,H),rectP(xb,Y0-D-T,L,D+T),rectP(xa,Y0-F,D,F),rectP(xc,Y0-F,D,F),
   [[X0-G,Y0+gc],[X0,Y0],[X0,Y1],[X0-G,Y1-gc]],
   ...[X0,xb].flatMap(x=>[rectP(x,Y1,L/2,tall),rectP(x+L/2,Y1,L/2,short)]),...[xa,xc].map(x=>[[x,Y1],[x+D,Y1],[x+D,Y1+dS],[x+dS,Y1+dS]])];
- const it={name:'Caixa fundo automático',tight:true,hdrW:xb-4,w:xd+3,h:Y1+tall+3,cw:xd-3,ch:Y1+tall-3,cx0:3,cy0:3,cut,fold,fn:(c,l)=>{artFill(c,polys,[X0-G-3,Y0-D-T-3,xd+3,Y1+tall+3],[X0+L/2,Y0+H/2],0);
+ const it={name:'Caixa fundo automático',tight:true,preferLandscape:true,hdrW:xb-4,w:xd+3,h:Y1+tall+3,cw:xd-3,ch:Y1+tall-3,cx0:3,cy0:3,cut,fold,fn:(c,l)=>{artFill(c,polys,[X0-G-3,Y0-D-T-3,xd+3,Y1+tall+3],[X0+L/2,Y0+H/2],0);
    faceArt(c,X0,Y0,L,H,false,false);faceArt(c,xb,Y0,L,H,false,true);sideTxt(c,xa+D/2,Y0+H/2,H,D,-Math.PI/2);sideTxt(c,xc+D/2,Y0+H/2,H,D,-Math.PI/2);
    if(l){strokeLines(c,cut,fold);c.fillStyle='rgba(224,80,80,.12)';for(const q of glue){c.beginPath();q.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
     c.fillStyle='#888';c.font='500 2.4px Inter, sans-serif';c.textAlign='center';c.save();c.translate(X0-G/2,Y0+H/2);c.rotate(-Math.PI/2);c.fillText('cola',0,1);c.restore();
@@ -2163,7 +2163,7 @@ function packPages(items){const gap=10,A4s=PAPERS.slice(0,2),pages=[];
  const fitIn=(list,P)=>{const w=Math.max(...list.map(i=>i.w)),h=list.reduce((s,i)=>s+i.h,0)+gap*(list.length-1);return P.find(([,pw,ph])=>w<=pw-12&&h<=ph-40)};
  let all=fitIn(items,A4s);if(all)pages.push({p:all,list:items});
  else for(const it of items){const last=pages[pages.length-1];const p2=last&&fitIn([...last.list,it],A4s);if(p2){last.list.push(it);last.p=p2;continue}
-  const tp=it.tight&&A4s.find(([,pw,ph])=>(it.cw?it.cw+8:it.w+4)<=pw&&(it.ch?it.ch+8:it.h+4)<=ph);if(tp){pages.push({p:tp,list:[it],tight:true});continue}
+  const tightPapers=it.preferLandscape?[...A4s,...PAPERS.slice(2)].sort((a,b)=>Number(b[1]>b[2])-Number(a[1]>a[2])):A4s;const tp=it.tight&&tightPapers.find(([,pw,ph])=>(it.cw?it.cw+8:it.w+4)<=pw&&(it.ch?it.ch+8:it.h+4)<=ph);if(tp){pages.push({p:tp,list:[it],tight:true});continue}
   const p=fitIn([it],PAPERS)||choosePaper(it.w+2,it.h+4);pages.push({p,list:[it]})}
  return pages.map(({p,list,tight})=>{const it0=list[0];let y=tight?(it0.ch?(p[2]-it0.ch)/2-(it0.cy0||0):(p[2]-it0.h)/2):34;return{name:p[0],PW:p[1],PH:p[2],tight:!!tight,place:list.map(it=>{const o={it,x:tight&&it.cw?(p[1]-it.cw)/2-(it.cx0||0):(p[1]-it.w)/2,y};y+=it.h+gap;return o})}})}
 function drawPageP(c,pg,lines){for(const o of pg.place){c.save();c.translate(o.x,o.y);const l0=LNS;LNS=!!lines;try{o.it.fn(c,lines)}finally{LNS=l0}c.restore();if(lines&&o.y>=10){c.fillStyle='#888';c.font='600 3px Inter, sans-serif';c.textAlign='left';c.fillText(o.it.name.toUpperCase(),o.x,o.y-4.5)}}}
