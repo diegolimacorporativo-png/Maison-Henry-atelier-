@@ -4097,7 +4097,7 @@ function pages(art){const nm=`${CATS[S.cat].n.toUpperCase()} · ${(S.b1+' '+S.b2
   if(GEO.rot)return page(210,297,c=>{c.save();c.translate(210,0);c.rotate(Math.PI/2);draw(c,lines);c.restore()},nm,sub2);
   return page(GEO.PW,GEO.PH,c=>draw(c,lines),nm,sub2)};
  const hd=l=>'Imprimir em 100% (tamanho real) · '+(l?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
- if(S.model!=='cartucho'){const G2=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom(),nm2=XM[S.model]?`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`:S.model==='cilindrica'?`CILÍNDRICA · ${(S.b1+' '+S.b2).trim()} ${S.vol} — Ø ${fmt(S.cd)} × ${fmt(S.ch)} cm`:`RÍGIDA · ${(S.b1+' '+S.b2).trim()} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`,sub=S.model==='rigida'?' · papel couché 120–157 g':'';
+ if(S.model!=='cartucho'){const G2=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom(),nm2=XM[S.model]?`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`:S.model==='cilindrica'?`CILÍNDRICA · ${(S.b1+' '+S.b2).trim()} ${S.vol} — Ø ${fmt(S.cd)} × ${fmt(S.ch)} cm`:`RÍGIDA · ${(S.b1+' '+S.b2).trim()} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`,sub=' · folha '+G2.pname+' — imprimir em 100% (não ajustar à página)'+(S.model==='rigida'?' · papel couché 120–157 g':'');
   const hdr=(p,f)=>{const o=p.place[0];HDRL=p.tight&&o.it.hdrW?o.x+o.it.hdrW:0;try{return f()}finally{HDRL=0}};
   const IL=S.imp?impLayout():null;
   if(IL&&IL.n){P.push(page(IL.PW,IL.PH,c=>drawImp(c,true,IL),nm2+` · ${IL.n} por folha`,`Imprimir em 100% · ${S.impPaper} · cinza = corte, vermelho tracejado = vinco`));
