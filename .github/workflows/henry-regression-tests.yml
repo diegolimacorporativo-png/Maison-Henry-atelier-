@@ -5,6 +5,7 @@ on:
     branches:
       - 'fix/estabilizacao-*'
       - 'fix/berco-kit-indexsizeerror'
+      - 'fix/unificar-fluxo-criacao-embalagens'
   workflow_dispatch:
 
 permissions:
