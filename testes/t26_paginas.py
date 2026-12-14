@@ -23,7 +23,7 @@ with sync_playwright() as p:
     btn=pg.evaluate("(()=>{const b=[...document.querySelectorAll('#libGrid [data-act]')].find(x=>!['ver','salvar','fav'].includes(x.dataset.act));if(b){b.click();return b.dataset.act+':'+b.textContent.trim()}return null})()")
     pg.wait_for_timeout(2500)
     ok('Biblioteca: usar um modelo leva para Criar embalagem',btn and '/criar' in pg.url,(btn,pg.url))
-    pg.goto(U+'atelie.html#ir=cap');pg.wait_for_function("location.pathname==='/tampas' && document.querySelector('#groups [data-g=cap]')?.getAttribute('aria-pressed')==='true'",timeout=10000);ok('Link antigo #ir=cap leva para Cap Designer','/tampas' in pg.url && pg.evaluate("document.querySelector('#groups [data-g=cap]').getAttribute('aria-pressed')==='true'"),pg.url)
+    pg.goto(U+'atelie.html#ir=cap');pg.wait_for_function("location.pathname==='/tampas' && document.querySelector('#groups [data-g=cap]')?.getAttribute('aria-pressed')==='true'",timeout=10000);ok('Link antigo #ir=cap leva para Cap Designer',pg.url.endswith('/tampas') and pg.evaluate("document.querySelector('#groups [data-g=cap]').getAttribute('aria-pressed')==='true'"),pg.url)
     pg.goto(U);pg.wait_for_timeout(1500);pg.click('a[href="/criar"]');pg.wait_for_function("location.pathname==='/criar'",timeout=10000);ok('CTA da página inicial abre Criar embalagem',pg.url.includes('/criar'),pg.url)
     m=b.new_page(viewport={'width':390,'height':844});m.goto(U+'tampas');m.wait_for_function('window.__HA');m.wait_for_timeout(1500);m.screenshot(path='/tmp/pg_mob.png')
 
