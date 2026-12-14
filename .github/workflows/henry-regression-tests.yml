@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'fix/estabilizacao-*'
+      - 'fix/berco-kit-indexsizeerror'
   workflow_dispatch:
 
 permissions:
