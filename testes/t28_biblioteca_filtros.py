@@ -18,12 +18,12 @@ with sync_playwright() as p:
     page.wait_for_timeout(1800)
 
     initial = page.locator("#libCount").inner_text()
-    ok("Biblioteca carrega os 87 modelos", "87 de 87" in initial, initial)
+    ok("Biblioteca carrega os 88 modelos", "88 de 88" in initial, initial)
 
     page.fill("#libQ", "árabe")
     page.wait_for_timeout(300)
     filtered = page.locator("#libCount").inner_text()
-    ok("Busca filtra modelos por texto", "87 de 87" not in filtered, filtered)
+    ok("Busca filtra modelos por texto", "88 de 88" not in filtered, filtered)
     ok("Botão limpar filtros aparece quando há busca", page.locator("#libClear").is_visible())
 
     # Os filtros avançados ficam dentro de <details> recolhido por padrão.
@@ -40,7 +40,7 @@ with sync_playwright() as p:
     page.click("#libClear")
     page.wait_for_timeout(250)
     reset = page.locator("#libCount").inner_text()
-    ok("Limpar filtros restaura os 87 modelos", "87 de 87" in reset, reset)
+    ok("Limpar filtros restaura os 88 modelos", "88 de 88" in reset, reset)
     ok("Busca e filtros voltam ao padrão", page.locator("#libQ").input_value() == "" and page.locator("#libProd").input_value() == "")
 
     page.locator('#libGrid button[data-act="fav"]').first.click()
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     page.fill("#libQ", "ambre vanille")
     page.wait_for_timeout(400)
     ambre = page.locator("#libCount").inner_text()
-    ok("Busca encontra Ambré Vanille", "1 de 87" in ambre, ambre)
+    ok("Busca encontra Ambré Vanille", "1 de 88" in ambre, ambre)
     card = page.locator('.libCard[data-id="ambre_vanille"]')
     ok("Cartão Ambré Vanille visível", card.count() == 1)
     # Sem foto encenada: o cartão mostra a embalagem real, renderizada pelo
