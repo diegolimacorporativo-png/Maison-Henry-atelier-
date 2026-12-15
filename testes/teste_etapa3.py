@@ -55,8 +55,9 @@ with sync_playwright() as p:
     # mede a faca dentro do PDF: os extremos do corte gravado têm que aparecer nas coordenadas do PDF
     if vec:
         P=pg.evaluate("__HA.vec()");cb=bbox(P[0]['vec']['cut']);hit=[False]*4
+        PHmm=P[0].get('PH',297)  # altura real da folha decidida pelo mecanismo central (A4 paisagem = 210 mm)
         for st_ in vec:
-            pts=[(float(x)/72*25.4,297-float(y)/72*25.4) for x,y in re.findall(rb'([\d.]+) ([\d.]+) [ml]\n',st_)]
+            pts=[(float(x)/72*25.4,PHmm-float(y)/72*25.4) for x,y in re.findall(rb'([\d.]+) ([\d.]+) [ml]\n',st_)]
             h=[any(abs(x-cb[0])<.05 for x,y in pts),any(abs(x-cb[2])<.05 for x,y in pts),any(abs(y-cb[1])<.05 for x,y in pts),any(abs(y-cb[3])<.05 for x,y in pts)]
             if all(h):hit=h;break
         ok('PDF para gráfica: a faca dentro do PDF está na posição e medida exatas',all(hit),f'faca {cb[2]-cb[0]:.2f} × {cb[3]-cb[1]:.2f} mm na folha')
