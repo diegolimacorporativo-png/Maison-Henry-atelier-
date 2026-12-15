@@ -95,6 +95,8 @@ TESTS=(
   testes/teste_rotulos_folha_a4.py
   testes/teste_impressao_central.py
   testes/teste_topo_inclinado.py
+  testes/teste_modelos_presente.py
+  testes/teste_memoria_impressao.py
 )
 
 PASS=0
