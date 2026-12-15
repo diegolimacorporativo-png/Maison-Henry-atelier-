@@ -1677,8 +1677,8 @@ const EMB=[['s1_00','Coroa real'],['s2_00','Coroa clássica'],['s1_12','Coroa im
  ['s1_03','Leão'],['s2_03','Leão rugindo'],['s1_05','Águia'],['s2_05','Águia de perfil'],['s2_15','Águia bicéfala'],['s2_24','Grifo'],['s1_21','Serpente'],['s2_04','Serpente enrolada'],
  ['s1_10','Flor-de-lis'],['s2_10','Flor-de-lis clássica'],['s1_33','Flor-de-lis barroca'],['s1_13','Diamante'],['s2_13','Diamante facetado'],['s1_25','Diamante negro'],['s1_14','Frasco coroado'],
  ['s1_15','Selo M'],['s1_22','Selo S'],['s2_14','Selo CH'],['s1_11','Monograma HR'],['s2_02','Monograma MH'],['s1_02','Monograma N'],['s1_35','Monograma A'],['s2_25','Monograma AR'],['s1_30','V real'],['s1_32','Infinito'],['s2_20','Asas']];
-const EMBI={};let EMBV=0;
-function embLoad(){for(const[f]of EMB){if(EMBI[f])continue;const im=new Image();im.decoding='async';im.onload=()=>{EMBV++;clearTimeout(embLoad.t);embLoad.t=setTimeout(()=>{for(const id of['lgc','wzLgc']){const b=$(id);if(b){b.dataset.k='';lgRender(id)}}},150)};im.src='assets/emblemas/'+f+'.webp';EMBI[f]=im}}
+const EMBI={};
+function embLoad(){for(const[f]of EMB){if(EMBI[f])continue;const im=new Image();im.decoding='async';im.onload=()=>{for(const cv of document.querySelectorAll('.lgOpt[data-t="em_'+f+'"] canvas'))lgThumbDraw(cv,'em_'+f,1)};im.src='assets/emblemas/'+f+'.webp';EMBI[f]=im}}
 function embGold(c,x0,y0,x1,y1){const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#fbe9a0');g.addColorStop(.35,'#d9a944');g.addColorStop(.55,'#f6dc84');g.addColorStop(.8,'#a8752a');g.addColorStop(1,'#e8c46a');return g}
 function embText(c,t,cx,cy,maxW,maxH,font,track=0){let sz=maxH;c.font=font.replace('$',sz);const w0=()=>c.measureText(t).width+track*sz*([...t].length-1);while(sz>4&&w0()>maxW){sz*=.94;c.font=font.replace('$',sz)}
  c.textBaseline='middle';c.fillStyle=embGold(c,cx,cy-sz/2,cx,cy+sz/2);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=sz*.06;c.shadowOffsetY=sz*.03;lgTrack(c,t,cx,cy,track*sz);c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0}
@@ -1697,7 +1697,7 @@ const LG_SUB={perfume:'PERFUMES',splash:'BODY SPLASH',vela:'VELAS',sabonete:'SAB
 function lgInit(){const m=(S.mono||'').trim();if(m)return m.toUpperCase();const w=[S.b1,S.b2].join(' ').trim().split(/\s+/).filter(Boolean);return(w.map(x=>x[0]).join('').slice(0,3)||'SM').toUpperCase()}
 function lgTrack(c,t,x,y,tr){const ch=[...t],ws=ch.map(k=>c.measureText(k).width),tot=ws.reduce((a,b)=>a+b,0)+tr*(ch.length-1);let px=x-tot/2;c.textAlign='left';ch.forEach((k,i)=>{c.fillText(k,px,y);px+=ws[i]+tr});return tot}
 function lgFit(c,font,t,size,maxW,tr=0){c.font=`${font.replace('$',size)}`;const w=c.measureText(t).width+tr*([...t].length-1);return w>maxW?size*maxW/w:size}
-function makeLogo(k,N=600,ink='#1c1a17'){const cv=document.createElement('canvas');cv.width=N;cv.height=N;const c=cv.getContext('2d');if(k==='custom')lgDrawTo(c,k,N,ink);else makeLogoTo(c,k,N,ink);return lgCrop(cv,N)}
+function makeLogo(k,N=600,ink='#1c1a17'){const cv=document.createElement('canvas');cv.width=N;cv.height=N;const c=cv.getContext('2d');if(k==='custom')lgDrawTo(c,k,N,ink);else makeLogoTo(c,k,N,ink);const o=lgCrop(cv,N);if(o!==cv)lgFree(cv);return o}
 function makeLogoTo(c,k,N=600,ink='#1c1a17'){if(String(k).startsWith('em_')){embDraw(c,k,N);return}const I=lgInit(),nm=([S.b1,S.b2].join(' ').trim()||'Sua Marca'),sub=(S.sub||'').trim().toUpperCase()||LG_SUB[S.cat]||'',C=N/2;
  c.fillStyle=ink;c.strokeStyle=ink;c.textBaseline='middle';const icon=(key,x,y,s)=>{if(!ICONS[key])return;c.save();c.translate(x,y);c.scale(s,s);ICONS[key][1](c,'#ffffff');c.restore()};
  const T=(font,t,x,y,size,maxW,tr=0)=>{const sz=lgFit(c,font,t,size,maxW,tr*size);c.font=font.replace('$',sz);return lgTrack(c,t,x,y,tr*sz)};
@@ -1726,7 +1726,7 @@ function makeLogoTo(c,k,N=600,ink='#1c1a17'){if(String(k).startsWith('em_')){emb
  else{icon(S.emblem&&S.emblem!=='nenhum'&&ICONS[S.emblem]?S.emblem:'flor',C,N*.26,N*.12);T('600 $px "Playfair Display"',nm,C,N*.55,N*.12,N*.92,.02);if(sub)T('500 $px "Montserrat"',sub,C,N*.69,N*.04,N*.7,.45)}
 }
 function lgCrop(cv,N){if(!(N>0)||!cv.width||!cv.height)return cv;N=Math.min(N,cv.width,cv.height);const c=cv.getContext('2d');
- const id=c.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=0,y1=0;for(let y=0;y<N;y+=2)for(let x=0;x<N;x+=2)if(id[(y*N+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ let id;try{id=c.getImageData(0,0,N,N).data}catch(e){return cv}let x0=N,y0=N,x1=0,y1=0;for(let y=0;y<N;y+=2)for(let x=0;x<N;x+=2)if(id[(y*N+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<=x0)return cv;const p=8,o=document.createElement('canvas');o.width=x1-x0+2*p;o.height=y1-y0+2*p;const sx=Math.max(0,x0-p),sy=Math.max(0,y0-p),ex=Math.min(N,x1+p),ey=Math.min(N,y1+p);o.getContext('2d').drawImage(cv,sx,sy,ex-sx,ey-sy,sx-(x0-p),sy-(y0-p),ex-sx,ey-sy);return o}
 // ---------- Logos editáveis + exportação vetorial (SVG e PDF) e PNG transparente ----------
 function lgArcPts(cx,cy,rx,ry,rot,a0,a1,ccw,M,out,first){let sw=a1-a0;const T=Math.PI*2;if(!ccw){if(sw<0)sw=((sw%T)+T)%T||(a1!==a0?T:0);if(a1-a0>=T)sw=T}else{if(sw>0)sw=-(((-sw%T)+T)%T)||(a1!==a0?-T:0);if(a0-a1>=T)sw=-T}
@@ -1804,10 +1804,12 @@ function lgEdSync(){const E={...LG_EDDEF,...(S.lgEd||{})};for(const[id,k]of[['lg
 
 let LGKEY='',LGPEND='';
 async function lgFonts(){try{await Promise.all(['600 40px "Cormorant Garamond"','600 40px "Cinzel"','400 40px "Great Vibes"','600 40px "Playfair Display"','500 40px "Montserrat"','400 40px "Montserrat"','700 40px "Fredoka"','800 40px "Baloo 2"','400 40px "Pacifico"','400 40px "Italiana"','700 40px "Comfortaa"'].map(f=>document.fonts.load(f)))}catch(e){}}
-async function lgRender(boxId){const box=$(boxId);if(!box)return;const key=[S.b1,S.b2,S.mono,S.sub,S.cat,S.emblem,S.base,S.acc,LGGRP,EMBV].join('|');if(box.dataset.k===key&&box.childElementCount)return;box.dataset.k=key;await lgFonts();box.textContent='';
- for(const[k,n,mode,grp,multi]of LG_TPL.filter(x=>LGGRP==='todos'||x[3]===LGGRP)){const b=document.createElement('button');b.type='button';b.dataset.t=k;b.className='lgOpt';const cv=document.createElement('canvas');cv.width=220;cv.height=220;const c=cv.getContext('2d');c.fillStyle=S.base;c.fillRect(0,0,220,220);
-  const lg=makeLogo(k,600),tint=document.createElement('canvas');tint.width=lg.width;tint.height=lg.height;const t=tint.getContext('2d');t.drawImage(lg,0,0);if(!multi){t.globalCompositeOperation='source-in';t.fillStyle=S.acc;t.fillRect(0,0,lg.width,lg.height)}
-  const s=Math.min(170/lg.width,170/lg.height);c.drawImage(tint,110-lg.width*s/2,110-lg.height*s/2,lg.width*s,lg.height*s);const sp=document.createElement('span');sp.textContent=n;b.append(cv,sp);
+function lgFree(...cs){for(const x of cs)if(x){x.width=0;x.height=0}}
+function lgThumbDraw(cv,k,multi){try{const c=cv.getContext('2d');c.clearRect(0,0,220,220);c.fillStyle=S.base;c.fillRect(0,0,220,220);
+  const lg=makeLogo(k,360);let src=lg,tint=null;if(!multi){tint=document.createElement('canvas');tint.width=lg.width;tint.height=lg.height;const t=tint.getContext('2d');t.drawImage(lg,0,0);t.globalCompositeOperation='source-in';t.fillStyle=S.acc;t.fillRect(0,0,lg.width,lg.height);src=tint}
+  const s=Math.min(170/lg.width,170/lg.height);c.drawImage(src,110-lg.width*s/2,110-lg.height*s/2,lg.width*s,lg.height*s);lgFree(lg,tint)}catch(e){}}
+async function lgRender(boxId){const box=$(boxId);if(!box)return;const key=[S.b1,S.b2,S.mono,S.sub,S.cat,S.emblem,S.base,S.acc,LGGRP].join('|');if(box.dataset.k===key&&box.childElementCount)return;box.dataset.k=key;await lgFonts();box.textContent='';
+ for(const[k,n,mode,grp,multi]of LG_TPL.filter(x=>LGGRP==='todos'||x[3]===LGGRP)){const b=document.createElement('button');b.type='button';b.dataset.t=k;b.className='lgOpt';const cv=document.createElement('canvas');cv.width=220;cv.height=220;lgThumbDraw(cv,k,multi);const sp=document.createElement('span');sp.textContent=n;b.append(cv,sp);
   b.onclick=()=>{const prev=S.logo?{logo:S.logo,lgTint:S.lgTint,lgMode:S.lgMode,t:LGCUR}:null;if(prev&&LGCUR!==k)LGUNDO=prev;
    LGPEND='';LGCUR=k;const out=makeLogo(k,1600);S.logo=out.toDataURL('image/png');S.iconOverLogo=false;S.lgTint=!multi;S.lgMode=mode;loadLogo(S.logo,()=>{sync();upd(false)});document.querySelectorAll('.lgOpt').forEach(x=>{x.classList.remove('pend');x.setAttribute('aria-pressed',x.dataset.t===k)});lgMsg(`Logo “${n}” aplicado. Ele usa a cor dos detalhes da caixa.`,!!LGUNDO)};
   box.append(b)}}
