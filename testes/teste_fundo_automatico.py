@@ -55,11 +55,13 @@ with sync_playwright() as p:
         A=pg.evaluate("(()=>{document.querySelector('[data-v=\"3d\"]').click();return __HA.b3()})()")
         ok(f'{nm}: 3D igual ao molde',A and A['ok'] and A['n']>=5,f"{A['n']} faces, diferença {A['mm']:.2f} mm")
         pg.evaluate("document.querySelector('[data-v=\"net\"]').click()")
-    # folha do 50 ml: corte real 204,6 x 201,8 mm cabe em A4 deitado; margens internas nao podem empurrar para A3
-    X=pg.evaluate("(()=>{__HA.set({model:'automatico',rl:11.5,rw:5.8,rh:3.6,mInt:true,pT:.4});const X=__HA.xm('automatico'),pg0=X.pages[0],o=pg0.place[0];return{pname:X.pname,PW:pg0.PW,PH:pg0.PH,tight:pg0.tight,cw:o.it.cw,ch:o.it.ch,sz:X.sz,margens:[o.x+o.it.cx0,o.y+o.it.cy0,pg0.PW-(o.x+o.it.cx0+o.it.cw),pg0.PH-(o.y+o.it.cy0+o.it.ch)]}})()")
-    ok('50 ml: folha A4 deitado (nao A3), planificada pelo corte real e margens >= 4 mm',X['pname']=='A4 deitado' and X['PW']==297 and X['PH']==210 and abs(X['cw']-204.6)<.01 and abs(X['ch']-201.832)<.01 and '20,5' in X['sz'] and min(X['margens'])>=4-1e-9,X)
+    # folha do 50 ml: corte real 204,6 x 201,8 mm cabe em A4 paisagem; margens internas nao podem empurrar para A3.
+    # Desde o mecanismo central de impressão, a folha e a posição real saem de resolvePrintLayout (mesma decisão do PDF):
+    # as margens são medidas nas linhas de corte da folha gerada.
+    X=pg.evaluate("(()=>{__HA.set({model:'automatico',rl:11.5,rw:5.8,rh:3.6,mInt:true,pT:.4});const X=__HA.xm('automatico'),pg0=X.pages[0],o=pg0.place[0],V=__HA.print.vec()[0],b=V.box;return{pname:X.pname,PW:V.PW,PH:V.PH,cw:o.it.cw,ch:o.it.ch,sz:X.sz,margens:[b[0],b[1],V.PW-b[2],V.PH-b[3]]}})()")
+    ok('50 ml: folha A4 paisagem (nao A3), planificada pelo corte real e margens >= 4 mm',X['pname']=='A4 paisagem' and X['PW']==297 and X['PH']==210 and abs(X['cw']-204.6)<.01 and abs(X['ch']-201.832)<.01 and '20,5' in X['sz'] and min(X['margens'])>=4-1e-6,X)
     X=pg.evaluate("(()=>{__HA.set({rl:13.5,rw:7,rh:4.2});return __HA.xm('automatico').pname})()")
-    ok('100 ml: continua em A3 deitado (corte maior que o A4)',X=='A3 deitado',X)
+    ok('100 ml: continua em A3 paisagem (corte maior que o A4)',X=='A3 paisagem',X)
     # validação
     v=pg.evaluate("(()=>{__HA.set({model:'automatico',rl:10,rw:5,rh:1.5});return __HA.val()})()")
     ok('Profundidade menor que 2 cm é barrada (o fundo não trava)',any('profundidade' in e for e in v['E']),v['E'][:1])

@@ -93,6 +93,7 @@ TESTS=(
   testes/teste_projetos_backup.py
   testes/teste_auditoria_3d.py
   testes/teste_rotulos_folha_a4.py
+  testes/teste_impressao_central.py
 )
 
 PASS=0
