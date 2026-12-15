@@ -97,6 +97,7 @@ TESTS=(
   testes/teste_topo_inclinado.py
   testes/teste_modelos_presente.py
   testes/teste_memoria_impressao.py
+  testes/teste_berco_modelos.py
 )
 
 PASS=0
