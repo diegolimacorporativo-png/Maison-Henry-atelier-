@@ -62,7 +62,7 @@ with sync_playwright() as p:
     d.value.save_as('/tmp/t19b.pdf');ok('Sem acabamento o PDF continua igual (arte + faca)',int(subprocess.run(['pdfinfo','/tmp/t19b.pdf'],capture_output=True,text=True).stdout.split('Pages:')[1].split()[0])==2)
     # logos
     pg.evaluate("__HA.sg('pers')");pg.wait_for_timeout(2500)
-    ok('Mais de 80 modelos de logo em 14 categorias',pg.locator('#lgc .lgOpt').count()>=80 and pg.locator('#lgc').locator('xpath=..').locator('.lgGrp button').count()==14,pg.locator('#lgc .lgOpt').count())
+    ok('Mais de 80 modelos de logo em 15 categorias',pg.locator('#lgc .lgOpt').count()>=80 and pg.locator('#lgc').locator('xpath=..').locator('.lgGrp button').count()==15,pg.locator('#lgc .lgOpt').count())
     pg.evaluate("document.querySelector('#lgc .lgOpt[data-t=ar_arco_ini]').click()");pg.wait_for_timeout(800);pg.click('#lgEdBtn');pg.wait_for_timeout(800)
     l0=pg.evaluate("__HA.S.logo");pg.select_option('#lgEdF','octagon');pg.wait_for_timeout(700);l1=pg.evaluate("__HA.S.logo")
     ok('Editor de logo muda a moldura',l0!=l1)
