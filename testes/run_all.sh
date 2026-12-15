@@ -98,6 +98,7 @@ TESTS=(
   testes/teste_modelos_presente.py
   testes/teste_memoria_impressao.py
   testes/teste_berco_modelos.py
+  testes/teste_biblioteca_previa.py
 )
 
 PASS=0

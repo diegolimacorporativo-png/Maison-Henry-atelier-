@@ -3363,6 +3363,7 @@ function libRenderOne3DPreview(p,canvas){
   drawSizes();geom();sync();if(S.bgStyle==='marmore')loadTex();else colorize();prepLogo();
   VIEW='3d';build3d0();
   if(!R3||!R3.r||!R3.mesh)throw new Error('Motor 3D indisponível');
+  if(R3.rig)R3.rig.visible=false;R3.mesh.visible=true;// a montagem animada do editor não entra na foto do cartão
   const r=R3.r,size=900;r.setPixelRatio(2.5);r.setSize(size,size,false);R3.cam.aspect=1;R3.cam.updateProjectionMatrix();
   R3.grp.rotation.y=1.05;
   const bounds=new THREE.Box3().setFromObject(R3.mesh),center=bounds.getCenter(new THREE.Vector3()),dims=bounds.getSize(new THREE.Vector3());
@@ -3379,7 +3380,7 @@ function libRenderOne3DPreview(p,canvas){
   R3.cam.position.set(center.x+dist*.62,center.y+dist*.34,center.z+dist*.78);R3.cam.lookAt(center);R3.cam.updateMatrixWorld(true);
   r.render(R3.sc,R3.cam);
   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(r.domElement,0,0,canvas.width,canvas.height);
-  canvas.dataset.done='1';canvas.dataset.previewError='';canvas.style.display='';
+  canvas.dataset.done='1';canvas.dataset.previewError='';canvas.style.display='';{const fb=canvas.parentElement&&canvas.parentElement.querySelector('.libFallback');if(fb)fb.style.display='none'}// a foto de reserva só aparece se o 3D falhar
  }catch(e){canvas.dataset.previewError='1';canvas.dataset.done='1';canvas.style.display='none'}
  finally{
   const restored=JSON.parse(before);for(const k of Object.keys(S))if(!(k in restored))delete S[k];Object.assign(S,restored);GEO=oldG;logoImg=oldLogo;
