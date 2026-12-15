@@ -2376,7 +2376,9 @@ function insAxes(){const M=S.model;
  if(M==='cartucho')return{iw:(typeof GEO!=='undefined'&&GEO?GEO.W:S.dw*10)-1.5,id:(typeof GEO!=='undefined'&&GEO?GEO.D:S.dd*10)-1.5,hi:S.dh*10-(S.mInt?0:(+S.pT||.4)),gw:'dw',gd:'dd',gh:'dh'};
  if(M==='rigida'){const Rg=rigGeom();return{iw:Rg.L-2*Rg.t-1.5,id:Rg.W-2*Rg.t-1.5,hi:Rg.H-Rg.t,gw:'rl',gd:'rw',gh:'rh'}}
  if(M==='maleta')return{iw:S.rw*10-4*Math.max(.3,+S.pT||.4)-1.5,id:S.rh*10-2*Math.max(.3,+S.pT||.4)-1.5,hi:S.rl*10,gw:'rw',gd:'rh',gh:'rl'};
+ if(M==='auto_inclinada'){const H=S.rl*10,D=S.rh*10;return{iw:S.rw*10+KPmm()-1.5,id:D+KPmm()-1.5,hi:H-Math.min(D*.6,H*.45),gw:'rw',gd:'rh',gh:'rl'}}// a frente é a parte mais baixa da tampa em rampa
  if(AUTOS.includes(M))return{iw:S.rw*10+KPmm()-1.5,id:S.rh*10+KPmm()-1.5,hi:S.rl*10,gw:'rw',gd:'rh',gh:'rl'};
+ if(M==='buque_cone'){const b=Math.min(S.rh,S.rw*.9)*10;return{iw:b-1.5,id:b-1.5,hi:S.rl*10,gw:'rh',gd:'rh',gh:'rl'}}// berço no fundo quadrado do cone
  if(M==='hexagonal'||M==='petala'){const N=(M==='hexagonal'?[3,4,5,6,8]:[4,5,6,8]).includes(+S.sides)?+S.sides:6,insc=S.rw*10*Math.cos(Math.PI/N);return{iw:insc-1.5,id:insc-1.5,hi:S.rl*10,gw:'rw',gd:'rw',gh:'rl',poly:N,insc}}
  if(M==='cilindrica')return{iw:S.cd*10-1.5,id:S.cd*10-1.5,hi:S.ch*10,gw:'cd',gd:'cd',gh:'ch'};
  return{iw:S.rl*10-1.5,id:S.rw*10-1.5,hi:S.rh*10,gw:'rl',gd:'rw',gh:'rh'}}
