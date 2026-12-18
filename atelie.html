@@ -1376,7 +1376,7 @@ async function import3d(file){const ext=(file.name.split('.').pop()||'').toLower
 // ---------- Modelos extras: luva, gaveta, travesseiro ----------
 
 const sagPts=(x0,y0,x1,y1,sag,n=28)=>{const P=[];for(let i=0;i<=n;i++){const t=i/n;P.push([x0+(x1-x0)*t,y0+(y1-y0)*t+sag*Math.sin(Math.PI*t)])}return P};
-function sideTxt(c,cx,cy,len,th,rot){if(th<9||len<25)return;const bt=(S.b1+'  '+S.b2).trim().toUpperCase();if(!bt)return;const acc=metal(c,len,th,cx-len/2,cy-th/2);c.save();c.translate(cx,cy);c.rotate(rot);const s=fit(c,bt,Math.min(11*PT,th*.38),600,.9,len*.75);spaced(c,bt,0,s*.33,s,600,.9,acc);c.restore()}
+function sideTxt(c,cx,cy,len,th,rot){if(maTxtOff())return;if(th<9||len<25)return;const bt=(S.b1+'  '+S.b2).trim().toUpperCase();if(!bt)return;const acc=metal(c,len,th,cx-len/2,cy-th/2);c.save();c.translate(cx,cy);c.rotate(rot);const s=fit(c,bt,Math.min(11*PT,th*.38),600,.9,len*.75);spaced(c,bt,0,s*.33,s,600,.9,acc);c.restore()}
 function faceArt(c,x,y,w,h,land,back){c.save();c.translate(x,y);
  if(land){c.translate(0,h);c.rotate(-Math.PI/2);const a=h,b=w,pw=Math.min(a,b*1.25),sk=!MA_SKIP&&maFit(c,back?'Back':'Front',0,0,a,b)?1:0;MA_SKIP+=sk;c.translate((a-pw)/2,0);try{back?backPanel(c,pw,b):frontPanel(c,pw,b,true)}finally{MA_SKIP-=sk}}
  else back?backPanel(c,w,h):frontPanel(c,w,h);c.restore()}
@@ -2286,7 +2286,7 @@ function draw0(c,lines){
   const acc=metal(c,x1-x0,y1-y0,x0,y0);const s=fit(c,t,14*PT*kd,600,1.05*kd,(x1-x0)*.62),tw=spaced(c,t,cx,cy+s*.33,s,600,1.05*kd,acc),lc=mix(S.acc,S.base,.25);
   line(c,cx-tw/2-11*kd,cx-tw/2-3*kd,cy,lc,.22);line(c,cx+tw/2+3*kd,cx+tw/2+11*kd,cy,lc,.22)}
  [w,h]=upright(c,GEO.P.top);lidSmall(c,w,h);c.restore();
- [w,h]=upright(c,GEO.P.bottom);{const k=Math.min(w/54,h/28),acc=metal(c,w,h),bt=(S.b1+' '+S.b2).trim().toUpperCase();spaced(c,bt,w/2,h/2,fit(c,bt,8*PT*k,600,.5*k,w-8*k),600,.5*k,acc);spaced(c,S.vol,w/2,h/2+4.5*k,8*PT*k,500,.35*k,ACCL())}c.restore();
+ [w,h]=upright(c,GEO.P.bottom);if(!maTxtOff()){const k=Math.min(w/54,h/28),acc=metal(c,w,h),bt=(S.b1+' '+S.b2).trim().toUpperCase();spaced(c,bt,w/2,h/2,fit(c,bt,8*PT*k,600,.5*k,w-8*k),600,.5*k,acc);spaced(c,S.vol,w/2,h/2+4.5*k,8*PT*k,500,.35*k,ACCL())}c.restore();
  if(GEO.win){c.save();c.beginPath();GEO.win.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](x,y));c.closePath();if(R3D&&!MASK){const[x0,y0]=GEO.win[0];const gr=c.createRadialGradient(GEO.P.front[0]+GEO.H*S.winY/100,(GEO.P.front[1]+GEO.P.front[3])/2,2,GEO.P.front[0]+GEO.H*S.winY/100,(GEO.P.front[1]+GEO.P.front[3])/2,Math.max(.01,GEO.W));gr.addColorStop(0,'#3a3530');gr.addColorStop(1,'#0c0b0a');c.fillStyle=gr}else c.fillStyle=MASK?'#000':'#ffffff';c.fill();c.strokeStyle=MASK?'#000':mix(S.acc,S.base,.2);c.lineWidth=.5;if(!MASK&&!R3D)c.stroke();c.restore()}
  if(lines){strokeLines(c,GEO.cut,GEO.fold,true);c.fillStyle='rgba(224,80,80,.12)';GEO.pieces.forEach((p,i)=>{if(GEO.types[i]!=='cola')return;c.beginPath();p.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()})}}
 // ---------- arte da caixa inteira ----------

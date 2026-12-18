@@ -103,7 +103,7 @@ with sync_playwright() as p:
         mp=pg.evaluate("__HA.print.maInfo().mp");inf=pg.text_content('#maPlanInf')
         ok(f'Planificação no tamanho do molde ({nm}): encaixa sem diferença e chega até o corte',abs(mp['m']-1)<.01 and mp['cut'] and 'bate' in inf,(mp,inf[:80]))
         P=pg.evaluate("__HA.print.maPanels()");allp=[q for n in ['lat1','front','lat2','back','top','bottom'] for q in P[n]['pts']]
-        ok(f'Planificação ({nm}): a arte cobre todas as faces do molde',sum(near(q,(200,40,140),25) for q in allp)/len(allp)>.97)
+        ok(f'Planificação ({nm}): a arte cobre todas as faces do molde, sem texto do site por cima',sum(near(q,(200,40,140),25) for q in allp)/len(allp)==1)
     ok('Planificação com sangria: cobre a sangria',mp['bleed'],(mp,pg.evaluate('__HA.BL()')))
     r0=pg.evaluate("__HA.print.maInfo().mp.R");pg.click('#maPlanRot');pg.wait_for_timeout(300)
     ok('Girar 90° gira a arte',pg.evaluate("__HA.print.maInfo().mp.R")==(r0+90)%360)
