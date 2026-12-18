@@ -100,6 +100,7 @@ TESTS=(
   testes/teste_berco_modelos.py
   testes/teste_biblioteca_previa.py
   testes/teste_difusor_spray.py
+  testes/teste_minha_arte.py
 )
 
 PASS=0
