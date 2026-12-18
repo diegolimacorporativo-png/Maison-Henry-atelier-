@@ -395,7 +395,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    <p class="sub" style="margin-bottom:10px">Use uma foto ou uma arte sua, do celular ou do computador. Ela entra no molde, na caixa montada em 3D e no PDF de impressão. As fotos ficam guardadas só neste aparelho.</p>
    <div id="maSlots"></div>
    <div id="maPlanBox" style="border-top:1px solid rgba(127,127,127,.25);padding:10px 0"><h3 style="margin:0 0 2px;font-size:15px">Planificação pronta</h3><p class="sub" style="margin:0 0 8px">Já tem a caixa inteira desenhada (aberta, com abas), feita no Canva, numa IA ou pela gráfica? Envie a imagem ou o PDF: o site encaixa no molde sem esticar e avisa se as medidas não batem.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sec" style="cursor:pointer;display:inline-flex;align-items:center">Escolher arte<input type="file" id="maPlanF" accept="image/*,application/pdf" hidden></label><button type="button" class="btn sec" id="maPlanRm" hidden>Remover</button></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sec" id="maTpl">Baixar molde em branco para desenhar</button><label class="btn sec" style="cursor:pointer;display:inline-flex;align-items:center">Escolher arte<input type="file" id="maPlanF" accept="image/*,application/pdf" hidden></label><button type="button" class="btn sec" id="maPlanRm" hidden>Remover</button></div>
     <div id="maPlanAdj" hidden style="margin-top:8px"><label for="maPlanS">Tamanho</label><input type="range" id="maPlanS" min="50" max="150" step="0.5" style="width:100%"><label for="maPlanX">Mover para os lados (mm)</label><input type="range" id="maPlanX" min="-40" max="40" step="0.5" style="width:100%"><label for="maPlanY">Mover para cima/baixo (mm)</label><input type="range" id="maPlanY" min="-40" max="40" step="0.5" style="width:100%">
      <label class="tg" style="margin-top:6px"><input type="checkbox" id="maPlanSg"> A arte já tem sangria (3 mm além da linha de corte)</label><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sec" id="maPlanRot">Girar 90°</button><button type="button" class="btn sec" id="maPlanFit">Encaixar de novo</button></div></div>
     <p class="sub" id="maPlanInf" style="margin:6px 0 0"></p></div>
@@ -1377,7 +1377,7 @@ async function import3d(file){const ext=(file.name.split('.').pop()||'').toLower
 
 const sagPts=(x0,y0,x1,y1,sag,n=28)=>{const P=[];for(let i=0;i<=n;i++){const t=i/n;P.push([x0+(x1-x0)*t,y0+(y1-y0)*t+sag*Math.sin(Math.PI*t)])}return P};
 function sideTxt(c,cx,cy,len,th,rot){if(maTxtOff())return;if(th<9||len<25)return;const bt=(S.b1+'  '+S.b2).trim().toUpperCase();if(!bt)return;const acc=metal(c,len,th,cx-len/2,cy-th/2);c.save();c.translate(cx,cy);c.rotate(rot);const s=fit(c,bt,Math.min(11*PT,th*.38),600,.9,len*.75);spaced(c,bt,0,s*.33,s,600,.9,acc);c.restore()}
-function faceArt(c,x,y,w,h,land,back){c.save();c.translate(x,y);
+function faceArt(c,x,y,w,h,land,back){if(MA_TPL){maTplLabel(c,x,y,w,h,back?'VERSO':'FRENTE',land?-Math.PI/2:0);return}c.save();c.translate(x,y);
  if(land){c.translate(0,h);c.rotate(-Math.PI/2);const a=h,b=w,pw=Math.min(a,b*1.25),sk=!MA_SKIP&&maFit(c,back?'Back':'Front',0,0,a,b)?1:0;MA_SKIP+=sk;c.translate((a-pw)/2,0);try{back?backPanel(c,pw,b):frontPanel(c,pw,b,true)}finally{MA_SKIP-=sk}}
  else back?backPanel(c,w,h):frontPanel(c,w,h);c.restore()}
 // tubo aberto: [lateral H][topo W][lateral H][fundo W][cola]
@@ -2098,12 +2098,12 @@ var maPut=(id,b)=>maTx('readwrite',s=>s.put(b,id)),maGet=id=>maTx('readonly',s=>
 function maImg(blob){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
 var maOk=id=>typeof id==='string'&&/^ma[a-z0-9]{4,30}$/.test(id);
 function maAny(){return MA_ALL.some(k=>MAI[S['ma'+k]])}
-function maTxtOff(){return S.maTxt===false&&maAny()}
+function maTxtOff(){return MA_TPL||S.maTxt===false&&maAny()}
 function maRefresh(){try{upd(false);if(typeof is3V==='function'&&is3V(VIEW))build3dSoon()}catch(e){}try{maUI()}catch(e){}}
 function maEnsure(){for(const k of MA_ALL){const id=S['ma'+k];if(!id||MAI[id]||MA_PEND[id]||MA_MISS[id])continue;if(!maOk(id)){S['ma'+k]='';continue}MA_PEND[id]=1;
   maGet(id).then(b=>b?maImg(b):null).then(im=>{if(im){MAI[id]=im;maRefresh()}else{MA_MISS[id]=1;maUI()}}).catch(()=>{MA_MISS[id]=1;maUI()}).finally(()=>{delete MA_PEND[id]})}}
 /* desenha a foto do espaço `slot` cobrindo o retângulo (x,y,w,h); ang gira a foto para ficar de pé na caixa montada */
-function maFit(c,slot,x,y,w,h,ang){const im=MAI[S['ma'+slot]];if(!im||MASK||!(w>0&&h>0))return false;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!ih)return false;
+function maFit(c,slot,x,y,w,h,ang){const im=MAI[S['ma'+slot]];if(!im||MASK||MA_TPL||!(w>0&&h>0))return false;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!ih)return false;
  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();let W=w,H=h;c.translate(x+w/2,y+h/2);if(ang){c.rotate(ang);if(Math.abs(Math.sin(ang))>.5)[W,H]=[h,w]}
  const z=Math.max(1,(+S['ma'+slot+'Z']||100)/100),s=Math.max(W/iw,H/ih)*z,dw=iw*s,dh=ih*s,ox=(+S['ma'+slot+'X']||0)/100*(dw-W)/2,oy=(+S['ma'+slot+'Y']||0)/100*(dh-H)/2;
  c.drawImage(im,-dw/2-ox,-dh/2-oy,dw,dh);c.restore();MADPI[slot]=Math.round(25.4/s);return true}
@@ -2126,6 +2126,7 @@ function maBuild(){const box=$('maSlots');if(!box||box.dataset.ok)return;box.dat
   if(b.dataset.a==='rm'){S['ma'+k]='';delete MADPI[k];sync();upd(false);build3dSoon();maMsg(MA_LB[k][0]+': foto removida da caixa.')}
   if(b.dataset.a==='rs'){Object.assign(S,{['ma'+k+'Z']:100,['ma'+k+'X']:0,['ma'+k+'Y']:0});sync();upd(false);build3dSoon()}});
  $('maTxt').addEventListener('change',e=>{S.maTxt=e.target.checked;upd(false);build3dSoon()});
+ $('maTpl').addEventListener('click',()=>{maTemplate().catch(e=>{console.error(e);maMsg('Não consegui gerar o molde em branco.')})});
  $('maPlanF').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)maLoadFile(f,'Plan')});
  for(const q of['S','X','Y'])$('maPlan'+q).addEventListener('input',e=>{S['maPlan'+q]=+e.target.value;upd(false);build3dSoon();maTick()});
  $('maPlanRm').addEventListener('click',()=>{S.maPlan='';MAPLAN=null;S.maTxt=true;sync();upd(false);build3dSoon();maMsg('Planificação removida. Os textos do site voltaram.')});
@@ -2155,7 +2156,7 @@ function maPrune(keep){maKeys().then(K=>{if(K.length<=12)return;const used=new S
  K.filter(k=>!used.has(k)).sort().slice(0,K.length-12).forEach(k=>maDel(k).catch(()=>{}))}).catch(()=>{})}
 function maUI(){if(!$('maSlots'))return;maBuild();{const id=S.maPlan,im=MAI[id],P=MAPLAN;$('maPlanRm').hidden=!id;$('maPlanAdj').hidden=!im;for(const q of['S','X','Y'])if(document.activeElement!==$('maPlan'+q))$('maPlan'+q).value=S['maPlan'+q];$('maPlanSg').checked=P&&P.wB!==undefined?!!P.wB:+S.maPlanSg===1;
   let t='';if(id&&MA_MISS[id])t='Essa arte não está mais neste aparelho. Escolha de novo.';else if(id&&!im)t='Carregando a arte…';else if(im&&P&&P.multi)t='Este modelo tem mais de uma peça (por exemplo base e tampa), então a planificação pronta não entra nele. Use uma caixa de peça única, como Cartucho ou Fundo automático.';
-  else if(im&&P&&P.m){const d=Math.round(Math.abs(P.m-1)*100);t=(d>4?`Atenção: a proporção da sua arte é diferente da deste molde (cerca de ${d}%). A arte não foi esticada, então algumas dobras não vão bater; ajuste as medidas da caixa ou alinhe pelo tamanho e posição o que mais importa (a frente). `:'A proporção da arte bate com o molde. ')+(!P.cut?'A arte não chega até a linha de corte em alguma borda: aumente o tamanho. ':!P.bleed?'A arte não cobre a sangria: pode aparecer um fio da cor lisa no corte. ':'')+(P.dpi>=200?`Qualidade de impressão: ótima (cerca de ${P.dpi} dpi).`:P.dpi>=130?`Qualidade de impressão: boa (cerca de ${P.dpi} dpi).`:`Qualidade de impressão: baixa (cerca de ${P.dpi} dpi), pode sair borrada.`)+' Confira no Molde se as dobras tracejadas caem nas dobras da sua arte.'}
+  else if(im&&P&&P.m){const d=Math.round(Math.abs(P.m-1)*100);t=(P.tpl?'Arte no tamanho do molde em branco: encaixe exato, com sangria. ':'')+(d>4?`Atenção: a proporção da sua arte é diferente da deste molde (cerca de ${d}%). A arte não foi esticada, então algumas dobras não vão bater; ajuste as medidas da caixa ou alinhe pelo tamanho e posição o que mais importa (a frente). `:'A proporção da arte bate com o molde. ')+(!P.cut?'A arte não chega até a linha de corte em alguma borda: aumente o tamanho. ':!P.bleed?'A arte não cobre a sangria: pode aparecer um fio da cor lisa no corte. ':'')+(P.dpi>=200?`Qualidade de impressão: ótima (cerca de ${P.dpi} dpi).`:P.dpi>=130?`Qualidade de impressão: boa (cerca de ${P.dpi} dpi).`:`Qualidade de impressão: baixa (cerca de ${P.dpi} dpi), pode sair borrada.`)+' Confira no Molde se as dobras tracejadas caem nas dobras da sua arte.'}
   else if(im)t='Arte carregada. Abra o Molde para ver o encaixe.';$('maPlanInf').textContent=t}$('maTxt').checked=S.maTxt!==false;$('maFlaps').value=S.maFlaps||'cor';$('maFlapsBox').hidden=!MAI[S.maAll];$('maCor').hidden=!maAny();
  for(const el of $('maSlots').querySelectorAll('.maSlot')){const k=el.dataset.s,id=S['ma'+k],im=MAI[id],q=s=>el.querySelector(`[data-a="${s}"]`);q('rm').hidden=!id;q('adj').hidden=!im;
   for(const r of el.querySelectorAll('input[type=range]'))if(document.activeElement!==r)r.value=S['ma'+k+r.dataset.k];
@@ -2165,17 +2166,31 @@ var MA_T=0;function maTick(){clearTimeout(MA_T);MA_T=setTimeout(()=>{try{maUI()}
 /* ---------- Planificação pronta: arte da caixa inteira feita fora (Canva, IA, gráfica), encaixada no molde sem esticar ---------- */
 var MA_AFN=0,MA_COUNTING=0,MAPB={},MAPLAN=null;
 function maPlanBox(id){if(MAPB[id])return MAPB[id];const im=MAI[id];if(!im)return null;const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(1,500/Math.max(iw,ih)),w=Math.max(4,Math.round(iw*k)),h=Math.max(4,Math.round(ih*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0,w,h);let d;try{d=c.getImageData(0,0,w,h).data}catch(e){cv.width=cv.height=0;return null}cv.width=cv.height=0;
- const P=(x,y)=>(y*w+x)*4,uni=(get,n)=>{const o=get(0);let r=0;for(let i=0;i<n;i++){const q=get(i);if(Math.abs(d[q]-d[o])+Math.abs(d[q+1]-d[o+1])+Math.abs(d[q+2]-d[o+2])>36)r++}return r<=Math.max(1,n*.004)};
+ const P=(x,y)=>(y*w+x)*4,uni=(get,n)=>{const o=get(0),lv=(d[o]+d[o+1]+d[o+2])/3;if(lv>40&&lv<225)return false;let r=0;for(let i=0;i<n;i++){const q=get(i);if(Math.abs(d[q]-d[o])+Math.abs(d[q+1]-d[o+1])+Math.abs(d[q+2]-d[o+2])>36)r++}return r<=Math.max(1,n*.004)};
  let x0=0,y0=0,x1=w-1,y1=h-1;while(y0<y1&&uni(i=>P(x0+i,y0),x1-x0+1))y0++;while(y1>y0&&uni(i=>P(x0+i,y1),x1-x0+1))y1--;while(x0<x1&&uni(i=>P(x0,y0+i),y1-y0+1))x0++;while(x1>x0&&uni(i=>P(x1,y0+i),y1-y0+1))x1--;
  if(x1-x0<8||y1-y0<8){x0=0;y0=0;x1=w-1;y1=h-1}return MAPB[id]={bx:x0/k,by:y0/k,bw:(x1-x0+1)/k,bh:(y1-y0+1)/k}}
-function maPlan(c,base,rot){if(MA_COUNTING||MASK)return;const id=S.maPlan,im=MAI[id];if(!im)return;if(maPieceCount()!==1){MAPLAN={multi:1};return}const B=maPlanBox(id);if(!B)return;
+function maPlan(c,base,rot){if(MA_COUNTING||MASK||MA_TPL)return;const id=S.maPlan,im=MAI[id];if(!im)return;if(maPieceCount()!==1){MAPLAN={multi:1};return}let B=maPlanBox(id);if(!B)return;
  const xs=base.flat().map(v=>v[0]),ys=base.flat().map(v=>v[1]),X0=Math.min(...xs),X1=Math.max(...xs),Y0=Math.min(...ys),Y1=Math.max(...ys),dw=X1-X0,dh=Y1-Y0;if(!(dw>1&&dh>1))return;
  let R=+S.maPlanR;const sw=r=>Math.abs(Math.sin(r))>.5;
  if(!(R>=0))R=rot?Math.round((((rot*180/Math.PI)%360)+360)%360/90)*90%360:0;
- const A=R*Math.PI/180,bw=sw(A)?B.bh:B.bw,bh=sw(A)?B.bw:B.bh,g2=2*BL(),mA=(dw/bw)/(dh/bh),mB=((dw+g2)/bw)/((dh+g2)/bh),wB=+S.maPlanSg>=0?+S.maPlanSg===1:Math.abs(Math.log(mB))<Math.abs(Math.log(mA))-.005,s0=wB?Math.sqrt(((dw+g2)/bw)*((dh+g2)/bh)):Math.sqrt((dw/bw)*(dh/bh)),s=s0*Math.max(.3,(+S.maPlanS||100)/100),cx=(X0+X1)/2+(+S.maPlanX||0),cy=(Y0+Y1)/2+(+S.maPlanY||0);
+ const iw0=im.naturalWidth,ih0=im.naturalHeight,g2=2*BL(),tpl=+S.maPlanSg!==0&&Math.abs(Math.log(((dw+g2)/(sw(R*Math.PI/180)?ih0:iw0))/((dh+g2)/(sw(R*Math.PI/180)?iw0:ih0))))<.006;if(tpl)B={bx:0,by:0,bw:iw0,bh:ih0};
+ const A=R*Math.PI/180,bw=sw(A)?B.bh:B.bw,bh=sw(A)?B.bw:B.bh,mA=(dw/bw)/(dh/bh),mB=((dw+g2)/bw)/((dh+g2)/bh),wB=tpl||(+S.maPlanSg>=0?+S.maPlanSg===1:Math.abs(Math.log(mB))<Math.abs(Math.log(mA))-.005),s0=wB?Math.sqrt(((dw+g2)/bw)*((dh+g2)/bh)):Math.sqrt((dw/bw)*(dh/bh)),s=s0*Math.max(.3,(+S.maPlanS||100)/100),cx=(X0+X1)/2+(+S.maPlanX||0),cy=(Y0+Y1)/2+(+S.maPlanY||0);
  c.save();c.translate(cx,cy);c.rotate(A);c.drawImage(im,-(B.bx+B.bw/2)*s,-(B.by+B.bh/2)*s,im.naturalWidth*s,im.naturalHeight*s);c.restore();
  const hw=bw*s/2,hh=bh*s/2,BLm=BL(),cov=g=>cx-hw<=X0-g+.3&&cx+hw>=X1+g-.3&&cy-hh<=Y0-g+.3&&cy+hh>=Y1+g-.3;
- MAPLAN={wB,m:wB?mB:mA,dpi:Math.round(25.4/s),cut:cov(0),bleed:cov(BLm),R,dw,dh}}
+ MAPLAN={tpl,wB,m:wB?mB:mA,dpi:Math.round(25.4/s),cut:cov(0),bleed:cov(BLm),R,dw,dh}}
+/* ---------- Molde em branco para desenhar fora (Canva etc.): PNG de pé, no tamanho exato do molde + sangria, que volta encaixando sem diferença ---------- */
+var MA_TPL=0,MA_TPLREC=null;
+function maTplLabel(c,x,y,w,h,t,ang){if(!(w>8&&h>8))return;c.save();c.translate(x+w/2,y+h/2);if(ang)c.rotate(ang);const W=ang&&Math.abs(Math.sin(ang))>.5?h:w,fs=Math.max(2.2,Math.min(W*.13,9));c.font=`600 ${fs}px Inter, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#b9b9b9';c.fillText(t,0,0,W*.9);c.restore()}
+async function maTemplate(){if(maPieceCount()!==1){maMsg('O molde em branco só sai para caixas de uma peça (como Cartucho ou Fundo automático).');return}
+ const render=(c,lines)=>{if(S.model==='cartucho')draw(c,lines);else{const G=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom();for(const p of G.pages){drawPageP(c,p,lines);if(MA_TPLREC)break}}};
+ const pass=(k,ox,oy,w,h)=>{const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w));cv.height=Math.max(1,Math.round(h));const c=cv.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,cv.width,cv.height);c.setTransform(k,0,0,k,-ox*k,-oy*k);MA_TPL=1;MA_TPLREC=null;try{render(c,true)}finally{MA_TPL=0}return cv};
+ const t0=pass(.5,0,0,8,8);t0.width=t0.height=0;const r=MA_TPLREC;if(!r){maMsg('Não consegui montar o molde em branco deste modelo.');return}
+ const B=BL(),x0=r.x0-B,y0=r.y0-B,W=r.x1-r.x0+2*B,H=r.y1-r.y0+2*B,k=Math.min(300/25.4,Math.sqrt(30e6/(W*H)));
+ const cv=pass(k,x0,y0,W*k,H*k),sw=Math.abs(Math.sin(r.rot||0))>.5,out=document.createElement('canvas');out.width=sw?cv.height:cv.width;out.height=sw?cv.width:cv.height;
+ const o=out.getContext('2d');o.translate(out.width/2,out.height/2);o.rotate(-(r.rot||0));o.drawImage(cv,-cv.width/2,-cv.height/2);cv.width=cv.height=0;
+ const mmW=sw?H:W,mmH=sw?W:H,f=v=>String(Math.round(v*10)/10).replace('.',','),blob=await new Promise(ok=>out.toBlob(ok,'image/png'));out.width=out.height=0;if(!blob){maMsg('Sem memória para gerar o molde em branco. Feche outras abas e tente de novo.');return}
+ const nm=`Molde em branco ${f(mmW)} x ${f(mmH)} mm.png`;try{await saveOut(dl,{filename:nm,data:blob})}catch(e){maMsg(e&&e.code==='declined'?'Cancelado.':'Não consegui baixar o molde em branco.');return}
+ maMsg(`Molde em branco baixado: ${f(mmW)} × ${f(mmH)} mm, já com 3 mm de sangria em volta. No Canva, crie um design com tamanho personalizado de ${f(mmW)} × ${f(mmH)} mm, coloque esse PNG ocupando o design inteiro, desenhe por cima (a arte deve ir até a linha azul; nome de face de cabeça para baixo quer dizer que ali a arte vai de cabeça para baixo, porque a aba dobra), apague ou esconda o molde e exporte em PNG ou PDF. Depois envie aqui em “Escolher arte”: ela encaixa sem diferença.`)}
 function paintBg(c,[x0,y0,x1,y1],focus,base,cv){const w=x1-x0,h=y1-y0,k=S.vi/100,st2=base===S.base2&&S.bgStyle2&&S.bgStyle2!=='igual'?S.bgStyle2:S.bgStyle;
  if(!MASK&&MATTEX[st2]){paintMatTex(c,[x0,y0,x1,y1],base,st2);return}
  if(!MASK&&st2==='liso'&&st2!==S.bgStyle){c.fillStyle=base;c.fillRect(x0,y0,w,h);return}
@@ -2197,7 +2212,7 @@ var LNS=null;
 function BL(){const v=+S.bleedMM;return isFinite(v)?Math.max(0,Math.min(5,v)):3}
 function growP(p,o){if(!o)return p;let q=offsetConvex(p,o);if(Math.abs(ar(q))<Math.abs(ar(p))===o>0)q=offsetConvex(p,-o);if(ar(q)<0)q.reverse();return q}
 
-function artFill(c,polys0,bounds0,focus,rot,tuck){if(CAPT)CAPT.push(...polys0.map(p=>p._src||p));const B=BL(),bleedOn=LNS===false||S.bleedHome||VMODE,base=polys0.map(p=>p._src||p),polys=polys0.map((p,i)=>p._src||bleedOn?growP(base[i],B):p),ex=Math.max(0,B-3),bounds=[bounds0[0]-ex,bounds0[1]-ex,bounds0[2]+ex,bounds0[3]+ex];
+function artFill(c,polys0,bounds0,focus,rot,tuck){if(MA_TPL){MA_AFN++;const b0=polys0.map(p=>p._src||p),m=c.getTransform(),k=Math.hypot(m.a,m.b)||1,P=b0.flat().map(([x,y])=>[(m.a*x+m.c*y+m.e)/k,(m.b*x+m.d*y+m.f)/k]);if(!MA_TPLREC&&!MA_COUNTING&&P.length){const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);MA_TPLREC={x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys),rot:rot||0}}c.save();c.strokeStyle='#00aeef';c.lineWidth=.25;c.setLineDash([1.2,.8]);c.beginPath();for(const q of b0.map(p=>growP(p,BL()))){q.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}c.stroke();c.setLineDash([]);c.fillStyle='#ffffff';c.beginPath();for(const q of b0){q.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}c.fill('nonzero');c.restore();return}if(CAPT)CAPT.push(...polys0.map(p=>p._src||p));const B=BL(),bleedOn=LNS===false||S.bleedHome||VMODE,base=polys0.map(p=>p._src||p),polys=polys0.map((p,i)=>p._src||bleedOn?growP(base[i],B):p),ex=Math.max(0,B-3),bounds=[bounds0[0]-ex,bounds0[1]-ex,bounds0[2]+ex,bounds0[3]+ex];
  if(VMODE){VDIE++;c.save();c.lineWidth=.1;if(S.vBleed&&B>0){c.strokeStyle='#00aeef';c.setLineDash([1,1]);c.beginPath();for(const pl of base.map(q=>growP(q,B))){pl.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}c.stroke()}
   if(S.vSafe&&S.model!=='cartucho'){c.strokeStyle='#00a651';c.setLineDash([.6,.6]);c.beginPath();for(const q of base){if(!isConvexP(q))continue;const xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);if(Math.max(...xs)-Math.min(...xs)<10||Math.max(...ys)-Math.min(...ys)<10)continue;const sf=growP(q,-3);sf.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}c.stroke()}c.restore();VDIE--}
  const[x0,y0,x1,y1]=bounds;c.save();clipPolys(c,polys);
@@ -2277,7 +2292,7 @@ function strokeLines0(c,cut,fold,strong){c.lineWidth=strong?.3:.15;c.setLineDash
 function draw(c,lines){const l0=LNS;LNS=!!lines;try{draw0(c,lines)}finally{LNS=l0}}
 function draw0(c,lines){
  const F=GEO.P.front;PANELS=['top','lat1','front','lat2','back','bottom'].map(k=>[...GEO.P[k],1]);TWO={axis:'x',at:F[0]+GEO.H*S.split/100};artFill(c,lines&&!S.bleedHome?GEO.pieces:GEO.bleed,GEO.bounds,[(F[0]+F[2])/2,(F[1]+F[3])/2],-Math.PI/2,true);
- TWO=null;PANELS=null;if(VMODE){VDIE++;c.save();c.lineWidth=.1;if(S.vSafe){c.strokeStyle='#00a651';c.setLineDash([.6,.6]);c.beginPath();for(const k of['lat1','front','lat2','back','top','bottom']){const[x0,y0,x1,y1]=GEO.P[k];if(x1-x0>6&&y1-y0>6)c.rect(x0+3,y0+3,x1-x0-6,y1-y0-6)}c.stroke()}c.restore();VDIE--}
+ TWO=null;PANELS=null;if(MA_TPL)for(const[n,t]of[['front','FRENTE'],['back','VERSO'],['lat1','LATERAL'],['lat2','LATERAL'],['top','TOPO'],['bottom','FUNDO']]){const[x0,y0,x1,y1]=GEO.P[n];maTplLabel(c,x0,y0,x1-x0,y1-y0,t,-Math.PI/2)}if(VMODE){VDIE++;c.save();c.lineWidth=.1;if(S.vSafe){c.strokeStyle='#00a651';c.setLineDash([.6,.6]);c.beginPath();for(const k of['lat1','front','lat2','back','top','bottom']){const[x0,y0,x1,y1]=GEO.P[k];if(x1-x0>6&&y1-y0>6)c.rect(x0+3,y0+3,x1-x0-6,y1-y0-6)}c.stroke()}c.restore();VDIE--}
  c.strokeStyle=mix(S.acc,S.base,.3);c.lineWidth=.22;
  if(S.pframe&&!maTxtOff())withEl('moldura',()=>{c.strokeStyle=c.strokeStyle;for(const k of['lat1','front','lat2','back','top','bottom']){const[x0,y0,x1,y1]=GEO.P[k];c.strokeRect(x0+2.5,y0+2.5,x1-x0-5,y1-y0-5)}})
  let[w,h]=upright(c,GEO.P.front);frontPanel(c,w,h);c.restore();
