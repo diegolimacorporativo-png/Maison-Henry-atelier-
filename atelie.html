@@ -526,6 +526,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     <label style="margin-top:10px">Orientação</label><div class="chips" id="prOriPick"><button type="button" data-k="paisagem">Paisagem</button><button type="button" data-k="retrato">Retrato</button></div>
    </div>
    <div class="f" style="margin-top:10px;max-width:260px"><label for="prMar">Margem do corte até a borda (mm)</label><input type="number" inputmode="numeric" id="prMar" min="3" max="25" step="1"></div>
+   <div id="prSplitBox" hidden style="margin-top:10px"><label class="tg"><input type="checkbox" id="prSplitA4"> Minha impressora só imprime A4 → dividir em 2 folhas</label><p class="sub" id="prSplitMsg" style="margin:4px 0 0"></p></div>
    <div class="prWrap"><canvas id="prPv" width="320" height="230" aria-label="Pré-visualização da folha"></canvas><div class="prRes" id="prRes" role="status"></div></div>
    <div class="row" id="prRecBox" hidden style="margin-top:8px"><button type="button" class="btn" id="prUseRec">Usar o papel recomendado</button></div>
   </section>
@@ -643,7 +644,7 @@ const PRE=[
  {n:'Árabe · Marrom & bronze',base:'#3a2417',vein:'#6b4a33',acc:'#c08a4e',lab:'#2a190f',ar:1}
 ];
 const TWO_SUG=[{n:'Preto + dourado',base:'#0e0d0c',base2:'#b8923f',acc:'#e6c56f',lab:'#080808'},{n:'Branco + preto',base:'#f4f1ec',base2:'#141312',acc:'#a8833a',lab:'#fbf9f5'},{n:'Nude + marrom',base:'#ead3c9',base2:'#5a3a2c',acc:'#c99a72',lab:'#f5e6df'},{n:'Rosa + vinho',base:'#f1c6cf',base2:'#5b1426',acc:'#d8a66a',lab:'#f7dbe1'},{n:'Azul + areia',base:'#1d3557',base2:'#e4d8c4',acc:'#d9b26a',lab:'#14273f'},{n:'Verde + creme',base:'#1f4a3a',base2:'#efe6d2',acc:'#d8b262',lab:'#163a2d'},{n:'Lilás + roxo',base:'#e2d6f0',base2:'#4b2c74',acc:'#b89cdc',lab:'#efe7f7'},{n:'Kraft + preto',base:'#c39a6b',base2:'#1c1712',acc:'#f2e4cc',lab:'#cfa877'}];
-const DEF={maPlan:'',maPlanSg:-1,maPlanS:100,maPlanX:0,maPlanY:0,maPlanR:-1,maAll:'',maFront:'',maBack:'',maTop:'',maAllZ:100,maAllX:0,maAllY:0,maFrontZ:100,maFrontX:0,maFrontY:0,maBackZ:100,maBackX:0,maBackY:0,maTopZ:100,maTopX:0,maTopY:0,maTxt:true,maFlaps:'cor',prMode:'auto',prPaper:'A4',prOri:'paisagem',prCW:500,prCH:350,prMar:3,cap:{},fx:'nenhum',fxEls:{logo:true,texto:true,moldura:true,icone:true,arte:false},texScale:100,bgStyle2:'igual',sides:6,insN:1,iconOverLogo:false,bleedMM:3,vText:true,insGap:1,insRot:false,labManual:false,see3d:false,vMarks:true,vSafe:true,vBleed:false,mInt:true,pT:.4,lgNoBg:true,pin:true,tsAll:100,tsBrand:100,tsName:100,tsSmall:100,adv:false,f3Mode:'modelo',f3Shape:'redondo',f3PhotoLab:false,labTpl:'padrao',labIcon:'flor',labTag:'Purifica e revigora',labFoot:'100% natural',glass:'transparente',capC:'dourada',liqC:'rosa',liqN:80,labY:45,labCustom:false,labBg:'#3b0d18',labTxt:'#e0bd72',labLine:'#e0bd72',labFontB:'Playfair Display',labFontT:'Josefin Sans',labGrad:true,labMetal:false,labFrame:true,labLogo:true,labBrand:true,labSub:true,labName:true,labType:true,labVol:true,labExtra:'',tagOn:false,tagStyle:'caixa',tagShape:'classica',tagW:5,tagH:9,tagFold:true,tagHole:true,tagBackTxt:'PARA\n________________\nDE\n________________\nCom carinho',botK:'retangular',bH:8.8,bW:4.9,bD:2.3,lvw:100,wzNotesOn:true,wzFam:'',wzTop:'',wzMid:'',wzBot:'',cat:'perfume',sz:0,dh:9.4,dw:5.4,dd:2.8,p:0,...PRE[0],marble:true,vi:65,b1:'Maison',b2:'Henry',mono:'MH',vol:'30 ML',name:'',type:'EAU DE PARFUM',l1:'MAISON  HENRY',l2:'EAU DE PARFUM',crown:true,info:false,lines:true,
+const DEF={maPlan:'',maPlanSg:-1,maPlanS:100,maPlanX:0,maPlanY:0,maPlanR:-1,maAll:'',maFront:'',maBack:'',maTop:'',maAllZ:100,maAllX:0,maAllY:0,maFrontZ:100,maFrontX:0,maFrontY:0,maBackZ:100,maBackX:0,maBackY:0,maTopZ:100,maTopX:0,maTopY:0,maTxt:true,maFlaps:'cor',prMode:'auto',prPaper:'A4',prOri:'paisagem',prCW:500,prCH:350,prMar:3,prSplitA4:false,cap:{},fx:'nenhum',fxEls:{logo:true,texto:true,moldura:true,icone:true,arte:false},texScale:100,bgStyle2:'igual',sides:6,insN:1,iconOverLogo:false,bleedMM:3,vText:true,insGap:1,insRot:false,labManual:false,see3d:false,vMarks:true,vSafe:true,vBleed:false,mInt:true,pT:.4,lgNoBg:true,pin:true,tsAll:100,tsBrand:100,tsName:100,tsSmall:100,adv:false,f3Mode:'modelo',f3Shape:'redondo',f3PhotoLab:false,labTpl:'padrao',labIcon:'flor',labTag:'Purifica e revigora',labFoot:'100% natural',glass:'transparente',capC:'dourada',liqC:'rosa',liqN:80,labY:45,labCustom:false,labBg:'#3b0d18',labTxt:'#e0bd72',labLine:'#e0bd72',labFontB:'Playfair Display',labFontT:'Josefin Sans',labGrad:true,labMetal:false,labFrame:true,labLogo:true,labBrand:true,labSub:true,labName:true,labType:true,labVol:true,labExtra:'',tagOn:false,tagStyle:'caixa',tagShape:'classica',tagW:5,tagH:9,tagFold:true,tagHole:true,tagBackTxt:'PARA\n________________\nDE\n________________\nCom carinho',botK:'retangular',bH:8.8,bW:4.9,bD:2.3,lvw:100,wzNotesOn:true,wzFam:'',wzTop:'',wzMid:'',wzBot:'',cat:'perfume',sz:0,dh:9.4,dw:5.4,dd:2.8,p:0,...PRE[0],marble:true,vi:65,b1:'Maison',b2:'Henry',mono:'MH',vol:'30 ML',name:'',type:'EAU DE PARFUM',l1:'MAISON  HENRY',l2:'EAU DE PARFUM',crown:true,info:false,lines:true,
  logo:'',lgMode:'crown',lgSize:100,lgTint:false,lgTop:true,lgBack:true,tcB:'',tcT:'',bleedHome:true,fontB:'Cormorant Garamond',fontT:'Cormorant Garamond',mstyle:'carrara',bgStyle:'esfumado',two:false,base2:'#b8923f',split:55,splitStyle:'reta',splitLine:true,model:'cartucho',cT:0,cG:0,cF:0,cCorner:'chanfro',cRev:false,cNotch:false,win:'nenhum',winW:50,winH:35,winY:40,cd:6,ch:10.5,clh:3,ctipo:'telescopio',cOpen:true,rl:12,rw:8.5,rh:5,rt:1.5,rlid:40,topTxt:'',sub:'',ruler:false,bd:'nenhum',bdOp:30,bdScale:100,bdN:24,bdColor:'acc',bdCustom:'#ffffff',bdSeed:3,emblem:'coroa',pat:'nenhum',patIcon:'floral',patSize:6,patDens:50,patOp:35,patColor:'acc',patCustom:'#ffffff',patRot:true,patSeed:7,corner:'nenhum',cornerSize:100,frame:'dupla',labOp:93,pframe:true,metal:true,finish:'foil',codes:false,ean:'',qr:'',ins:false,insModel:'plataforma',insShape:'circle',insA:2.0,insB:2.0,insH:2.0,labOn:false,labW:4.0,labH:5.0,labShape:'rect',imp:false,impPaper:'A3',impMode:'auto',impCols:2,impRows:2,impGap:2,tampaOn:false,tampaSaia:4,tampaFolga:2,tampaOpen:0,
  infoTxt:'COMPOSIÇÃO / INGREDIENTES\nFragrância, álcool.\nFABRICADO POR\nMaison Henry · Origem: Brasil\nLote: ________   Val.: ___/___',backPlate:'oval',backPlateColor:'#ffffff',backPlateOpacity:88,freeEls:[]};
 /*HA-CLEAN-START*/
@@ -721,7 +722,7 @@ const PAPERS=[['A4',210,297],['A4 deitado',297,210],['A3',297,420],['A3 deitado'
 // Margem = distância mínima da LINHA DE CORTE até a borda da folha. A sangria (sobra de arte além do corte) pode ocupar a margem e ser aparada na borda.
 const PRINT_PAPERS={A4:[297,210],A3:[420,297]};// medidas em paisagem (largura × altura), em mm
 const PR_GAP=10;// distância entre peças na mesma folha
-var PRPLAN=0,PR_PLAN_C={k:'',v:[]};
+var PRPLAN=0,PRSPLIT=0,PR_PLAN_C={k:'',v:[]};
 function prOpts(){const m=+S.prMar;return{mode:S.prMode==='manual'?'manual':'auto',paper:['A4','A3','custom'].includes(S.prPaper)?S.prPaper:'A4',orient:S.prOri==='retrato'?'retrato':'paisagem',
  custom:[Math.max(100,Math.min(2000,+S.prCW||500)),Math.max(100,Math.min(2000,+S.prCH||350))],margin:Number.isFinite(m)?Math.max(3,Math.min(25,m)):3}}
 function prSheet(paper,orient,custom){let w,h;if(paper==='custom'){w=Math.max(custom[0],custom[1]);h=Math.min(custom[0],custom[1])}else[w,h]=PRINT_PAPERS[paper];return orient==='retrato'?[h,w]:[w,h]}
@@ -775,7 +776,139 @@ function prItemBox(it){const cs=a=>(a||[]).reduce((s,l)=>s+(+l[0]||0)*1.3+(+l[1]
  if(PR_IBOX.size>300)PR_IBOX.clear();PR_IBOX.set(sig,b);return b}
 // resumo da decisão para a interface (mesma função usada no PDF)
 function prSheetsNow(){const key=JSON.stringify(S,(k,v)=>typeof v==='string'&&v.length>200?v.length:v);if(PR_PLAN_C.k===key)return PR_PLAN_C.v;let v=[];
- PRPLAN=1;try{v=pages(false).map(p=>p.layout).filter(L=>L&&!L.fixed)}catch(e){v=[]}finally{PRPLAN=0}PR_PLAN_C={k:key,v};return v}
+ PRPLAN=1;const ks=PRSPLIT;PRSPLIT=1;try{v=pages(false).map(p=>p.layout).filter(L=>L&&!L.fixed)}catch(e){v=[]}finally{PRPLAN=0;PRSPLIT=ks}PR_PLAN_C={k:key,v};return v}
+
+
+// ---------- Molde dividido em 2 folhas A4 (só impressão caseira e folha de prova) ----------
+// Corte numa dobra existente, frente inteira, aba de emenda de 12 mm com a arte que
+// continua da parede vizinha (o desenho integral é recortado por metade, sem redesenhar
+// face nenhuma). PDF de gráfica, SVG e DXF NÃO dividem: saem inteiros em A3 mesmo com a
+// opção ligada (PRSPLIT só é ligado por makePdf, makeProva e pela prévia de impressão).
+const SPLIT_MODELS=['cartucho','automatico','auto_inclinada'],SPLIT_TAB=12;
+let SPLIT_C={k:'',v:null};
+function splitInfo(){const key=JSON.stringify(S,(k,v)=>k==='prSplitA4'?undefined:typeof v==='string'&&v.length>200?v.length:v);
+ if(SPLIT_C.k===key)return SPLIT_C.v;let v=null;try{v=splitPlan()}catch(e){v=null}SPLIT_C={k:key,v};return v}
+function splitPlan(){
+ if(!SPLIT_MODELS.includes(S.model)||S.imp)return null;
+ const margin=prOpts().margin,opts={mode:'auto',paper:'A4',orient:'paisagem',custom:[500,350],margin};
+ let axis,wholeCut,drawAll,cands,maskPolys;
+ if(S.model==='cartucho'){geom();const P=GEO.P;axis='y';wholeCut=GEO.pbb.cut.slice();drawAll=(c,l)=>draw(c,l);
+  maskPolys=GEO.pieces;cands=[{at:P.front[3],s0:P.front[0],s1:P.front[2],name:'dobra frente|lateral'},
+         {at:P.back[1],s0:P.back[0],s1:P.back[2],name:'dobra lateral|costas'},
+         {at:P.front[1],s0:P.front[0],s1:P.front[2],name:'dobra lateral|frente'}]}
+ else{const X=XM[S.model].g(),it=X.items[0];axis='x';wholeCut=prItemCut(it);drawAll=(c,l)=>{const l0=LNS;LNS=!!l;try{it.fn(c,l)}finally{LNS=l0}};
+  maskPolys=[X.P];cands=[{at:X.xb,s0:X.Y0,s1:X.Y1,name:'dobra lateral|costas'},
+         {at:X.xc,s0:X.Y0,s1:X.Y1,name:'dobra costas|lateral'},
+         {at:X.xa,s0:X.Y0,s1:X.Y1,name:'dobra frente|lateral'}]}
+ // folha normal (sem dividir), só o plano: decide se a opção aparece
+ const kp=PRPLAN,ks=PRSPLIT;PRPLAN=1;PRSPLIT=0;let normal=[];
+ try{normal=pages(false).map(pg=>pg.layout).filter(L=>L&&!L.fixed)}catch(e){normal=[]}finally{PRPLAN=kp;PRSPLIT=ks}
+ const fitsA4=normal.length>0&&normal.every(L=>L.fits&&L.paper==='A4');
+ const base={scope:true,fitsA4,axis,wholeCut,margin,tab:SPLIT_TAB,opts,drawAll,maskPolys,model:S.model};
+ if(fitsA4)return{...base,ok:false,reason:'O molde já cabe numa folha A4: não precisa dividir.'};
+ const B=BL(),ai=axis==='x'?0:1;
+ const partBB=(cand,part)=>{const cut=wholeCut.slice(),full=wholeCut.slice();
+  if(part===1){cut[ai+2]=cand.at+SPLIT_TAB;full[ai]-=B;full[ai+2]=cand.at+SPLIT_TAB;full[1-ai]-=B;full[3-ai]+=B}
+  else{cut[ai]=cand.at;full[ai]=cand.at;full[ai+2]+=B;full[1-ai]-=B;full[3-ai]+=B}
+  return{cut,full}};
+ let best=null;
+ for(const cand of cands){const parts=[partBB(cand,1),partBB(cand,2)],layouts=parts.map(bb=>prSheetFor(bb,opts));
+  const score=Math.max(...layouts.map(L=>Math.max(L.content.w-(L.rot?L.availH:L.availW),L.content.h-(L.rot?L.availW:L.availH))));
+  if(!best||score<best.score)best={cand,parts,layouts,score};
+  if(layouts.every(L=>L.paper==='A4'&&L.fits&&L.hdr&&L.hdr.ruler))
+   return{...base,ok:true,...cand,parts,layouts,
+    reason:`Dividido em 2 folhas A4: corte na ${cand.name}, aba de emenda de 12 mm com arte contínua. Cole a aba “cole aqui” da Parte 1 na faixa rosa “encaixe aqui” da Parte 2, alinhando A com A, antes de montar.`}}
+ const sz=best.layouts.map(L=>`${mmf(L.content.w)} × ${mmf(L.content.h)} mm`).join(' e ');
+ return{...base,ok:false,...best.cand,parts:best.parts,layouts:best.layouts,
+  reason:`Não cabe nem dividido em 2 folhas A4 com margem de ${mmf(margin)} mm (as metades ficariam ${sz}, com a aba de 12 mm). O molde não foi encolhido: imprima em A3 ou leve o PDF de gráfica a uma copiadora.`}}
+// região de cada metade no desenho integral (parte 1 inclui a faixa da aba além da dobra)
+function splitInRegion(info,part,x,y){const a=info.axis==='x'?x:y,o=info.axis==='x'?y:x;
+ return part===2?a>=info.at-.01:(a<=info.at+.01||(a<=info.at+SPLIT_TAB+.01&&o>=info.s0-.01&&o<=info.s1+.01))}
+function splitClipPath(c,info,part){const{axis,at,s0,s1}=info,T=SPLIT_TAB,B=2000;c.beginPath();
+ if(axis==='x'){if(part===1){c.moveTo(-B,-B);c.lineTo(at,-B);c.lineTo(at,s0);c.lineTo(at+T,s0);c.lineTo(at+T,s1);c.lineTo(at,s1);c.lineTo(at,B);c.lineTo(-B,B)}else c.rect(at,-B,2*B,2*B)}
+ else{if(part===1){c.moveTo(-B,-B);c.lineTo(B,-B);c.lineTo(B,at);c.lineTo(s1,at);c.lineTo(s1,at+T);c.lineTo(s0,at+T);c.lineTo(s0,at);c.lineTo(-B,at)}else c.rect(-B,at,2*B,2*B)}
+ c.closePath()}
+function splitDrawPart(info,part,lines){return c=>{
+ c.save();splitClipPath(c,info,part);c.clip();info.drawAll(c,lines);c.restore();
+ // apaga a sangria das peças da outra metade que vazou para esta folha, mantendo a
+ // sangria de até BL() mm em volta do contorno desta metade (máscara do contorno)
+ try{const cv=c.canvas;
+  if(cv&&cv.width&&info.maskPolys){const m=document.createElement('canvas');m.width=cv.width;m.height=cv.height;
+   const mc=m.getContext('2d');mc.setTransform(c.getTransform());
+   splitClipPath(mc,info,part);mc.clip();
+   mc.fillStyle='#000';mc.strokeStyle='#000';mc.lineJoin='round';mc.lineWidth=2*BL();
+   const ai=info.axis==='x'?0:1,poly=pts=>{mc.beginPath();pts.forEach(([x,y],i)=>i?mc.lineTo(x,y):mc.moveTo(x,y));mc.closePath();mc.fill();
+    if(BL()>0){mc.lineCap='round';for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
+     if(Math.abs(a[ai]-info.at)<.05&&Math.abs(b[ai]-info.at)<.05)continue; // sem dilatar sobre a emenda
+     if(!splitInRegion(info,part,a[0],a[1])&&!splitInRegion(info,part,b[0],b[1]))continue; // aresta da outra metade não vaza sangria
+     mc.beginPath();mc.moveTo(a[0],a[1]);mc.lineTo(b[0],b[1]);mc.stroke()}}};
+   for(const pts of info.maskPolys){const as=pts.map(q=>q[ai]),os=pts.map(q=>q[1-ai]);
+    // só peças desta metade: a dilatação da sangria de peça da outra metade vazava
+    // como pedaços soltos fora do contorno (ex.: guarda-pós da frente na Parte 2)
+    const mine=part===2?Math.max(...as)>info.at+.5:(Math.min(...as)<info.at-.5||(Math.min(...as)<info.at+SPLIT_TAB&&Math.max(...os)>info.s0&&Math.min(...os)<info.s1));
+    if(mine)poly(pts)}
+   if(part===1){const{axis,at,s0,s1}=info;poly(axis==='x'?[[at,s0],[at+SPLIT_TAB,s0],[at+SPLIT_TAB,s1],[at,s1]]:[[s0,at],[s1,at],[s1,at+SPLIT_TAB],[s0,at+SPLIT_TAB]])}
+   c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.drawImage(m,0,0);
+   c.globalCompositeOperation='destination-over';c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.restore();
+   m.width=m.height=0}}catch(e){}
+ // apaga qualquer sangria fora da região da metade (pontinhas soltas além da emenda)
+ c.save();c.fillStyle='#fff';const{axis,at,s0,s1}=info,T=SPLIT_TAB,B=2000;
+ const rect=(a,o,w,h)=>{if(axis==='x')c.fillRect(a,o,w,h);else c.fillRect(o,a,h,w)};
+ if(part===1){rect(at,-B,2*B,s0+B);rect(at,s1,2*B,B);rect(at+T,s0,2*B,s1-s0);
+  rect(at-4,-B,4,s0+B);rect(at-4,s1,4,B)} // sangria da parede vizinha fora da faixa da aba
+ else{rect(-B,-B,B+at,2*B);rect(at,-B,4,s0+B);rect(at,s1,4,B)}
+ c.restore();
+ if(lines)splitMarks(c,info,part)}}
+function splitMarks(c,info,part){const{axis,at,s0,s1}=info,T=SPLIT_TAB;
+ const pt=(a,o)=>axis==='x'?[a,o]:[o,a]; // a = coord. perpendicular à dobra, o = ao longo dela
+ c.save();
+ if(part===2){VDIE++;c.fillStyle='rgba(224,80,80,.12)';const[x,y]=pt(at,s0),[x2,y2]=pt(at+T,s1);
+  c.fillRect(Math.min(x,x2),Math.min(y,y2),Math.abs(x2-x),Math.abs(y2-y));VDIE--}
+ const seg=(a1,o1,a2,o2,col,dash,w)=>{VDIE++;c.strokeStyle=col;c.lineWidth=w||.3;c.setLineDash(dash||[]);
+  c.beginPath();const[x,y]=pt(a1,o1),[x2,y2]=pt(a2,o2);c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);VDIE--};
+ if(part===1){ // contorno de corte da aba + vinco na dobra
+  seg(at,s0,at+T,s0,'#9a9a9a');seg(at+T,s0,at+T,s1,'#9a9a9a');seg(at+T,s1,at,s1,'#9a9a9a');
+  seg(at,s0,at,s1,'#e05050',[1.1,.9])}
+ else{ // borda de corte na dobra + guia tracejada onde a aba termina
+  seg(at,s0,at,s1,'#9a9a9a');seg(at+T,s0,at+T,s1,'#e05050',[1.1,.9])}
+ // marcas de alinhamento "A" (traço, para aparecer também na folha de prova) nas duas pontas
+ for(const o of[s0+7,s1-7]){const[cxA,cyA]=pt(at+T/2,o),h=2.1;
+  VDIE++;c.strokeStyle='#555555';c.lineWidth=.35;c.setLineDash([]);c.beginPath();
+  c.moveTo(cxA-h*.75,cyA+h);c.lineTo(cxA,cyA-h);c.lineTo(cxA+h*.75,cyA+h);
+  c.moveTo(cxA-h*.42,cyA+h*.25);c.lineTo(cxA+h*.42,cyA+h*.25);c.stroke();VDIE--}
+ // rótulo inequívoco: "cole aqui" só na aba (Parte 1); a faixa rosa que recebe
+ // a aba (Parte 2) diz "encaixe aqui" — a cor rosa marca o lado que recebe
+ const rot=part===1?'cole aqui':'encaixe aqui';
+ const[cx,cy]=pt(at+T/2,(s0+s1)/2);c.fillStyle='#b3261e';c.strokeStyle='rgba(255,255,255,.85)';
+ c.lineWidth=.7;c.font='600 3.1px Inter, sans-serif';c.textAlign='center';c.textBaseline='middle';
+ c.save();c.translate(cx,cy);if(axis==='x')c.rotate(-Math.PI/2);
+ c.strokeText(rot,0,0);c.fillText(rot,0,0);c.restore();
+ c.restore()}
+// o vetor gravado (folha de prova) vem do desenho integral: recorta cada segmento na
+// região da metade, para nenhuma linha cruzar a emenda nem vazar para a outra folha
+function splitClipVec(pg,info,part){const rec=pg.vec,L=pg.layout;if(!rec||!L||!L.cut)return pg;
+ const cx=(L.cut[0]+L.cut[2])/2,cy=(L.cut[1]+L.cut[3])/2;
+ const inv=q=>{const dx=q[0]-L.PW/2,dy=q[1]-L.PH/2;return L.rot?[cx+dy,cy-dx]:[cx+dx,cy+dy]};
+ const clipSeg=(p,q)=>{const P=inv(p),Q=inv(q),ts=[0,1],ai=info.axis==='x'?0:1;
+  for(const[ax,val]of[[ai,info.at],[ai,info.at+SPLIT_TAB],[1-ai,info.s0],[1-ai,info.s1]]){
+   const d=Q[ax]-P[ax];if(Math.abs(d)>1e-9){const t=(val-P[ax])/d;if(t>0&&t<1)ts.push(t)}}
+  ts.sort((a,b)=>a-b);const out=[];
+  for(let i=0;i+1<ts.length;i++){const t0=ts[i],t1=ts[i+1];if(t1-t0<1e-9)continue;
+   const mx=P[0]+(Q[0]-P[0])*(t0+t1)/2,my=P[1]+(Q[1]-P[1])*(t0+t1)/2;
+   if(splitInRegion(info,part,mx,my))out.push([[p[0]+(q[0]-p[0])*t0,p[1]+(q[1]-p[1])*t0],[p[0]+(q[0]-p[0])*t1,p[1]+(q[1]-p[1])*t1]])}
+  return out};
+ for(const k of['cut','fold','glue','safe','bleed']){if(!rec[k])continue;const out=[];
+  for(const pl of rec[k])for(let i=0;i+1<pl.length;i++){const a=pl[i],b=pl[i+1];
+   if(part===2&&k==='fold'){const A=inv(a),B2=inv(b),ai=info.axis==='x'?0:1;
+    if(Math.abs(A[ai]-info.at)<.05&&Math.abs(B2[ai]-info.at)<.05)continue} // a dobra vira corte na parte 2
+   out.push(...clipSeg(a,b))}
+  rec[k]=out}
+ if(rec.txt)rec.txt=rec.txt.filter(it=>{const d=inv([it.m[4],it.m[5]]);return splitInRegion(info,part,d[0],d[1])});
+ return pg}
+function splitStep(){if(!S.prSplitA4)return null;const sp=splitInfo();if(!sp||!sp.ok)return null;
+ return['Cole a emenda das 2 folhas',`Recorte a Parte 1 e a Parte 2. Vinque a aba de emenda de 12 mm da Parte 1 (corte na ${sp.name}), passe cola nela (está escrito “cole aqui”) e cole por cima da faixa rosa “encaixe aqui” da Parte 2, alinhando a marca A com A nas duas pontas. A arte da aba continua a arte da parede, sem fio branco. Deixe secar com o molde achatado${S.model==='cartucho'?'':' e só depois arme e trave o fundo automático'}.`]}
+function splitCheck(){if(!S.prSplitA4)return null;const sp=splitInfo();if(!sp||!sp.scope||sp.fitsA4)return null;
+ return['Emenda em 2 folhas A4',(sp.ok?'✓ ':'⚠ ')+(sp.ok?sp.reason+' Gráfica, SVG e DXF continuam inteiros em A3.':sp.reason)]}
 
 function landscapePaperName(name,w,h){if(h<=w)return name;if(/^A4/.test(name))return'A4 deitado';if(/^A3/.test(name))return'A3 deitado';return name==='Personalizado'?'Personalizado horizontal':name+' deitado'}
 function arcPts(cx,cy,r,a0,a1,n=10){const p=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return p}
@@ -2252,7 +2385,7 @@ function fxMat(p,colCv,maskCv){if(!maskCv)return p;const F=fxActive()?FXT[S.fx]:
 const FXM=()=>S.finish==='foil'||fxActive();
 function fxPages(){const keep={};for(const k of['base','acc','lab','vein','base2','bgStyle','metal','tcB','tcT','two','labBg'])keep[k]=S[k];
  Object.assign(S,{base:'#ffffff',acc:'#000000',lab:'#ffffff',vein:'#ffffff',base2:'#ffffff',bgStyle:'liso',metal:false,tcB:'',tcT:''});MASK=true;FXON=true;FXINV=true;if(S.lgTint)prepLogo();
- try{return pages(false)}finally{MASK=false;FXON=false;FXINV=false;Object.assign(S,keep);if(S.lgTint)prepLogo()}}
+ const ks=PRSPLIT;PRSPLIT=0;try{return pages(false)}finally{PRSPLIT=ks;MASK=false;FXON=false;FXINV=false;Object.assign(S,keep);if(S.lgTint)prepLogo()}}
 const USETEX=()=>S.bgStyle==='marmore'||S.bgStyle==='esfumado';
 const ACCL=()=>mix(S.acc,mix(S.base,'#ffffff',.5),.3);
 function frontPanel(c,w,h,lid){ONLAB=true;try{frontPanel0(c,w,h,lid)}finally{ONLAB=false}}
@@ -2686,6 +2819,7 @@ function check(){const G=GEO,P=G.P,cm=v=>fmt(v/10),L=[];const ok='✓ ',wa='⚠ 
  if(S.model!=='cartucho'){if(S.model==='cilindrica'){const C=cylGeom();L.push(['Medidas',ok+`corpo com ${cm(C.Cb)} cm de volta (π × ${fmt(S.cd)} cm) + 1 cm de cola, altura ${fmt(S.ch)} cm.`],['Tampa',ok+`Ø ${cm(C.Dl)} cm (3% maior que o corpo) e ${cm(C.Hl)} cm de altura.`],['Fundo e topo',ok+'dentes de 8 mm dobram para dentro; discos de fora cobrem os dentes, discos de dentro escondem a cola.'],['Folhas',(/Personalizado/.test(C.pname)?wa+`alguma peça é maior que A3: ${C.pname}.`:ok+C.pname+'.')])}
   else if(XM[S.model])L.push(...XM[S.model].g().checks);
   else{const Rg=rigGeom();L.push(['Medidas',ok+`base ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm; tampa ${cm(Rg.L2)} × ${cm(Rg.W2)} × ${cm(Rg.hl)} cm.`],['Folga da tampa',ok+`${fmt(Rg.g)} mm de cada lado entre a tampa e a base, mais a espessura do papelão (${fmt(Rg.t)} mm).`],['Papel',ok+'dobra de 15 mm para dentro em todas as bordas e orelhas nos cantos para cobrir as quinas.'],['Folhas',(/Personalizado/.test(Rg.pname)?wa:ok)+`${Rg.pname}, mais uma página com as peças de papelão.`+(Rg.lid.mode==='faixa'||Rg.base.mode==='faixa'?' Como a caixa é grande, as laterais vão numa faixa em 2 partes e o topo/fundo num papel separado.':'')])}
+  const sc1=splitCheck();if(sc1)L.push(sc1);
   L.push(['Arquivo',ok+'PDF em 300 dpi, bom para impressora de casa; gráfica pode pedir vetor em CMYK.']);
   const ul=$('check');ul.textContent='';for(const[a,b]of L){const li=document.createElement('li'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;if(b.startsWith('⚠'))y.className='bad';li.append(x,y);ul.append(li)}return}
  const fr=[P.front[2]-P.front[0],P.front[3]-P.front[1]],la=[P.lat1[2]-P.lat1[0],P.lat1[3]-P.lat1[1]],tp=[P.top[2]-P.top[0],P.top[3]-P.top[1]];
@@ -2699,6 +2833,7 @@ function check(){const G=GEO,P=G.P,cm=v=>fmt(v/10),L=[];const ok='✓ ',wa='⚠ 
  if(S.codes&&d)L.push(['Código de barras',eanDigits()?(cz&&cz.mod>=.264?ok+'EAN-13 válido, em tamanho que o leitor lê.':wa+'EAN válido, mas pequeno: teste a leitura antes.'):wa+'número inválido: confira os dígitos.']);
  if(S.cat!=='vela'&&!S.info)L.push(['Rotulagem',wa+'o verso está sem as informações obrigatórias. Use “Inserir modelo no verso” em Textos.']);
  else if(S.info&&/_{3,}/.test(S.infoTxt))L.push(['Rotulagem',wa+'ainda há linhas em branco (____) no verso para preencher.']);
+ const sc2=splitCheck();if(sc2)L.push(sc2);
  L.push(['Arquivo',ok+'PDF em 300 dpi, bom para impressora de casa. Gráfica grande pode pedir arquivo vetorial em CMYK: leve este PDF como prova de cor e medida.']);
  const ul=$('check');ul.textContent='';for(const[a,b]of L){const li=document.createElement('li'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;if(b.startsWith('⚠'))y.className='bad';li.append(x,y);ul.append(li)}}
 const STEPS=[
@@ -2713,9 +2848,11 @@ BLEED_STEP,
  ['Feche a tampa','Dobre os guarda-pós de cima para dentro, desça a tampa e encaixe a aba. Para abrir, puxe a tampa pela frente.','top']];
 const STEPS_CYL=[['Imprima e confira a escala','Imprima em 100% e meça a régua de 5 cm no topo do PDF.'],['Corte as peças','Corte o corpo, a faixa da tampa e os quatro discos. Corte entre cada dente até a linha tracejada.'],['Enrole o corpo','Passe cola na aba marcada e feche o tubo, com a arte para fora. Use um copo ou garrafa como molde para ficar redondo.'],['Faça o fundo','Dobre os dentes de baixo para dentro, passe cola neles e cole o disco “Fundo (fora)” por baixo. Cole o disco “Fundo (dentro)” por dentro, escondendo os dentes.'],['Faça a tampa','Feche a faixa da tampa do mesmo jeito, dobre os dentes para dentro, cole o disco “Tampa (topo)” por cima e o “Tampa (dentro)” por dentro.'],['Berço e produto','Enrole o anel do berço, cole o disco com furo por cima e coloque no fundo. Encaixe o produto e feche a tampa.']];
 const STEPS_RIG=[['Imprima e confira a escala','Imprima em 100% e meça a régua de 5 cm. Os papéis da tampa e da base vão em couché fino (120–157 g); as peças de papelão saem numa página à parte.'],['Corte o papelão','Use a página “Peças de papelão” como gabarito no papelão paraná. Corte com estilete e régua de metal, várias passadas leves.'],['Monte a base e a tampa em papelão','Cole as laterais em pé sobre o fundo (e sobre o topo da tampa) com cola branca grossa ou cola quente. Reforce os cantos por fora com fita crepe.'],['Encape a base','Passe cola no fundo do papel da base e centralize a caixa. Suba as laterais maiores, dobre as orelhas em volta dos cantos, depois suba as laterais menores e dobre os 15 mm para dentro.'],['Encape a tampa','Faça o mesmo com a tampa: centralize o topo, cole as laterais e dobre as bordas para dentro. Alise com um cartão para tirar bolhas.'],['Berço e produto','Monte o berço, coloque no fundo da base, acomode o produto e encaixe a tampa por cima.']];
-function tutorial(){const ol=$('steps');if(S.model!=='cartucho'){ol.textContent='';const SL=[...(S.model==='cilindrica'?STEPS_CYL:XM[S.model]?XM[S.model].steps:STEPS_RIG)];if(S.model==='auto_aberta'&&S.tampaOn)SL.push(['Monte a tampa separada','Vinque o topo e as 4 saias da tampa. Dobre as abas vermelhas dos cantos e cole por dentro das saias longas, formando uma bandeja invertida. Desça a tampa por fora da boca da caixa e confira o encaixe: ela deve deslizar sem forçar e sem ficar frouxa.']);SL.splice(2,0,BLEED_STEP);for(const[h,p,k]of SL){const li=document.createElement('li'),h3=document.createElement('h3'),pp=document.createElement('p');h3.textContent=h;pp.textContent=p;li.append(h3);if(k==='bleed'){const cv=document.createElement('canvas');li.append(cv);requestAnimationFrame(()=>drawBleedPic(cv))}li.append(pp);ol.append(li)}ol.dataset.m=S.model;return}
- if(ol.dataset.m&&ol.dataset.m!=='cartucho'){ol.textContent=''}ol.dataset.m='cartucho';
- if(!ol.children.length){for(const[h,p,k]of STEPS){const li=document.createElement('li'),h3=document.createElement('h3'),cv=document.createElement('canvas'),pp=document.createElement('p');
+function tutorial(){const ol=$('steps');if(S.model!=='cartucho'){ol.textContent='';const SL=[...(S.model==='cilindrica'?STEPS_CYL:XM[S.model]?XM[S.model].steps:STEPS_RIG)];if(S.model==='auto_aberta'&&S.tampaOn)SL.push(['Monte a tampa separada','Vinque o topo e as 4 saias da tampa. Dobre as abas vermelhas dos cantos e cole por dentro das saias longas, formando uma bandeja invertida. Desça a tampa por fora da boca da caixa e confira o encaixe: ela deve deslizar sem forçar e sem ficar frouxa.']);const sst=splitStep();if(sst)SL.splice(2,0,sst);SL.splice(sst?3:2,0,BLEED_STEP);for(const[h,p,k]of SL){const li=document.createElement('li'),h3=document.createElement('h3'),pp=document.createElement('p');h3.textContent=h;pp.textContent=p;li.append(h3);if(k==='bleed'){const cv=document.createElement('canvas');li.append(cv);requestAnimationFrame(()=>drawBleedPic(cv))}li.append(pp);ol.append(li)}ol.dataset.m=S.model;return}
+ const sst=splitStep(),mk='cartucho'+(sst?'-emenda':'');
+ if(ol.dataset.m&&ol.dataset.m!==mk){ol.textContent=''}ol.dataset.m=mk;
+ if(!ol.children.length){const SL2=sst?[...STEPS.slice(0,3),[...sst,'fold'],...STEPS.slice(3)]:STEPS;
+  for(const[h,p,k]of SL2){const li=document.createElement('li'),h3=document.createElement('h3'),cv=document.createElement('canvas'),pp=document.createElement('p');
   h3.textContent=h;pp.textContent=p;cv.dataset.k=k;li.append(h3,cv,pp);ol.append(li)}}
  const css=getComputedStyle(document.body),ink=css.color,hl='#d8b262';
  ol.querySelectorAll('canvas').forEach(cv=>{const k=cv.dataset.k,dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||320;
@@ -3044,7 +3181,7 @@ function drawSizes(){if(S.model!=='cartucho'){sz.innerHTML=sizeList().map((p,i)=
  sz.innerHTML=CATS[S.cat].sizes.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p.n} <small>${fmt(p.h)}×${fmt(p.w)}×${fmt(p.d)}</small></button>`).join('')+'<button type="button" data-i="-1" aria-pressed="false">Personalizado</button>'}
 drawSizes();
 const F={tsAll:'tsAll',tsBrand:'tsBrand',tsName:'tsName',tsSmall:'tsSmall',f3Shape:'f3Shape',labIcon:'labIcon',labTag:'labTag',labFoot:'labFoot',f3_glass:'glass',f3_cap:'capC',insKit:'insKit',insModel:'insModel',f3_liq:'liqC',f3_liqN:'liqN',f3_ly:'labY',labFontB:'labFontB',labFontT:'labFontT',labExtra:'labExtra',c_labBg:'labBg',c_labTxt:'labTxt',c_labLine:'labLine',tagStyle:'tagStyle',tagShape:'tagShape',tagBackTxt:'tagBackTxt',lvw:'lvw',bgStyle:'bgStyle',c_tcB:'tcB',c_tcT:'tcT',c_base2:'base2',split:'split',splitStyle:'splitStyle',cCorner:'cCorner',win:'win',winW:'winW',winH:'winH',winY:'winY',t_sub:'sub',t_top:'topTxt',bd:'bd',bdOp:'bdOp',bdScale:'bdScale',bdN:'bdN',bdColor:'bdColor',bdCustom:'bdCustom',rt:'rt',rlid:'rlid',pat:'pat',patSize:'patSize',patDens:'patDens',patOp:'patOp',patColor:'patColor',patCustom:'patCustom',frame:'frame',labOp:'labOp',cornerSize:'cornerSize',t_ean:'ean',t_qr:'qr',insShape:'insShape',labShape:'labShape',impPaper:'impPaper',impMode:'impMode',impGap:'impGap',impCols:'impCols',impRows:'impRows',tampaSaia:'tampaSaia',tampaFolga:'tampaFolga',fontB:'fontB',fontT:'fontT',mstyle:'mstyle',finish:'finish',c_base:'base',c_vein:'vein',c_acc:'acc',c_lab:'lab',t_b1:'b1',t_b2:'b2',t_mono:'mono',t_vol:'vol',t_name:'name',t_type:'type',rl_name:'name',rl_type:'type',rl_vol:'vol',rl_tag:'labTag',rl_foot:'labFoot',t_l1:'l1',t_l2:'l2',t_info:'infoTxt',backPlate:'backPlate',backPlateColor:'backPlateColor',backPlateOpacity:'backPlateOpacity',vi:'vi',lgSize:'lgSize',lgMode:'lgMode'};
-const B={lgNoBg:'lgNoBg',f3PhotoLab:'f3PhotoLab',labCustom:'labCustom',labGrad:'labGrad',labMetal:'labMetal',labFrame:'labFrame',labLogo:'labLogo',labBrand:'labBrand',labSub:'labSub',labName:'labName',labType:'labType',labVol:'labVol',tagOn:'tagOn',tagFold:'tagFold',tagHole:'tagHole',bleedHome:'bleedHome',two:'two',splitLine:'splitLine',cNotch:'cNotch',ruler:'ruler',codes:'codes',ins:'ins',labOn:'labOn',imp:'imp',tampaOn:'tampaOn',metal:'metal',patRot:'patRot',pframe:'pframe',info2:'info',lines:'lines',lgTint:'lgTint',lgTop:'lgTop',lgBack:'lgBack',see3d:'see3d',vText:'vText',vMarks:'vMarks',vSafe:'vSafe',vBleed:'vBleed'},DM={d_h:['dh',4,25],d_w:['dw',2,15],d_d:['dd',1.5,12]},DX={f3_h:['bH',1,30],f3_w:['bW',.5,20],f3_d:['bD',.5,20],f3_lw:['labW',1.5,25],f3_lh:['labH',1.5,20],tagW:['tagW',2.5,12],tagH:['tagH',2.5,16],bt_h:['bH',1,30],bt_w:['bW',.5,20],bt_d:['bD',.5,20],insA:['insA',.5,12],insB:['insB',.5,12],insH:['insH',.5,6],labW:['labW',1.5,15],labH:['labH',1.5,20]};
+const B={lgNoBg:'lgNoBg',f3PhotoLab:'f3PhotoLab',labCustom:'labCustom',labGrad:'labGrad',labMetal:'labMetal',labFrame:'labFrame',labLogo:'labLogo',labBrand:'labBrand',labSub:'labSub',labName:'labName',labType:'labType',labVol:'labVol',tagOn:'tagOn',tagFold:'tagFold',tagHole:'tagHole',bleedHome:'bleedHome',two:'two',splitLine:'splitLine',cNotch:'cNotch',ruler:'ruler',codes:'codes',ins:'ins',labOn:'labOn',imp:'imp',tampaOn:'tampaOn',metal:'metal',patRot:'patRot',pframe:'pframe',info2:'info',lines:'lines',lgTint:'lgTint',lgTop:'lgTop',lgBack:'lgBack',see3d:'see3d',vText:'vText',vMarks:'vMarks',vSafe:'vSafe',vBleed:'vBleed',prSplitA4:'prSplitA4'},DM={d_h:['dh',4,25],d_w:['dw',2,15],d_d:['dd',1.5,12]},DX={f3_h:['bH',1,30],f3_w:['bW',.5,20],f3_d:['bD',.5,20],f3_lw:['labW',1.5,25],f3_lh:['labH',1.5,20],tagW:['tagW',2.5,12],tagH:['tagH',2.5,16],bt_h:['bH',1,30],bt_w:['bW',.5,20],bt_d:['bD',.5,20],insA:['insA',.5,12],insB:['insB',.5,12],insH:['insH',.5,6],labW:['labW',1.5,15],labH:['labH',1.5,20]};
 function sync(){try{maEnsure();maTick()}catch(e){}try{rlIcons();window.cyTipoUI&&cyTipoUI()}catch(e){}try{prUI()}catch(e){}for(const[id,k]of Object.entries(F))if(document.activeElement!==$(id))$(id).value=S[k];$('insN').value=S.insN||1;$('texScale').value=S.texScale||100;$('bgStyle2').value=S.bgStyle2||'igual';$('texBox').hidden=!MATTEX[S.bgStyle];$('fx').value=S.fx||'nenhum';$('fxElsBox').hidden=!fxActive();{const E={...DEF.fxEls,...(S.fxEls||{})};$('fxEls').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='arte'?E.arte===true:E[b.dataset.k]!==false));$('fxMsg').textContent=fxActive()?`${FXT[S.fx].n}: veja na Caixa montada. A gráfica recebe a página “Acabamento especial” com essas áreas em preto.`:''}
  if(document.activeElement!==$('c_tcB'))$('c_tcB').value=S.tcB||S.acc;if(document.activeElement!==$('c_tcT'))$('c_tcT').value=S.tcT||S.acc;contrast();for(const[id,k]of Object.entries(B))$(id).checked=S[k];
  for(const[id,[k]]of Object.entries({...DM,...DX}))if(document.activeElement!==$(id))$(id).value=S[k];
@@ -3350,7 +3487,13 @@ function prUI(){if(!$('prCard'))return;const o=prOpts();$('prModePick').querySel
  const head=document.createElement('b');head.textContent=L.length===1?L[0].name:`${L.length} folhas`;r.append(head,document.createElement('br'));
  L.forEach((x,i)=>{const p=document.createElement('div');p.style.marginTop='6px';const st=document.createElement('span');st.className=x.fits?'ok':'bad';st.textContent=(x.fits?'✓ Compatível':'✗ Não cabe')+(L.length>1?` · folha ${i+1} (${x.name})`:'');
   const d=document.createElement('div');d.textContent=x.reason;const m=document.createElement('small');m.style.color='var(--mut)';m.textContent=`Corte: ${mmf(x.content.w)} × ${mmf(x.content.h)} mm · com sangria, abas e peças: ${mmf(x.content.fw)} × ${mmf(x.content.fh)} mm · margem mínima do corte até a borda: ${mmf(x.margin)} mm · escala 1:1`+(x.rot?' · molde girado 90° na folha':'');p.append(st,d,m);r.append(p)});
- const bad=L.find(x=>!x.fits&&x.recommended);$('prRecBox').hidden=!bad;if(bad)$('prUseRec').textContent=`Usar ${bad.recommended.name} (recomendado)`}
+ const bad=L.find(x=>!x.fits&&x.recommended);$('prRecBox').hidden=!bad;if(bad)$('prUseRec').textContent=`Usar ${bad.recommended.name} (recomendado)`;
+ const SP=splitInfo(),sb=$('prSplitBox');
+ if(sb){const show=!!(SP&&SP.scope&&!SP.fitsA4);sb.hidden=!show;
+  if(show){$('prSplitA4').checked=!!S.prSplitA4;const m=$('prSplitMsg');
+   m.textContent=!S.prSplitA4?'Ligando, o PDF de casa e a folha de prova saem em 2 folhas A4 (Parte 1 e Parte 2) com aba de emenda de 12 mm. O PDF de gráfica, o SVG e o DXF continuam inteiros em A3.'
+    :SP.ok?SP.reason+' O PDF de gráfica, o SVG e o DXF continuam inteiros em A3.':'⚠ '+SP.reason;
+   m.className='sub '+(S.prSplitA4&&!SP.ok?'bad':'')}}}
 function prSet(o){Object.assign(S,o);PR_IBOX.clear();geom();upd(false);save()}
 $('prModePick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)prSet({prMode:b.dataset.k})});
 $('prPaperPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)prSet({prPaper:b.dataset.k})});
@@ -3372,7 +3515,12 @@ if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||new URLSearchP
   const px=(x,y)=>[...c.getImageData(Math.round((x-B[0])*k),Math.round((y-B[1])*k),1,1).data].slice(0,3),o={};for(const n of['top','lat1','front','lat2','back','bottom']){const[x0,y0,x1,y1]=GEO.P[n];o[n]={c:px((x0+x1)/2,(y0+y1)/2),a:px(x0+(x1-x0)*.12,(y0+y1)/2),b:px(x0+(x1-x0)*.88,(y0+y1)/2),pts:[]};for(let i=1;i<10;i++)for(let j=1;j<10;j++)o[n].pts.push(px(x0+(x1-x0)*i/10,y0+(y1-y0)*j/10))}cv.width=cv.height=0;return o},
  maShare:(rgb,tol)=>{const G=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():S.model==='cartucho'?null:rigGeom();const k=1.5,res=[];const one=(PW,PH,fn)=>{const cv=document.createElement('canvas');cv.width=Math.ceil(PW*k);cv.height=Math.ceil(PH*k);const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.scale(k,k);fn(c);const d=c.getImageData(0,0,cv.width,cv.height).data;let n=0,m=0;for(let i=0;i<d.length;i+=16){if(d[i]>245&&d[i+1]>245&&d[i+2]>245)continue;n++;if(Math.abs(d[i]-rgb[0])<tol&&Math.abs(d[i+1]-rgb[1])<tol&&Math.abs(d[i+2]-rgb[2])<tol)m++}cv.width=cv.height=0;res.push(n?m/n:0)};
   if(!G)one(GEO.PW,GEO.PH,c=>draw(c,false));else G.pages.forEach(p=>one(p.PW,p.PH,c=>drawPageP(c,p,false)));return res},block:()=>prBlock(),set:o=>prSet(o),
- pages:()=>pages(false).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,fits:p.layout&&p.layout.fits,rot:p.layout&&p.layout.rot,fixed:!!(p.layout&&p.layout.fixed)}))},XM:()=>XM,insGeom:()=>insGeom(),makeDxf:()=>makeDxf(),makeProva:()=>makeProva(),LIB:()=>LIB,BL:()=>BL(),r3:()=>R3,capLib:()=>CAPLIB.length,capSet:o=>capSet(o),ANIMAIS:()=>ANIMAIS,BOT:()=>BOT,capLibApply:i=>capSet({...CAPDEF,...CAPLIB[i][2]}),anOpen:(a,e)=>{const g=anGeometry(a,e),gi=g.index?g:null;if(!gi)return -1;const I=gi.index.array,M=new Map();for(let i=0;i<I.length;i+=3)for(const[u,v]of[[I[i],I[i+1]],[I[i+1],I[i+2]],[I[i+2],I[i]]]){const k=u<v?u+'_'+v:v+'_'+u;M.set(k,(M.get(k)||0)+1)}let o=0;for(const c of M.values())if(c!==2)o++;return o},capImportText:(name,txt)=>capImport(new File([txt],name)),P3:()=>P3,ED:()=>ED,moldBuild:()=>moldBuild(),moldSet:o=>moldSet(o),edImportText:(name,txt)=>edImport([new File([txt],name)]),edAddPrim:k=>edAddPrim(k),edAddCap:()=>edAddCap(),capFile:async(kind,one)=>{await loadLib('three');const wait=await capReady(capS());if(wait)throw new Error(wait);const g=buildCap(),C=capS();if(g.userData.loading)throw new Error('modelo realista ainda carregando');if(g.userData.real&&kind!=='glb'&&(()=>{const r=P3.report(g);return r.open||r.nm||r.orient})())g.children.find(o=>o.userData.capPart==='escultura').geometry=anRealClosed(C,anModelReady(C.an));const b=await P3.file(g,kind,one);return{size:b.size,rep:P3.report(g)}},edFile:async(kind,one)=>{const b=await P3.file(edScene(),kind,one);const data=Array.from(new Uint8Array(await b.arrayBuffer()));return{size:b.size,bytes:data.slice(0,4),data,rep:P3.report(edScene())}},moldFile:async kind=>{const b=await P3.file(moldGroup(true),kind);return{size:b.size,rep:P3.report(moldGroup(true))}},anGeo:(a,e)=>{const g=anGeometry(a,e);g.computeBoundingBox();const P=g.attributes.position.count,I=g.index?g.index.count/3:P/3;return{v:P,t:I}},capBox:()=>{const C=capS(),g=buildCap(),b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());return{C,x:z.x,y:z.y,z:z.z}},lib:()=>LIB.map(x=>x.id),libData:()=>LIB,libApply:id=>libApply(id),fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,custom:!!R.userData.custom,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},pvz:()=>({z:PVZ.z,cx:PVZ.cx,cy:PVZ.cy,vx:PVT.vx,vy:PVT.vy,vw:PVT.vw,vh:PVT.vh}),pvzSet:z=>pvzSet(z),svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),insSmart:()=>insSmart(),botFit:()=>botFit(),axes:()=>insAxes(),smart:()=>typeof smartSuggest==='function'?smartSuggest():null,val:()=>valCheck(),clean:cleanState};
+ pages:()=>pages(false).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,fits:p.layout&&p.layout.fits,rot:p.layout&&p.layout.rot,fixed:!!(p.layout&&p.layout.fixed)}))},
+ split:()=>{const sp=splitInfo();return sp?{scope:sp.scope,fitsA4:sp.fitsA4,ok:sp.ok,axis:sp.axis,at:sp.at,s0:sp.s0,s1:sp.s1,seam:sp.name,tab:sp.tab,wholeCut:sp.wholeCut,parts:sp.parts,reason:sp.reason,layouts:sp.layouts?sp.layouts.map(L=>({name:L.name,PW:L.PW,PH:L.PH,rot:L.rot,fits:L.fits,content:L.content,margin:L.margin,hdr:!!(L.hdr&&L.hdr.ruler)})):null}:null},
+ homePages:art=>{const ks=PRSPLIT;PRSPLIT=1;try{return pages(!!art).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,split:p.layout&&p.layout.split||null,reason:p.layout&&p.layout.reason,img:p.img||null}))}finally{PRSPLIT=ks}},
+ provaVec:()=>vecPages(1).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,split:p.layout&&p.layout.split||null,cut:p.layout&&p.layout.cut,rot:!!(p.layout&&p.layout.rot),vec:p.vec?{cut:p.vec.cut,fold:p.vec.fold,glue:p.vec.glue}:null})),
+ pdfHome:async art=>{await loadLib('jspdf');const b=makePdf(!!art),u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)},
+XM:()=>XM,insGeom:()=>insGeom(),makeDxf:()=>makeDxf(),makeProva:()=>makeProva(),LIB:()=>LIB,BL:()=>BL(),r3:()=>R3,capLib:()=>CAPLIB.length,capSet:o=>capSet(o),ANIMAIS:()=>ANIMAIS,BOT:()=>BOT,capLibApply:i=>capSet({...CAPDEF,...CAPLIB[i][2]}),anOpen:(a,e)=>{const g=anGeometry(a,e),gi=g.index?g:null;if(!gi)return -1;const I=gi.index.array,M=new Map();for(let i=0;i<I.length;i+=3)for(const[u,v]of[[I[i],I[i+1]],[I[i+1],I[i+2]],[I[i+2],I[i]]]){const k=u<v?u+'_'+v:v+'_'+u;M.set(k,(M.get(k)||0)+1)}let o=0;for(const c of M.values())if(c!==2)o++;return o},capImportText:(name,txt)=>capImport(new File([txt],name)),P3:()=>P3,ED:()=>ED,moldBuild:()=>moldBuild(),moldSet:o=>moldSet(o),edImportText:(name,txt)=>edImport([new File([txt],name)]),edAddPrim:k=>edAddPrim(k),edAddCap:()=>edAddCap(),capFile:async(kind,one)=>{await loadLib('three');const wait=await capReady(capS());if(wait)throw new Error(wait);const g=buildCap(),C=capS();if(g.userData.loading)throw new Error('modelo realista ainda carregando');if(g.userData.real&&kind!=='glb'&&(()=>{const r=P3.report(g);return r.open||r.nm||r.orient})())g.children.find(o=>o.userData.capPart==='escultura').geometry=anRealClosed(C,anModelReady(C.an));const b=await P3.file(g,kind,one);return{size:b.size,rep:P3.report(g)}},edFile:async(kind,one)=>{const b=await P3.file(edScene(),kind,one);const data=Array.from(new Uint8Array(await b.arrayBuffer()));return{size:b.size,bytes:data.slice(0,4),data,rep:P3.report(edScene())}},moldFile:async kind=>{const b=await P3.file(moldGroup(true),kind);return{size:b.size,rep:P3.report(moldGroup(true))}},anGeo:(a,e)=>{const g=anGeometry(a,e);g.computeBoundingBox();const P=g.attributes.position.count,I=g.index?g.index.count/3:P/3;return{v:P,t:I}},capBox:()=>{const C=capS(),g=buildCap(),b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());return{C,x:z.x,y:z.y,z:z.z}},lib:()=>LIB.map(x=>x.id),libData:()=>LIB,libApply:id=>libApply(id),fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,custom:!!R.userData.custom,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},pvz:()=>({z:PVZ.z,cx:PVZ.cx,cy:PVZ.cy,vx:PVT.vx,vy:PVT.vy,vw:PVT.vw,vh:PVT.vh}),pvzSet:z=>pvzSet(z),svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),insSmart:()=>insSmart(),botFit:()=>botFit(),axes:()=>insAxes(),smart:()=>typeof smartSuggest==='function'?smartSuggest():null,val:()=>valCheck(),clean:cleanState};
 $('insN').addEventListener('change',e=>{S.insN=+e.target.value;geom();sync();upd(false)});
 $('lgEdI').innerHTML='<option value="">Nenhum</option>'+Object.keys(ICONS).map(k=>`<option value="${k}">${(ICONS[k][0]||k)}</option>`).join('');
 for(const[id,k]of[['lgEdF','f'],['lgEdL','l'],['lgEdT','t'],['lgEdFo','fo'],['lgEdI','i'],['lgEdIp','ip'],['lgEdTs','ts'],['lgEdIs','is'],['lgEdCol','col']])$(id).addEventListener(id==='lgEdTs'||id==='lgEdIs'||id==='lgEdCol'?'input':'change',e=>{S.lgEd={...LG_EDDEF,...(S.lgEd||{})};S.lgEd[k]=k==='ts'||k==='is'?+e.target.value:e.target.value;clearTimeout(lgApplyCustom.t);lgApplyCustom.t=setTimeout(lgApplyCustom,120)});
@@ -4466,7 +4614,7 @@ function vpaint(it){if(typeof it.paint==='string')return vcol(it.paint);const st
 function vecMarks(rec,PW,PH){const b=vecBounds(rec);if(!b)return[];const o=Math.max(2,BL()),L=5,[x0,y0,x1,y1]=b,M=[];
  for(const[x,y,sx,sy]of[[x0,y0,-1,-1],[x1,y0,1,-1],[x0,y1,-1,1],[x1,y1,1,1]]){M.push([[x+sx*o,y],[x+sx*(o+L),y]],[[x,y+sy*o],[x,y+sy*(o+L)]])}
  return M.filter(pl=>pl.every(([x,y])=>x>=1&&y>=1&&x<=PW-1&&y<=PH-1))}
-function vecPages(){VMODE=1;const keep=S.bleedHome;S.bleedHome=true;try{return pages(false)}finally{VMODE=0;S.bleedHome=keep}}
+function vecPages(split){VMODE=1;const keep=S.bleedHome,ks=PRSPLIT;S.bleedHome=true;PRSPLIT=split?1:0;try{return pages(false)}finally{VMODE=0;S.bleedHome=keep;PRSPLIT=ks}}
 async function vecPagesTxt(){if(!S.vText)return vecPages();let P=vecPages();const need=new Set(P.flatMap(p=>p.vec?[...p.vec.need]:[]));if(need.size){try{await loadLib('opentype')}catch(e){P.txtFail='A biblioteca de fontes não carregou: os textos foram como imagem.';return P}
   const res=await Promise.allSettled([...need].map(vfLoad));P=vecPages();const bad=[...need].filter((k,i)=>res[i].status!=='fulfilled');if(bad.length)P.txtFail='Algumas fontes não carregaram ('+[...new Set(bad.map(k=>k.split('|')[0]))].join(', ')+'): esses textos foram como imagem.'}return P}
 const VSTY={glue:[[245,140,0],.12,[.5,.5]],bleed:[[0,174,239],.1,[1,1]],safe:[[0,166,81],.1,[.6,.6]],fold:[[224,80,80],.15,[2,1]],cut:[[0,0,0],.15,null],marks:[[0,0,0],.1,null]};
@@ -4493,7 +4641,7 @@ function svgText(L,n){if(!L||!L.length)return'';const f=v=>+v.toFixed(3);let def
   const op=(it.alpha??1)<1?` opacity="${f(it.alpha)}"`:'';body+=it.mode==='fill'?`<path d="${d}" fill="${paint}"${op}/>`:`<path d="${d}" fill="none" stroke="${paint}" stroke-width="${f(it.lw*Math.hypot(it.m[0],it.m[1]))}" stroke-linejoin="${it.join==='round'?'round':'miter'}"${op}/>`}
  return(defs?`<defs>${defs}</defs>`:'')+`<g id="textos-${n}" inkscape:groupmode="layer" inkscape:label="Textos em curvas ${n}">${body}</g>`}
 // ---------- Folha de prova: só as linhas (sem tinta) + ficha para conferir a caixa montada em papel ----------
-async function makeProva(){try{tutorial()}catch(e){}const LT=li=>[...li.childNodes].map(n=>n.textContent.trim()).filter(Boolean).join(': '),P=vecPages(),A=s=>String(s).replace(/[✓⚠✗•]/g,'').replace(/[“”]/g,'"').replace(/\s+/g,' ').trim(),pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'p',compress:true});
+async function makeProva(){try{tutorial()}catch(e){}const LT=li=>[...li.childNodes].map(n=>n.textContent.trim()).filter(Boolean).join(': '),P=vecPages(1),A=s=>String(s).replace(/[✓⚠✗•]/g,'').replace(/[“”]/g,'"').replace(/\s+/g,' ').trim(),pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'p',compress:true});
  const nm=(XM[S.model]&&XM[S.model].n)||({cartucho:'Cartucho',rigida:'Rígida com tampa',cilindrica:'Cilíndrica'}[S.model]||S.model);let y=18;const W=210,mx=16,wrap=(t,sz,st='normal',col=[40,40,40])=>{pdf.setFont('helvetica',st);pdf.setFontSize(sz);pdf.setTextColor(...col);for(const l of pdf.splitTextToSize(A(t),W-2*mx)){if(y>282){pdf.addPage('a4','p');y=18}pdf.text(l,mx,y);y+=sz*.45}};
  const box=(t)=>{if(y>280){pdf.addPage('a4','p');y=18}pdf.setDrawColor(90,90,90);pdf.setLineWidth(.3);pdf.rect(mx,y-3.2,3.6,3.6);pdf.setFont('helvetica','normal');pdf.setFontSize(9.5);pdf.setTextColor(40,40,40);const L=pdf.splitTextToSize(A(t),W-2*mx-7);L.forEach((l,i)=>{pdf.text(l,mx+6,y);y+=4.4});y+=1};
  wrap('FOLHA DE PROVA — TESTE EM PAPEL',15,'bold');y+=2;wrap(`${nm} · ${(S.b1+' '+S.b2).trim()}`,11);wrap($('info')?$('info').textContent:'',9,'normal',[90,90,90]);y+=3;
@@ -4507,8 +4655,14 @@ async function makeProva(){try{tutorial()}catch(e){}const LT=li=>[...li.childNod
   'Medida por fora — frente: ______ cm   profundidade: ______ cm   altura: ______ cm','Papel usado: ____________________   gramatura: ______ g/m²','O que mudar: ___________________________________________________________'].filter(Boolean))box(t);
  for(const[i,p]of P.entries()){const rec=p.vec||{cut:[],fold:[],glue:[]},o=p.PW>p.PH?'l':'p';pdf.addPage([p.PW,p.PH],o);
   const lines=(k,L)=>{if(!L||!L.length)return;const[cl,w,d]=VSTY[k];pdf.setDrawColor(...cl);pdf.setLineWidth(w);pdf.setLineDashPattern(d||[],0);for(const pl of L){pdf.moveTo(pl[0][0],pl[0][1]);for(let j=1;j<pl.length;j++)pdf.lineTo(pl[j][0],pl[j][1]);pdf.stroke()}pdf.setLineDashPattern([],0)};
-  const fx=p.layout&&p.layout.fixed,t1=`PROVA ${i+1}/${P.length} — só as linhas, tamanho real (100%) · ${p.layout?p.layout.name:''}`,t2='Preto contínuo = corte · vermelho tracejado = vinco'+((rec.glue||[]).length?' · laranja = cola':'');if(fx){pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(40,40,40);pdf.text(t1,p.PW/2,10,{align:'center'});pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.text(t2,p.PW/2,14,{align:'center'})}
+  const fx=p.layout&&p.layout.fixed,sp=p.layout&&p.layout.split,t1=`PROVA ${i+1}/${P.length}${sp?` — Parte ${sp.part} de 2`:''} — só as linhas, tamanho real (100%) · ${p.layout?p.layout.name:''}`,t2='Preto contínuo = corte · vermelho tracejado = vinco'+((rec.glue||[]).length?' · laranja = cola':'');if(fx){pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(40,40,40);pdf.text(t1,p.PW/2,10,{align:'center'});pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.text(t2,p.PW/2,14,{align:'center'})}
   lines('glue',rec.glue);lines('fold',rec.fold);lines('cut',rec.cut);
+  if(sp){const L=p.layout,cx=(L.cut[0]+L.cut[2])/2,cy=(L.cut[1]+L.cut[3])/2,
+   d=sp.axis==='x'?[sp.at+sp.tab/2,(sp.s0+sp.s1)/2]:[(sp.s0+sp.s1)/2,sp.at+sp.tab/2],
+   dx=d[0]-cx,dy=d[1]-cy,q=L.rot?[L.PW/2-dy,L.PH/2+dx]:[L.PW/2+dx,L.PH/2+dy],
+   ang=sp.axis==='x'?(L.rot?0:90):(L.rot?90:0);
+   pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(179,38,30);
+   pdf.text((sp.part===1?'cole aqui':'encaixe aqui')+' (A com A)',q[0],q[1],{align:'center',angle:ang})}
   if(fx){pdf.setDrawColor(0,0,0);pdf.setLineWidth(.3);pdf.setLineDashPattern([],0);pdf.line(8,p.PH-8,58,p.PH-8);for(let k=0;k<=5;k++)pdf.line(8+k*10,p.PH-8,8+k*10,p.PH-(k%5?10:11.5));pdf.setFontSize(6);pdf.text('5 cm (confira com régua)',8,p.PH-3)}else prHdrPdf(pdf,p.layout,t1,t2)}
  return pdf.output('blob')}
 async function makeDxf(){const P=await vecPages(),gap=10,H=P.reduce((a,p)=>a+p.PH+gap,-gap),f=v=>(+v.toFixed(4)).toString(),O=[];
@@ -4526,9 +4680,9 @@ async function makeSvg(){const P=await vecPagesTxt(),FXP=fxActive()?fxPages():nu
    `<g id="arte-${n}" inkscape:groupmode="layer" inkscape:label="Arte ${n} (imagem com sangria)"><image width="${p.PW}" height="${p.PH}" preserveAspectRatio="none" href="${p.img}"/></g>`+
    svgText(rec.txt,n)+(FXP&&FXP[i]?`<g id="acabamento-${n}" inkscape:groupmode="layer" inkscape:label="Acabamento especial ${n}: ${esc(FXT[S.fx].n)} (áreas em preto)" style="display:none"><image width="${p.PW}" height="${p.PH}" preserveAspectRatio="none" href="${FXP[i].img}"/></g>`:'')+grp(`sangria-${n}`,`Sangria ${n}`,'bleed',S.vBleed?rec.bleed:null)+grp(`area-segura-${n}`,`Área segura ${n}`,'safe',S.vSafe?rec.safe:null)+grp(`cola-${n}`,`Área de cola ${n}`,'glue',rec.glue)+grp(`vinco-${n}`,`Vinco ${n}`,'fold',rec.fold)+grp(`corte-${n}`,`Corte ${n}`,'cut',rec.cut)+grp(`marcas-${n}`,`Marcas de corte ${n}`,'marks',S.vMarks?vecMarks(rec,p.PW,p.PH):null)+'</g>';y+=p.PH+gap});
  const svgOut=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}">\n<title>${esc('Henry Ateliê · '+((S.b1+' '+S.b2).trim()||'Caixa'))}</title>\n${body}\n</svg>`;return P.txtFail?Object.assign(new String(svgOut),{txtFail:P.txtFail}):svgOut}
-function page(PW,PH,fn,h1,h2,bb,fixed,_q){
- if(PRPLAN){const L0=fixed?{PW,PH,rot:false,fits:true,name:(PW>PH?'A4 paisagem':'A4 retrato'),paper:'A4',orient:PW>PH?'paisagem':'retrato',fixed:true}:prSheetFor(bb||prMeasure(PW,PH,fn));L0.title=h1;return{PW:L0.PW,PH:L0.PH,layout:L0}}
- const L=fixed?{PW,PH,rot:false,fits:true,name:'A4 retrato',paper:'A4',orient:'retrato',fixed:true}:prSheetFor(bb||prMeasure(PW,PH,fn)),OW=L.PW,OH=L.PH;
+function page(PW,PH,fn,h1,h2,bb,fixed,_q,_o){
+ if(PRPLAN){const L0=fixed?{PW,PH,rot:false,fits:true,name:(PW>PH?'A4 paisagem':'A4 retrato'),paper:'A4',orient:PW>PH?'paisagem':'retrato',fixed:true}:prSheetFor(bb||prMeasure(PW,PH,fn),_o);L0.title=h1;return{PW:L0.PW,PH:L0.PH,layout:L0}}
+ const L=fixed?{PW,PH,rot:false,fits:true,name:'A4 retrato',paper:'A4',orient:'retrato',fixed:true}:prSheetFor(bb||prMeasure(PW,PH,fn),_o),OW=L.PW,OH=L.PH;
  const dpi=Math.min(450,Math.sqrt((IOS?11e6:18e6)/(OW*OH/645.16)))*(_q||1),s=dpi/25.4,cv=document.createElement('canvas');cv.width=Math.round(OW*s);cv.height=Math.round(OH*s);
  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.setTransform(s,0,0,s,0,0);
  const rec=VMODE?{s,cut:[],fold:[],safe:[],bleed:[],glue:[],hide:true,txt:S.vText?[]:null,need:new Set()}:null;
@@ -4541,14 +4695,23 @@ function page(PW,PH,fn,h1,h2,bb,fixed,_q){
   for(let x=10;x<=OW-10;x+=10)c.fillText(String((x-10)/10),x,OH-1.6);c.textAlign='left';for(let y=30;y<=OH-12;y+=10)c.fillText(String((y-30)/10),7.5,y+.8)}
  const hl=0;c.fillStyle='#333';if(L.fixed){c.textAlign='center';c.font=`600 ${11*PT}px Inter, sans-serif`;c.fillText(h1,OW/2,14);c.font=`400 ${7.5*PT}px Inter, sans-serif`;c.fillText(h2,OW/2,20)}else prHdrCanvas(c,L,h1,h2+' · folha '+L.name+(L.rot?' (molde girado 90°)':''))
  let okPx=true;try{okPx=c.getImageData(0,0,1,1).data[3]>0}catch(e){okPx=false}// iPhone sem memória: o canvas volta vazio e o JPEG sairia preto
- if(!okPx){cv.width=cv.height=0;if((_q||1)>.3)return page(PW,PH,fn,h1,h2,bb,fixed,(_q||1)*.6);throw new Error('Sem memória para desenhar a folha. Feche outras abas e tente de novo.')}
+ if(!okPx){cv.width=cv.height=0;if((_q||1)>.3)return page(PW,PH,fn,h1,h2,bb,fixed,(_q||1)*.6,_o);throw new Error('Sem memória para desenhar a folha. Feche outras abas e tente de novo.')}
  const img=cv.toDataURL('image/jpeg',.97);cv.width=cv.height=0;return{PW:OW,PH:OH,img,vec:rec,hdrL:hl,layout:L}}
 function pages(art){const nm=`${CATS[S.cat].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.dh)} × ${fmt(S.dw)} × ${fmt(S.dd)} cm`,P=[];
  const box=lines=>{if(S.imp){const L=impLayout();if(L.n)return page(L.PW,L.PH,c=>drawImp(c,lines,L),nm+` · ${L.n} por folha`,`Imprimir em 100% · ${S.impPaper} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte com sangria de 3 mm'),null,true)}
   const sub2=`Imprimir em 100% (tamanho real) · ${GEO.custom?'folha personalizada':GEO.pname} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
   return page(GEO.PW,GEO.PH,c=>draw(c,lines),nm,sub2,GEO.pbb)};
  const hd=l=>'Imprimir em 100% (tamanho real) · '+(l?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
- if(S.model!=='cartucho'){const G2=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom(),nm2=XM[S.model]?`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`:S.model==='cilindrica'?`CILÍNDRICA · ${(S.b1+' '+S.b2).trim()} ${S.vol} — Ø ${fmt(S.cd)} × ${fmt(S.ch)} cm`:`RÍGIDA · ${(S.b1+' '+S.b2).trim()} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`,sub=' · folha '+G2.pname+' — imprimir em 100% (não ajustar à página)'+(S.model==='rigida'?' · papel couché 120–157 g':'');
+ const SP=(S.prSplitA4&&PRSPLIT&&!S.imp)?splitInfo():null;
+ if(SP&&SP.ok){const base=S.model==='cartucho'?nm:`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`;
+  for(const lines of(art?[true,false]:[true]))for(const part of[1,2]){
+   const title=(lines?'':'ARTE · ')+base+` · Parte ${part} de 2`,
+    sub=`Imprimir em 100% (tamanho real) · Parte ${part} de 2 · `+(lines?'cinza = corte, vermelho tracejado = vinco · cole a aba “cole aqui” na faixa rosa “encaixe aqui”, alinhando A com A':'arte com a aba de emenda de 12 mm (a arte continua, sem fio branco)'),
+    pg=page(297,210,splitDrawPart(SP,part,lines),title,sub,SP.parts[part-1],false,1,SP.opts);
+   pg.layout.split={part,of:2,axis:SP.axis,at:SP.at,s0:SP.s0,s1:SP.s1,tab:SPLIT_TAB,seam:SP.name,lines};
+   pg.layout.reason=`Parte ${part} de 2 em ${pg.layout.name}: corte na ${SP.name}, aba de emenda de 12 mm com arte contínua. Cole alinhando A com A antes de montar.`;
+   splitClipVec(pg,SP,part);P.push(pg)}}
+ else if(S.model!=='cartucho'){const G2=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom(),nm2=XM[S.model]?`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`:S.model==='cilindrica'?`CILÍNDRICA · ${(S.b1+' '+S.b2).trim()} ${S.vol} — Ø ${fmt(S.cd)} × ${fmt(S.ch)} cm`:`RÍGIDA · ${(S.b1+' '+S.b2).trim()} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`,sub=' · folha '+G2.pname+' — imprimir em 100% (não ajustar à página)'+(S.model==='rigida'?' · papel couché 120–157 g':'');
   const hdr=(p,f)=>{const o=p.place[0];HDRL=p.tight&&o.it.hdrW?o.x+o.it.hdrW:0;try{return f()}finally{HDRL=0}};
   const IL=S.imp?impLayout():null;
   if(IL&&IL.n){P.push(page(IL.PW,IL.PH,c=>drawImp(c,true,IL),nm2+` · ${IL.n} por folha`,`Imprimir em 100% · ${S.impPaper} · cinza = corte, vermelho tracejado = vinco`,null,true));
@@ -4562,7 +4725,7 @@ function pages(art){const nm=`${CATS[S.cat].n.toUpperCase()} · ${(S.b1+' '+S.b2
  if(S.tagOn){const L=tagLayout();if(L.n){P.push(page(210,297,c=>drawTags(c,L,true),`TAGS ${fmt(S.tagW)} × ${fmt(TAG_SQ.includes(S.tagShape)?S.tagW:S.tagH)} cm · ${L.n} por folha`,'Imprimir em 100% · A4 · cartão 250–300 g/m² · cinza = corte, vermelho tracejado = vinco',null,true));if(!VMODE)P.push(page(210,297,c=>drawTags(c,L,false),'ARTE DAS TAGS (sem linhas)','Para gráfica: mesma posição da folha anterior',null,true))}}
  if(S.labOn){const L=labLayout();if(L.n)P.push(page(210,297,c=>drawLabels(c,L),`RÓTULOS ${fmt(S.labW)} × ${fmt(S.labH)} cm · ${L.n} por folha`,'Imprimir em 100% · A4 · papel adesivo (vinil ou couché) · corte na linha cinza',null,true))}
  return P}
-function makePdf(art){const P=pages(art),o=p=>p.PW>p.PH?'l':'p',pdf=new window.jspdf.jsPDF({unit:'mm',format:[P[0].PW,P[0].PH],orientation:o(P[0])});
+function makePdf(art){const ks=PRSPLIT;PRSPLIT=1;let P;try{P=pages(art)}finally{PRSPLIT=ks}const o=p=>p.PW>p.PH?'l':'p',pdf=new window.jspdf.jsPDF({unit:'mm',format:[P[0].PW,P[0].PH],orientation:o(P[0])});
  P.forEach((p,i)=>{if(i)pdf.addPage([p.PW,p.PH],o(p));pdf.addImage(p.img,'JPEG',0,0,p.PW,p.PH)});return pdf.output('blob')}
 
 /* ================= Editor livre (fase 1, camada aditiva) =================
