@@ -543,14 +543,14 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   </section>
   
   <section class="card" data-g="imprimir" id="prCard"><h2>Configuração de impressão</h2>
-   <p class="sub" style="margin:0 0 10px">O molde sai sempre em tamanho real (1:1). Só a folha muda: o site nunca reduz, corta ou deforma o molde para caber. A margem é medida da linha de corte até a borda; a maioria das impressoras de casa precisa de 4 a 5 mm.</p>
+   <p class="sub" style="margin:0 0 10px">O molde sai sempre em tamanho real (1:1). Só a folha muda: o site nunca reduz, corta ou deforma o molde para caber. A margem é medida da linha de corte até a borda; o padrão recomendado é 5 mm (a maioria das impressoras de casa precisa de 4 a 5 mm). Dá para baixar até 0 mm para o molde caber no A4, mas margem menor que 5 mm é apertada e a impressora pode cortar a borda/sangria.</p>
    <label>Modo</label><div class="chips" id="prModePick"><button type="button" data-k="auto">Automático</button><button type="button" data-k="manual">Manual</button></div>
    <div id="prManBox" hidden style="margin-top:10px">
     <label>Papel</label><div class="chips" id="prPaperPick"><button type="button" data-k="A4">A4</button><button type="button" data-k="A3">A3</button><button type="button" data-k="custom">Personalizado</button></div>
     <div class="grid" id="prCustomBox" hidden style="margin-top:8px"><div class="f"><label for="prCW">Largura da folha (mm)</label><input type="number" inputmode="numeric" id="prCW" min="100" max="2000" step="1"></div><div class="f"><label for="prCH">Altura da folha (mm)</label><input type="number" inputmode="numeric" id="prCH" min="100" max="2000" step="1"></div></div>
     <label style="margin-top:10px">Orientação</label><div class="chips" id="prOriPick"><button type="button" data-k="paisagem">Paisagem</button><button type="button" data-k="retrato">Retrato</button></div>
    </div>
-   <div class="f" style="margin-top:10px;max-width:260px"><label for="prMar">Margem do corte até a borda (mm)</label><input type="number" inputmode="numeric" id="prMar" min="5" max="25" step="1"></div>
+   <div class="f" style="margin-top:10px;max-width:260px"><label for="prMar">Margem do corte até a borda (mm) — padrão 5</label><input type="number" inputmode="numeric" id="prMar" min="0" max="25" step="1"><p class="sub bad" id="prMarWarn" hidden style="margin-top:6px"></p></div>
    <div id="prSplitBox" hidden style="margin-top:10px"><label class="tg"><input type="checkbox" id="prSplitA4"> Minha impressora só imprime A4 → dividir em 2 folhas</label><p class="sub" id="prSplitMsg" style="margin:4px 0 0"></p></div>
    <div class="prWrap"><canvas id="prPv" width="320" height="230" aria-label="Pré-visualização da folha"></canvas><div class="prRes" id="prRes" role="status"></div></div>
    <div class="row" id="prRecBox" hidden style="margin-top:8px"><button type="button" class="btn" id="prUseRec">Usar o papel recomendado</button></div>
@@ -685,7 +685,7 @@ const HA_NUM={dh:HA_DIM,dw:HA_DIM,dd:HA_DIM,cd:HA_DIM,ch:HA_DIM,clh:HA_DIM,rl:HA
  sz:[-1,3],p:[-1,60],insN:[1,4],impCols:[1,12],impRows:[1,12],bdN:[0,200],bdSeed:[-1e6,1e6],patSeed:[-1e6,1e6],
  texScale:HA_PCT,tsAll:HA_PCT,tsBrand:HA_PCT,tsName:HA_PCT,tsSmall:HA_PCT,lsAll:[50,250],lsBrand:[50,250],lsName:[50,250],lsType:[50,250],lsVol:[50,300],lsExtra:[50,250],lsIcon:[50,250],lgSize:[10,400],lgCropL:[0,45],lgCropR:[0,45],lgCropT:[0,45],lgCropB:[0,45],lgX:[-50,50],lgY:[-50,50],lgRot:[-180,180],lgOp:[0,100],vi:[0,100],split:[0,100],winW:[0,100],winH:[0,100],winY:[0,100],
  bdOp:[0,100],bdScale:HA_PCT,patSize:[0,100],patDens:[0,100],patOp:[0,100],cornerSize:HA_PCT,labOp:[0,100],backPlateOpacity:[0,100],liqN:[0,100],labY:[0,100],
- bleedMM:[0,20],insGap:[0,5],cT:[0,100],cG:[0,100],cF:[0,100],sides:[3,8],pT:[.05,5],rt:[.1,10],rlid:[0,100],lvw:[1,100],tampaSaia:[0,30],tampaFolga:[0,10],tampaOpen:[0,100],impGap:[0,50]};Object.assign(HA_NUM,{maPlanSg:[-1,1],maPlanS:[30,300],maPlanX:[-200,200],maPlanY:[-200,200],maPlanR:[-1,270]});for(const k of['All','Front','Back','Top'])Object.assign(HA_NUM,{['ma'+k+'Z']:[100,400],['ma'+k+'X']:[-100,100],['ma'+k+'Y']:[-100,100]});
+ bleedMM:[0,20],insGap:[0,5],cT:[0,100],cG:[0,100],cF:[0,100],sides:[3,8],pT:[.05,5],rt:[.1,10],rlid:[0,100],lvw:[1,100],tampaSaia:[0,30],tampaFolga:[0,10],tampaOpen:[0,100],impGap:[0,50],prMar:[0,25]};Object.assign(HA_NUM,{maPlanSg:[-1,1],maPlanS:[30,300],maPlanX:[-200,200],maPlanY:[-200,200],maPlanR:[-1,270]});for(const k of['All','Front','Back','Top'])Object.assign(HA_NUM,{['ma'+k+'Z']:[100,400],['ma'+k+'X']:[-100,100],['ma'+k+'Y']:[-100,100]});
 const HA_INT=new Set(['sz','p','insN','impCols','impRows','bdN','sides']);
 const HA_COLOR=new Set(['base','vein','acc','lab','base2','labBg','labTxt','labLine','bdCustom','patCustom','backPlateColor','tcB','tcT']);
 const HA_NESTED={
@@ -748,12 +748,14 @@ const PAPERS=[['A4',210,297],['A4 deitado',297,210],['A3',297,420],['A3 deitado'
 const PRINT_PAPERS={A4:[297,210],A3:[420,297]};// medidas em paisagem (largura × altura), em mm
 const PR_GAP=10;// distância entre peças na mesma folha
 var PRPLAN=0,PRSPLIT=0,PR_PLAN_C={k:'',v:[]};
-const PR_EDGE=5;// nada é impresso a menos de 5 mm da borda do papel (margem mínima e cabeçalho)
-function prOpts(){const m=+S.prMar;return{mode:S.prMode==='manual'?'manual':'auto',paper:['A4','A3','custom'].includes(S.prPaper)?S.prPaper:'A4',orient:S.prOri==='retrato'?'retrato':'paisagem',
- custom:[Math.max(100,Math.min(2000,+S.prCW||500)),Math.max(100,Math.min(2000,+S.prCH||350))],margin:Number.isFinite(m)?Math.max(PR_EDGE,Math.min(25,m)):PR_EDGE}}
+const PR_EDGE=5;// cabeçalho/régua nunca a menos de 5 mm da borda do papel (quando há faixa livre para eles)
+const PR_MAR_MIN=0,PR_MAR_DEF=5;// margem do corte até a borda: padrão recomendado 5 mm, mas o usuário pode baixar até 0 para caber no A4
+function prOpts(){const m=(S.prMar===''||S.prMar==null)?NaN:+S.prMar;return{mode:S.prMode==='manual'?'manual':'auto',paper:['A4','A3','custom'].includes(S.prPaper)?S.prPaper:'A4',orient:S.prOri==='retrato'?'retrato':'paisagem',
+ custom:[Math.max(100,Math.min(2000,+S.prCW||500)),Math.max(100,Math.min(2000,+S.prCH||350))],margin:Number.isFinite(m)?Math.max(PR_MAR_MIN,Math.min(25,m)):PR_MAR_DEF}}
 function prSheet(paper,orient,custom){let w,h;if(paper==='custom'){w=Math.max(custom[0],custom[1]);h=Math.min(custom[0],custom[1])}else[w,h]=PRINT_PAPERS[paper];return orient==='retrato'?[h,w]:[w,h]}
 const prName=(paper,orient,d)=>paper==='custom'?`Personalizado ${Math.round(d[0])} × ${Math.round(d[1])} mm`:`${paper} ${orient}`;
 const mmf=v=>String(Math.round(v)).replace('.',',');
+const prMarWarn=m=>m<PR_MAR_DEF?` ⚠ Margem apertada (${mmf(m)} mm, abaixo dos 5 mm recomendados): a maioria das impressoras de casa não imprime até a borda e pode cortar a borda/sangria do molde. Confira a primeira folha; se cortar, volte para 5 mm e use A3 ou o molde dividido em 2 folhas A4.`:'';
 // b = {w,h}: tamanho da linha de corte de tudo que vai na folha; b.ext=[esq,dir,cima,baixo]: até onde vai o desenho completo (sangria, abas, nomes) a partir do centro do corte
 function resolvePrintLayout(b,o){o=o||prOpts();const m=o.margin,w=Math.max(1,b.w),h=Math.max(1,b.h),e=b.ext||[w/2,w/2,h/2,h/2],fw=e[0]+e[1],fh=e[2]+e[3];
  const fitIn=(W,H,cw,ch)=>cw+2*m<=W+.01&&ch+2*m<=H+.01;// o que precisa caber é a linha de corte + margem; a sangria é sobra de arte e pode ser aparada na borda
@@ -761,11 +763,11 @@ function resolvePrintLayout(b,o){o=o||prOpts();const m=o.margin,w=Math.max(1,b.w
   return{paper,orient,PW:d[0],PH:d[1],name:prName(paper,orient,d),availW:d[0]-2*m,availH:d[1]-2*m,content:{w,h,fw,fh},ext:e,margin:m,fits:straight||turned,rot:!straight&&turned,mode:o.mode,reason}};
  const desc=`Seu molde ocupa ${mmf(w)} × ${mmf(h)} mm (linha de corte)`+(fw-w>.5||fh-h>.5?`, ${mmf(fw)} × ${mmf(fh)} mm com sangria e abas`:'');
  if(o.mode==='manual'){const d=prSheet(o.paper,o.orient,o.custom),r=mk(o.paper,o.orient,d,'');
-  if(r.fits){r.reason=`${desc}. Cabe no papel escolhido (${r.name})${r.rot?', com o molde girado 90° na folha':''}, em tamanho real.`;return r}
+  if(r.fits){r.reason=`${desc}. Cabe no papel escolhido (${r.name})${r.rot?', com o molde girado 90° na folha':''}, em tamanho real.`+prMarWarn(m);return r}
   const need=(W,H,cw,ch)=>[Math.max(0,cw+2*m-W),Math.max(0,ch+2*m-H)],a=need(d[0],d[1],w,h,e),t=need(d[0],d[1],h,w,[e[3],e[2],e[0],e[1]]),best=a[0]+a[1]<=t[0]+t[1]?a:t,rec=resolvePrintLayout(b,{...o,mode:'auto'});
   r.short={w:Math.ceil(best[0]),h:Math.ceil(best[1])};r.recommended=rec;
   r.reason=`${desc}. O papel ${r.name} não comporta o projeto com margem de ${mmf(m)} mm: faltam ${r.short.w} mm na largura e ${r.short.h} mm na altura. O molde não é reduzido. Recomendamos ${rec.name}.`;return r}
- for(const p of['A4','A3']){const r=mk(p,'paisagem',PRINT_PAPERS[p],'');if(r.fits){r.reason=p==='A4'?`${desc}. Cabe em A4 paisagem com margem de ${mmf(m)} mm${r.rot?' (molde girado 90° na folha)':''}.`:`${desc}. O papel A4 paisagem não comporta o projeto com as margens configuradas. Recomendamos A3 paisagem${r.rot?' (molde girado 90° na folha)':''}.`;return r}}
+ for(const p of['A4','A3']){const r=mk(p,'paisagem',PRINT_PAPERS[p],'');if(r.fits){r.reason=(p==='A4'?`${desc}. Cabe em A4 paisagem com margem de ${mmf(m)} mm${r.rot?' (molde girado 90° na folha)':''}.`:`${desc}. O papel A4 paisagem não comporta o projeto com as margens configuradas. Recomendamos A3 paisagem${r.rot?' (molde girado 90° na folha)':''}.`)+prMarWarn(m);return r}}
  const L1=Math.max(w+2*m,fw),S1=Math.max(h+2*m,fh),turn=S1>L1,d=[Math.ceil(Math.max(L1,S1)/10)*10,Math.ceil(Math.min(L1,S1)/10)*10],r=mk('custom','paisagem',d,'');
  if(d[0]>2000||d[1]>2000){r.fits=false;r.reason=`${desc}. É maior que a maior folha que o site gera (2 × 2 m). Divida o projeto em peças menores.`;return r}
  r.reason=`${desc}. Não cabe em A3 paisagem: use uma folha personalizada de ${d[0]} × ${d[1]} mm (plotter ou gráfica).`;return r}
@@ -3523,6 +3525,7 @@ function prDrawPv(L){const cv=$('prPv');if(!cv)return;const c=cv.getContext('2d'
 function prUI(){if(!$('prCard'))return;const o=prOpts();$('prModePick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===o.mode));$('prManBox').hidden=o.mode!=='manual';
  $('prPaperPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===o.paper));$('prOriPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===o.orient));$('prCustomBox').hidden=o.paper!=='custom';
  for(const[id,v]of[['prCW',o.custom[0]],['prCH',o.custom[1]],['prMar',o.margin]])if(document.activeElement!==$(id))$(id).value=v;
+ const mw=$('prMarWarn');if(mw){mw.hidden=!(o.margin<PR_MAR_DEF);mw.textContent=o.margin<PR_MAR_DEF?`⚠ Margem apertada: ${mmf(o.margin)} mm (o recomendado é 5 mm). A impressora de casa pode cortar a borda/sangria do molde — confira a primeira folha.`:''}
  const L=prSheetsNow(),r=$('prRes');r.textContent='';prDrawPv(L[0]);if(!L.length)return;
  const head=document.createElement('b');head.textContent=L.length===1?L[0].name:`${L.length} folhas`;r.append(head,document.createElement('br'));
  L.forEach((x,i)=>{const p=document.createElement('div');p.style.marginTop='6px';const st=document.createElement('span');st.className=x.fits?'ok':'bad';st.textContent=(x.fits?'✓ Compatível':'✗ Não cabe')+(L.length>1?` · folha ${i+1} (${x.name})`:'');

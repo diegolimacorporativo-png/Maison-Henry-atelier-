@@ -1,6 +1,7 @@
-# Margem mínima de 5 mm nas folhas de impressão (A4/A3) e marca inteira na frente do topo inclinado.
+# Margem do molde: padrão recomendado de 5 mm, mas o usuário pode baixar até 0 mm para caber
+# no A4 (com aviso de margem apertada); cabeçalho/régua a 5 mm da borda e marca inteira no topo inclinado.
 # Não depende de CDN: só usa funções do próprio site (layout de folha e desenho em canvas).
-import os
+import base64, os, re
 from playwright.sync_api import sync_playwright
 
 URL = os.environ.get('HA_URL', 'http://localhost:8765/atelie.html?ha-test=1')
@@ -23,10 +24,14 @@ with sync_playwright() as p:
     # 1) margem padrão e mínima
     pad = pg.evaluate("(()=>({def:__HA.S.prMar,min:document.getElementById('prMar').min,o:__HA.print.margin()}))()")
     ok('margem padrão do molde é 5 mm', pad['def'] == 5 and pad['o'] == 5, pad)
-    ok('campo de margem não aceita menos de 5 mm', pad['min'] == '5', pad['min'])
+    ok('campo de margem aceita baixar até 0 mm', pad['min'] == '0', pad['min'])
     for v in (0, 3, 4.9):
         m = pg.evaluate("v=>{__HA.set({prMar:v});return __HA.print.margin()}", v)
-        ok(f'margem {v} mm é elevada para 5 mm', m == 5, m)
+        ok(f'margem menor que 5 mm é respeitada ({v} mm)', m == v, m)
+    m = pg.evaluate("()=>{__HA.set({prMar:-2});return __HA.print.margin()}")
+    ok('margem negativa é limitada a 0 mm', m == 0, m)
+    m = pg.evaluate("()=>{__HA.set({prMar:''});return __HA.print.margin()}")
+    ok('margem vazia volta ao padrão de 5 mm', m == 5, m)
     m = pg.evaluate("()=>{__HA.set({prMar:12});return __HA.print.margin()}")
     ok('margem maior que 5 mm é respeitada (12 mm)', m == 12, m)
 
@@ -50,6 +55,37 @@ with sync_playwright() as p:
             ok(f'{nome} · folha {i}: margem do corte ≥ 5 mm', r['margin'] >= 5 - 1e-6, r['margin'])
             ok(f'{nome} · folha {i}: régua e título a ≥ 5 mm da borda do papel',
                r['n'] == 0 or r['min'] >= 5 - 1e-6, f"mais perto: {r['min']} mm" if r['min'] is not None else 'sem cabeçalho')
+
+    # 2b) caso exato: caixa 11,5 × 5,8 × 3,6 cm (corte 217 × 204 mm)
+    base = dict(model='cartucho', dh=11.5, dw=5.8, dd=3.6, rl=11.5, rw=5.8, rh=3.6, mInt=True, pT=.4,
+                ins=False, tagOn=False, labOn=False, imp=False, prMode='auto', prSplitA4=False, vText=False)
+    pg.evaluate("o=>__HA.set(o)", {**base, 'prMar': 5})
+    pg.wait_for_timeout(250)
+    sh = pg.evaluate("__HA.print.sheets()")
+    sp = pg.evaluate("__HA.split()")
+    ok('caso exato com padrão 5 mm: recomenda A3 (não cabe no A4)', sh and sh[0]['paper'] == 'A3' and sh[0]['fits'], sh[0]['name'] if sh else None)
+    ok('caso exato com padrão 5 mm: molde dividido em 2 folhas A4 continua oferecido',
+       bool(sp and sp['scope'] and not sp['fitsA4'] and sp['ok']), sp and sp['reason'][:80])
+    for mar in (3, 0):
+        pg.evaluate("o=>__HA.set(o)", {**base, 'prMar': mar})
+        pg.wait_for_timeout(250)
+        sh = pg.evaluate("__HA.print.sheets()")
+        x = sh[0] if sh else {}
+        ok(f'caso exato com margem {mar} mm: cabe em A4 paisagem 297 × 210 mm',
+           x.get('paper') == 'A4' and x.get('PW') == 297 and x.get('PH') == 210 and x.get('fits'), x.get('name'))
+        ok(f'caso exato com margem {mar} mm: corte continua 217 × 204 mm (molde não encolhido)',
+           abs(x['content']['w'] - 217) < 1 and abs(x['content']['h'] - 204) < 1, x.get('content'))
+        ok(f'caso exato com margem {mar} mm: aviso claro de margem apertada',
+           'Margem apertada' in x.get('reason', '') and 'cortar a borda/sangria' in x.get('reason', ''), x.get('reason', '')[-120:])
+        warn = pg.evaluate("(()=>{const e=document.getElementById('prMarWarn');return{hidden:e.hidden,text:e.textContent}})()")
+        ok(f'caso exato com margem {mar} mm: aviso visível junto ao campo', (not warn['hidden']) and 'Margem apertada' in warn['text'], warn)
+    # PDF de casa do caso exato com margem 3 mm: página A4 paisagem em tamanho real (1:1)
+    pg.evaluate("o=>__HA.set(o)", {**base, 'prMar': 3})
+    pg.wait_for_timeout(250)
+    pdf = base64.b64decode(pg.evaluate("__HA.print.pdf(false)"))
+    mb = [(round(float(a) / 72 * 25.4), round(float(b) / 72 * 25.4))
+          for a, b in re.findall(rb'/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]', pdf)]
+    ok('caso exato com margem 3 mm: PDF 1:1 em A4 paisagem (297 × 210 mm)', bool(mb) and all(m == (297, 210) for m in mb), mb)
 
     # 3) cabeçalho: faixa livre curta demais não desenha nada (em vez de encostar na borda)
     r = pg.evaluate("()=>__HA.print.hdrFor(297,210,[110,110,80,80])")
