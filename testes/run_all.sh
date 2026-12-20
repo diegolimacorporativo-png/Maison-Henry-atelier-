@@ -3,6 +3,8 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 PYTHON="${PYTHON:-python3}"
+# as bibliotecas do CDN (three, jsPDF...) são servidas de cópias locais do npm: a suíte não depende do cdnjs/jsDelivr
+RUN=("$PYTHON" testes/rodar_com_cdn_local.py)
 LOG_DIR="${TMPDIR:-/tmp}/henry-atelier-tests"
 OUT_DIR="${TMPDIR:-/tmp}/henry-atelier-amostras"
 mkdir -p "$LOG_DIR" "$OUT_DIR"
@@ -101,6 +103,10 @@ TESTS=(
   testes/teste_biblioteca_previa.py
   testes/teste_difusor_spray.py
   testes/teste_minha_arte.py
+  testes/teste_molde_dividido_a4.py
+  testes/teste_logo_editavel.py
+  testes/teste_rotulo_tamanhos.py
+  testes/teste_margem_a4_marca.py
 )
 
 PASS=0
@@ -113,27 +119,27 @@ for test in "${TESTS[@]}"; do
   echo "==> $test"
   case "$name" in
     t25_navegacao)
-      HA_URL="http://127.0.0.1:8768/" "$PYTHON" "$test" >"$log" 2>&1
+      HA_URL="http://127.0.0.1:8768/" "${RUN[@]}" "$test" >"$log" 2>&1
       code=$?
       ;;
     t26_paginas)
-      HA_URL="http://127.0.0.1:8769/" "$PYTHON" "$test" >"$log" 2>&1
+      HA_URL="http://127.0.0.1:8769/" "${RUN[@]}" "$test" >"$log" 2>&1
       code=$?
       ;;
     t27_modelo_do_inicio)
-      HA_URL="http://127.0.0.1:8765/criar?ha-test" "$PYTHON" "$test" >"$log" 2>&1
+      HA_URL="http://127.0.0.1:8765/criar?ha-test" "${RUN[@]}" "$test" >"$log" 2>&1
       code=$?
       ;;
     t28_biblioteca_filtros)
-      HA_URL="http://127.0.0.1:8768/" "$PYTHON" "$test" >"$log" 2>&1
+      HA_URL="http://127.0.0.1:8768/" "${RUN[@]}" "$test" >"$log" 2>&1
       code=$?
       ;;
     teste_etapa7_amostras)
-      HA_TEST_OUTPUT="$OUT_DIR" "$PYTHON" "$test" >"$log" 2>&1
+      HA_TEST_OUTPUT="$OUT_DIR" "${RUN[@]}" "$test" >"$log" 2>&1
       code=$?
       ;;
     *)
-      "$PYTHON" "$test" >"$log" 2>&1
+      "${RUN[@]}" "$test" >"$log" 2>&1
       code=$?
       ;;
   esac

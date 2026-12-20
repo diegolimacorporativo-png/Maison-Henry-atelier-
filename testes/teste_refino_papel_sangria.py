@@ -36,7 +36,8 @@ with sync_playwright() as p:
         cb=bbox(V[0]['vec']['cut']);bb=bbox(V[0]['vec']['bleed'])
         dl=[cb[0]-bb[0],cb[1]-bb[1],bb[2]-cb[2],bb[3]-cb[3]];ok(f'Cartucho com sangria de {B} mm: limite da sangria a {B} mm do corte',sum(abs(v-B)<.05 for v in dl)>=3 and max(dl)<=B*1.2,'lados: '+', '.join(f'{v:.2f}' for v in dl)+' mm (o lado maior é a quina chanfrada da aba)')
     G=pg.evaluate("(()=>{__HA.set({bleedMM:3});const G=__HA.geom();return [G.pname,G.netW,G.netH]})()")
-    ok('Sangria padrão (3 mm): cartucho 50 ml continua no A4 paisagem, mesmas medidas',G[0].startswith('A4') and abs(G[1]-217.4)<.01 and abs(G[2]-204)<.01,G)
+    # margem mínima de 5 mm: 204 + 2×5 = 214 mm passa dos 210 mm do A4, então o 50 ml agora vai para A3 (medidas do molde iguais)
+    ok('Sangria padrão (3 mm): cartucho 50 ml com as mesmas medidas, em A3 paisagem pela margem de 5 mm',G[0].startswith('A3') and abs(G[1]-217.4)<.01 and abs(G[2]-204)<.01,G)
     # 2) sangria e área segura nos outros modelos
     for m,st in XMS+[('cilindrica',"cd:6,ch:10,clh:3"),('rigida',"rl:12,rw:8,rh:5")]:
         V=pg.evaluate("(()=>{__HA.set({model:'%s',%s,bleedMM:3,vBleed:true,vSafe:true});return __HA.vec()})()"%(m,st))

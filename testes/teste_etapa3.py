@@ -45,7 +45,8 @@ with sync_playwright() as p:
     with pg.expect_download(timeout=120000) as d: pg.evaluate("document.getElementById('pdfPro').click()")
     data=open(d.value.path(),'rb').read()
     mb=[(round(float(a)/72*25.4,1),round(float(c)/72*25.4,1)) for a,c in re.findall(rb'/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]',data)]
-    ok('PDF para gráfica: 2 páginas por folha (arte + faca), tamanho real',len(mb)==2 and all(sorted(x)==[210.0,297.0] for x in mb),mb)
+    # margem mínima de 5 mm: o 50 ml (corte de 204 mm de altura) não cabe nos 210 mm do A4, então a folha é A3
+    ok('PDF para gráfica: 2 páginas por folha (arte + faca), tamanho real (A3, margem de 5 mm)',len(mb)==2 and all(sorted(x)==[297.0,420.0] for x in mb),mb)
     streams=[]
     for m in re.finditer(rb'stream\r?\n(.*?)\r?\nendstream',data,re.S):
         try: streams.append(zlib.decompress(m.group(1)))
