@@ -59,7 +59,8 @@ with sync_playwright() as p:
     # Desde o mecanismo central de impressão, a folha e a posição real saem de resolvePrintLayout (mesma decisão do PDF):
     # as margens são medidas nas linhas de corte da folha gerada.
     X=pg.evaluate("(()=>{__HA.set({model:'automatico',rl:11.5,rw:5.8,rh:3.6,mInt:true,pT:.4});const X=__HA.xm('automatico'),pg0=X.pages[0],o=pg0.place[0],V=__HA.print.vec()[0],b=V.box;return{pname:X.pname,PW:V.PW,PH:V.PH,cw:o.it.cw,ch:o.it.ch,sz:X.sz,margens:[b[0],b[1],V.PW-b[2],V.PH-b[3]]}})()")
-    ok('50 ml: folha A4 paisagem (nao A3), planificada pelo corte real e margens >= 4 mm',X['pname']=='A4 paisagem' and X['PW']==297 and X['PH']==210 and abs(X['cw']-204.6)<.01 and abs(X['ch']-201.832)<.01 and '20,5' in X['sz'] and min(X['margens'])>=4-1e-6,X)
+    # Com a margem mínima de 5 mm, o corte de 201,8 mm de altura não cabe nos 210 mm do A4 (201,8 + 2×5 = 211,8): vai para A3, nunca encolhido
+    ok('50 ml: A3 paisagem (não cabe no A4 com 5 mm de margem), planificada pelo corte real e margens >= 5 mm',X['pname']=='A3 paisagem' and X['PW']==420 and X['PH']==297 and abs(X['cw']-204.6)<.01 and abs(X['ch']-201.832)<.01 and '20,5' in X['sz'] and min(X['margens'])>=5-1e-6,X)
     X=pg.evaluate("(()=>{__HA.set({rl:13.5,rw:7,rh:4.2});return __HA.xm('automatico').pname})()")
     ok('100 ml: continua em A3 paisagem (corte maior que o A4)',X=='A3 paisagem',X)
     # validação

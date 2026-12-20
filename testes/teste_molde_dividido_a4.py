@@ -37,7 +37,7 @@ def pdf_pages(b64):
 def set_case(pg, model, h, w, d, split=True, **extra):
     st = dict(model=model, dh=h, dw=w, dd=d, rl=h, rw=w, rh=d, mInt=True, pT=.4,
               ins=False, tagOn=False, labOn=False, imp=False, prMode='auto',
-              prMar=3, prSplitA4=split, vText=False)
+              prMar=5, prSplitA4=split, vText=False)
     st.update(extra)
     pg.evaluate("o=>__HA.set(o)", st)
     pg.wait_for_timeout(250)

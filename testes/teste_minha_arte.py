@@ -110,8 +110,12 @@ with sync_playwright() as p:
     pg.click('#maPlanFit');pg.wait_for_timeout(300)
     ok('Encaixar de novo volta ao encaixe automático',pg.evaluate("__HA.print.maInfo().mp.R")==r0 and pg.evaluate("__HA.S.maPlanS")==100)
     pdfp=os.path.join(T,'arte.pdf');Image.new('RGB',(round(dh*k),round(dw*k)),(40,160,200)).save(pdfp)
-    pg.set_input_files('#maPlanF',pdfp);pg.wait_for_function("__HA.print.maInfo().plan&&__HA.print.maInfo().loaded.includes(__HA.print.maInfo().plan)",timeout=30000);pg.wait_for_timeout(800)
-    P=pg.evaluate("__HA.print.maPanels()")
+    pg.set_input_files('#maPlanF',pdfp);pg.wait_for_function("__HA.print.maInfo().plan&&__HA.print.maInfo().loaded.includes(__HA.print.maInfo().plan)",timeout=30000)
+    # o pdf.js desenha a página depois de carregar: espera a cor aparecer (até 15 s) em vez de um tempo fixo
+    for _ in range(60):
+        P=pg.evaluate("__HA.print.maPanels()")
+        if near(P['front']['c'],(40,160,200),25): break
+        pg.wait_for_timeout(250)
     ok('Planificação em PDF também funciona',near(P['front']['c'],(40,160,200),25),P['front']['c'])
     pg.evaluate("__HA.set({model:'rigida'})");pg.wait_for_timeout(500);pg.evaluate("maUI()")
     ok('Caixa de duas peças avisa que a planificação não entra',('mais de uma peça' in pg.text_content('#maPlanInf')),pg.text_content('#maPlanInf')[:80])
