@@ -3332,7 +3332,7 @@ function check(){const G=GEO,P=G.P,cm=v=>fmt(v/10),L=[];const ok='✓ ',wa='⚠ 
  L.push(['Folga',ok+`cabe um frasco de até ${fmt(S.dh-.6)} × ${fmt(S.dw-.5)} × ${fmt(S.dd-.5)} cm.`]);
  L.push(['Abas',(G.T>=9&&G.G>=10?ok:wa)+`encaixe de ${cm(G.T)} cm, cola de ${cm(G.G)} cm e guarda-pós de ${cm(G.F)} cm.`]);
  L.push(['Sangria',ok+'3 mm de arte para fora do corte; filetes e textos a pelo menos 2,5 mm das dobras.']);
- L.push(['Folha',(G.custom?wa:ok)+(G.custom?'maior que A3: só em gráfica.':`cabe em ${G.pname} com margem de 5 mm. O PDF tem régua de 5 cm para conferir a escala.`)]);
+ L.push(['Folha',(G.custom?wa:ok)+(G.custom?'maior que A3: só em gráfica.':`cabe em ${G.pname} com margem de ${mmf(prOpts().margin)} mm. O PDF tem régua de 5 cm para conferir a escala.`)]);
  const cz=S.codes?codesSize(G.P.back[3]-G.P.back[1]):null,d=(S.ean||'').replace(/\D/g,'');
  if(S.codes&&d)L.push(['Código de barras',eanDigits()?(cz&&cz.mod>=.264?ok+'EAN-13 válido, em tamanho que o leitor lê.':wa+'EAN válido, mas pequeno: teste a leitura antes.'):wa+'número inválido: confira os dígitos.']);
  if(S.cat!=='vela'&&!S.info)L.push(['Rotulagem',wa+'o verso está sem as informações obrigatórias. Use “Inserir modelo no verso” em Textos.']);
