@@ -315,6 +315,15 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    <div class="chips" id="libVis" style="margin:4px 0 10px"><button type="button" data-v="todos" aria-pressed="true">Todos</button><button type="button" data-v="natal" aria-pressed="false">🎄 Especial de Natal</button><button type="button" data-v="ar" aria-pressed="false">Arabian Luxury Collection</button><button type="button" data-v="fav" aria-pressed="false">♥ Favoritos</button><button type="button" data-v="rec" aria-pressed="false">Usados recentemente</button></div>
    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap"><small class="sub" id="libCount"></small><div class="row" style="gap:6px"><button type="button" class="btn sec" id="libClear" hidden>Limpar filtros</button><button type="button" class="btn sec" id="libUndo" hidden>Voltar ao meu projeto</button></div></div>
    <p class="sub" id="libMsg" role="status" style="margin:0 0 8px"></p>
+   <div id="libNatal" style="display:flex;gap:14px;flex-wrap:wrap;align-items:stretch;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;background:var(--card)">
+    <img id="libNatalImg" src="/assets/biblioteca/rotulos_natal_previa.svg" alt="Folha A4 com 12 rótulos de Natal Maison Henry" loading="lazy" style="width:150px;max-width:42vw;height:auto;align-self:flex-start;border-radius:10px;border:1px solid var(--line);background:#fff">
+    <div style="flex:1 1 240px;display:grid;gap:6px;align-content:start">
+     <b style="font-size:17px">🎄 Rótulos de Natal — Maison Henry</b>
+     <small class="sub">Folha A4 pronta para imprimir: 12 rótulos retangulares de 60 × 60 mm, em 4 modelos (Feliz Natal, Boas Festas, bola de Natal e “Com carinho” Para/De). Imprima em 100% (não ajustar à página) e corte nas linhas.</small>
+     <div class="row" style="gap:8px;margin-top:4px"><button type="button" class="btn" id="libNatalPdf">Baixar folha A4 (PDF)</button><button type="button" class="btn sec" id="libNatalPng">Baixar PNG 300 dpi</button></div>
+     <small class="sub" id="libNatalMsg" role="status"></small>
+    </div>
+   </div>
    <div class="libWrap"><button type="button" class="libArr" id="libPrev" aria-label="Anteriores">‹</button><div class="libGrid" id="libGrid"></div><button type="button" class="libArr" id="libNext" aria-label="Próximos">›</button></div><div class="libPager" id="libPager"></div>
   </section>
   <section class="card" data-g="proj"><h2>Meus projetos</h2>
@@ -4312,6 +4321,25 @@ function libSetup(){const opts=(id,vals,lab)=>{$(id).innerHTML=`<option value=""
   if(a==='salvar'){$('pName').value=P.n;const saved=saveProject(P.n);$('libMsg').textContent=saved===true?`“${P.n}” salvo em Meus projetos. Pode editar à vontade.`:saved==='cancel'?`Não salvei: já existe um projeto “${P.n}” e ele foi mantido do jeito que estava.`:'Não deu para salvar o projeto. Veja a mensagem em Meus projetos.';libRender();return}
   LIBUNDO=null;showGroup('pers');$('libMsg').textContent='';window.scrollTo({top:0,behavior:'smooth'})});
  libRender()}
+// ---------- Rótulos de Natal na Biblioteca (folha A4 pronta; não altera os modelos nem o editor) ----------
+(function(){const base=(/(^|\.)vercel\.app$|^localhost$|^127\./.test(location.hostname))?'':'https://henry-atelie.vercel.app';
+ const img=$('libNatalImg');if(img)img.src=base+'/assets/biblioteca/rotulos_natal_previa.svg';
+ const baixar=(arquivo,varGlobal,tipo,nome)=>{const msg=$('libNatalMsg');msg.textContent='Preparando o arquivo…';
+  const pronto=()=>{try{const b64=window[varGlobal];if(!b64)throw new Error('arquivo não carregou');
+    const bin=atob(b64),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([bytes],{type:tipo})),a=document.createElement('a');
+    a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    msg.textContent='Pronto: '+nome+' baixado. Imprima em 100% (não ajustar à página).';
+   }catch(e){msg.textContent='Não deu para baixar agora. Confira a conexão e toque de novo.'}};
+  if(window[varGlobal]){pronto();return}
+  const sc=document.createElement('script');sc.src=base+'/assets/biblioteca/'+arquivo;
+  sc.onload=pronto;sc.onerror=()=>{msg.textContent='Não deu para baixar agora. Confira a conexão e toque de novo.'};
+  document.head.appendChild(sc)};
+ const bp=$('libNatalPdf'),bg=$('libNatalPng');
+ if(bp)bp.onclick=()=>baixar('rotulos-natal-maison-henry-a4.pdf.js','__MH_ROTULOS_NATAL_PDF_B64','application/pdf','rotulos-natal-maison-henry-a4.pdf');
+ if(bg)bg.onclick=()=>baixar('rotulos-natal-maison-henry-a4.png.js','__MH_ROTULOS_NATAL_PNG_B64','image/png','rotulos-natal-maison-henry-a4.png');
+})();
 $('libPersonalize3d').addEventListener('click',()=>{if(!S.lib)return;S.lib=null;$('tabs').querySelector('[data-v="net"]')?.click();wzGo(1);$('libMsg').textContent='';const target=document.querySelector('.wzTop')||document.querySelector('section.card[data-g="monte"]');(target||$('groups')).scrollIntoView({behavior:'smooth',block:'start'});});
 
 function capUI(){const C=capS();$('capForma').value=C.forma;$('capMat').value=C.mat;$('capH').value=C.h;$('capD').value=C.d;$('capW').value=C.w;$('capP').value=C.p;$('capRr').value=C.rr;$('capCor').value=C.cor;$('capFaixa').value=C.faixa;$('capFmat').value=C.fmat;$('capRib').value=C.rib;$('capTopo').value=C.topo;$('capTxt').value=C.txt;$('capOn').checked=C.on;
