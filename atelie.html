@@ -747,7 +747,7 @@ const PAPERS=[['A4',210,297],['A4 deitado',297,210],['A3',297,420],['A3 deitado'
 // Margem = distância mínima da LINHA DE CORTE até a borda da folha. A sangria (sobra de arte além do corte) pode ocupar a margem e ser aparada na borda.
 const PRINT_PAPERS={A4:[297,210],A3:[420,297]};// medidas em paisagem (largura × altura), em mm
 const PR_GAP=10;// distância entre peças na mesma folha
-var PRPLAN=0,PRSPLIT=0,PR_PLAN_C={k:'',v:[]};
+var PRPLAN=0,PRSPLIT=0,PRHOME=0,PR_PLAN_C={k:'',v:[]};
 const PR_EDGE=5;// cabeçalho/régua nunca a menos de 5 mm da borda do papel (quando há faixa livre para eles)
 const PR_MAR_MIN=0,PR_MAR_DEF=5;// margem do corte até a borda: padrão recomendado 5 mm, mas o usuário pode baixar até 0 para caber no A4
 function prOpts(){const m=(S.prMar===''||S.prMar==null)?NaN:+S.prMar;return{mode:S.prMode==='manual'?'manual':'auto',paper:['A4','A3','custom'].includes(S.prPaper)?S.prPaper:'A4',orient:S.prOri==='retrato'?'retrato':'paisagem',
@@ -793,6 +793,62 @@ function prHdrPdf(pdf,L,t1,t2){const H=L.hdr,P=(s,x,y)=>s.k==='top'?[x,y]:s.k===
  if(H.ruler){const s=H.ruler,y=prHdrY0(s)+1,ln=(a,b,c2,d)=>{const p1=P(s,a,b),p2=P(s,c2,d);pdf.line(p1[0],p1[1],p2[0],p2[1])};ln(8,y,58,y);for(let k=0;k<=5;k++)ln(8+k*10,y,8+k*10,y+(k%5?2:3.5));const q=P(s,8,y+6.1);pdf.setFont('helvetica','normal');pdf.setFontSize(5);pdf.text('5 cm (confira com régua)',q[0],q[1],{angle:ang(s)})}
  if(H.title){const s=H.title,len=s.k==='top'||s.k==='bottom'?L.PW:L.PH,mw=len-(s.shared?78:16),y0=prHdrY0(s),q1=P(s,len-8,y0+2.2),q2=P(s,len-8,y0+6.4),o={angle:ang(s),align:'right',maxWidth:mw};
   if(s.t>=PR_HDR2){pdf.setFont('helvetica','bold');pdf.setFontSize(7.5);pdf.text(t1,q1[0],q1[1],o);pdf.setFont('helvetica','normal');pdf.setFontSize(6);pdf.text(t2,q2[0],q2[1],o)}else{const q=P(s,len-8,y0+2.2);pdf.setFont('helvetica','normal');pdf.setFontSize(5.5);pdf.text(t1+' · '+t2,q[0],q[1],o)}}}
+// ---------- Rótulo das páginas do PDF de casa (só makePdf/homePages ligam PRHOME) ----------
+// Cada página diz, numa faixa bem visível fora da área do molde, se é a página para
+// imprimir em casa e montar (molde com linhas) ou a arte limpa opcional (sem linhas).
+// A faixa vai na maior faixa livre da folha (a mesma lógica do cabeçalho/régua): com
+// margem 0 e o molde encostando em cima/embaixo, ela vai na lateral livre, girada,
+// sem cobrir painel, corte ou sangria e sem reduzir a escala 1:1. Gráfica/SVG/DXF e
+// folha de prova não ligam PRHOME, então não ganham o rótulo.
+const HOME_LBL={
+ molde:{full:'IMPRIMA ESTA PÁGINA EM CASA — molde com linhas de corte e vinco · imprimir em 100%',
+        short:'IMPRIMA ESTA PÁGINA EM CASA — molde · 100%',bg:'#14532d',fg:'#ffffff',bd:'#14532d'},
+ arte:{full:'ARTE LIMPA — sem linhas · só imprima se quiser a caixa sem guias de corte e dobra',
+       short:'ARTE LIMPA — sem linhas · opcional',bg:'#fef3c7',fg:'#7c2d12',bd:'#b45309'}};
+function prHomeBand(c,x,y,w,h,kind,text){
+ const st=HOME_LBL[kind];c.save();c.fillStyle=st.bg;c.strokeStyle=st.bd;c.lineWidth=.5;
+ c.beginPath();c.rect(x,y,w,h);c.fill();c.stroke();
+ let fs=Math.min(4.6,h*.52),t=text;
+ const setF=()=>c.font=`700 ${fs}px Inter, sans-serif`;setF();
+ while(fs>3.4&&c.measureText(t).width>w-6){fs-=.2;setF()}
+ c.fillStyle=st.fg;c.textAlign='center';c.textBaseline='middle';
+ if(c.measureText(t).width>w-6&&h>=13){ // faixa larga: texto completo em 2 linhas
+  const cuts=[...t.matchAll(/ — | · /g)].map(m=>m.index);
+  let best=null;fs=Math.min(4.4,h*.34);setF();
+  for(const i of cuts){const a=t.slice(0,i),b2=t.slice(i+3),mx=Math.max(c.measureText(a).width,c.measureText(b2).width);
+   if(!best||mx<best.mx)best={a,b:b2,mx}}
+  while(fs>2.8&&best.mx>w-6){fs-=.2;setF();best.mx=Math.max(c.measureText(best.a).width,c.measureText(best.b).width)}
+  c.fillText(best.a,x+w/2,y+h/2-fs*.62,w-5);c.fillText(best.b,x+w/2,y+h/2+fs*.62,w-5);
+  c.restore();return t}
+ if(c.measureText(t).width>w-6){t=HOME_LBL[kind].short+(text.includes('Parte ')?' · '+text.split('· ').pop():'');setF();
+  while(fs>2.6&&c.measureText(t).width>w-6){fs-=.2;setF()}}
+ c.fillText(t,x+w/2,y+h/2+.2,w-5);
+ c.restore();return t}
+// desenha o rótulo e devolve {kind,text,strip} (ou null); L = layout da folha
+function prHomeLabel(c,L,kind,suffix){
+ if(!PRHOME||!HOME_LBL[kind])return null;
+ const text=HOME_LBL[kind].full+(suffix?' · '+suffix:'');
+ if(L.fixed){ // folha fixa (tags/rótulos/várias por folha): faixa no topo, título desce
+  const t=prHomeBand(c,66,1.2,L.PW-74,9.6,kind,text);return{kind,text:t,strip:'topo-fixo'}}
+ const free=L.free||{top:0,bottom:0,left:0,right:0},H=L.hdr||{};
+ const cand=[['top',L.PW],['bottom',L.PW],['left',L.PH],['right',L.PH]]
+  .map(([k,len])=>({k,len,t:free[k]||0,
+    role:H.ruler&&H.ruler.k===k?'ruler':H.title&&H.title.k===k&&!H.title.shared?'title':'free'}))
+  .filter(a=>a.t>=5.5&&a.len>=90)
+  .sort((a,b)=>((a.role==='title')-(b.role==='title'))||(b.t-a.t));
+ // sem faixa livre utilizável (molde ocupando a folha inteira): faixa no topo sobre
+ // a sangria da borda, para a página nunca sair sem dizer qual é qual
+ const a=cand[0]||{k:'top',len:L.PW,t:0,role:'fallback'};
+ const bh=a.t>=20?16:a.t>=14?13:Math.max(7.5,Math.min(11,a.t+2.5)),y0=Math.max(0,(a.t-bh)/2);
+ const x0=a.role==='ruler'?66:8,w=a.len-x0-8;
+ let t;
+ c.save();
+ if(a.k==='top')t=prHomeBand(c,x0,y0,w,bh,kind,text);
+ else if(a.k==='bottom')t=prHomeBand(c,x0,L.PH-a.t+y0,w,bh,kind,text);
+ else if(a.k==='left'){c.translate(a.t-y0,0);c.rotate(Math.PI/2);t=prHomeBand(c,x0,-bh,w,bh,kind,text)}
+ else{c.translate(L.PW-a.t+y0,L.PH);c.rotate(-Math.PI/2);t=prHomeBand(c,x0,-bh,w,bh,kind,text)}
+ c.restore();
+ return{kind,text:t,strip:a.k+(a.role==='fallback'?'-sem-faixa-livre':'')}}
 // caixa de conteúdo medida no desenho (para folhas sem caixa conhecida): renderiza a 2 px/mm e acha a área não branca
 function prMeasure(PW,PH,fn){const k=2,pad=Math.max(PW,PH),cv=document.createElement('canvas');cv.width=Math.ceil((PW+2*pad)*k);cv.height=Math.ceil((PH+2*pad)*k);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.setTransform(k,0,0,k,pad*k,pad*k);
  try{fn(c)}catch(e){cv.width=cv.height=0;return[0,0,PW,PH]}let d;try{d=c.getImageData(0,0,cv.width,cv.height).data}catch(e){cv.width=cv.height=0;return[0,0,PW,PH]}const W=cv.width,H=cv.height;cv.width=cv.height=0;let x0=W,y0=H,x1=-1,y1=-1;
@@ -3567,10 +3623,10 @@ if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||new URLSearchP
   if(!G)one(GEO.PW,GEO.PH,c=>draw(c,false));else G.pages.forEach(p=>one(p.PW,p.PH,c=>drawPageP(c,p,false)));return res},block:()=>prBlock(),set:o=>prSet(o),
  pages:()=>pages(false).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,fits:p.layout&&p.layout.fits,rot:p.layout&&p.layout.rot,fixed:!!(p.layout&&p.layout.fixed)}))},
  split:()=>{const sp=splitInfo();return sp?{scope:sp.scope,fitsA4:sp.fitsA4,ok:sp.ok,axis:sp.axis,at:sp.at,s0:sp.s0,s1:sp.s1,seam:sp.name,tab:sp.tab,wholeCut:sp.wholeCut,parts:sp.parts,reason:sp.reason,layouts:sp.layouts?sp.layouts.map(L=>({name:L.name,PW:L.PW,PH:L.PH,rot:L.rot,fits:L.fits,content:L.content,margin:L.margin,hdr:!!(L.hdr&&L.hdr.ruler)})):null}:null},
- homePages:art=>{const ks=PRSPLIT;PRSPLIT=1;try{return pages(!!art).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,split:p.layout&&p.layout.split||null,reason:p.layout&&p.layout.reason,img:p.img||null}))}finally{PRSPLIT=ks}},
+ homePages:art=>{const ks=PRSPLIT,kh=PRHOME;PRSPLIT=1;PRHOME=1;try{return pages(!!art).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,split:p.layout&&p.layout.split||null,reason:p.layout&&p.layout.reason,label:p.layout&&p.layout.homeLabel||null,img:p.img||null}))}finally{PRSPLIT=ks;PRHOME=kh}},
  provaVec:()=>vecPages(1).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,split:p.layout&&p.layout.split||null,cut:p.layout&&p.layout.cut,rot:!!(p.layout&&p.layout.rot),vec:p.vec?{cut:p.vec.cut,fold:p.vec.fold,glue:p.vec.glue}:null})),
  pdfHome:async art=>{await loadLib('jspdf');const b=makePdf(!!art),u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)},
-XM:()=>XM,insGeom:()=>insGeom(),makeDxf:()=>makeDxf(),makeProva:()=>makeProva(),LIB:()=>LIB,BL:()=>BL(),r3:()=>R3,capLib:()=>CAPLIB.length,capSet:o=>capSet(o),ANIMAIS:()=>ANIMAIS,BOT:()=>BOT,capLibApply:i=>capSet({...CAPDEF,...CAPLIB[i][2]}),anOpen:(a,e)=>{const g=anGeometry(a,e),gi=g.index?g:null;if(!gi)return -1;const I=gi.index.array,M=new Map();for(let i=0;i<I.length;i+=3)for(const[u,v]of[[I[i],I[i+1]],[I[i+1],I[i+2]],[I[i+2],I[i]]]){const k=u<v?u+'_'+v:v+'_'+u;M.set(k,(M.get(k)||0)+1)}let o=0;for(const c of M.values())if(c!==2)o++;return o},capImportText:(name,txt)=>capImport(new File([txt],name)),P3:()=>P3,ED:()=>ED,moldBuild:()=>moldBuild(),moldSet:o=>moldSet(o),edImportText:(name,txt)=>edImport([new File([txt],name)]),edAddPrim:k=>edAddPrim(k),edAddCap:()=>edAddCap(),capFile:async(kind,one)=>{await loadLib('three');const wait=await capReady(capS());if(wait)throw new Error(wait);const g=buildCap(),C=capS();if(g.userData.loading)throw new Error('modelo realista ainda carregando');if(g.userData.real&&kind!=='glb'&&(()=>{const r=P3.report(g);return r.open||r.nm||r.orient})())g.children.find(o=>o.userData.capPart==='escultura').geometry=anRealClosed(C,anModelReady(C.an));const b=await P3.file(g,kind,one);return{size:b.size,rep:P3.report(g)}},edFile:async(kind,one)=>{const b=await P3.file(edScene(),kind,one);const data=Array.from(new Uint8Array(await b.arrayBuffer()));return{size:b.size,bytes:data.slice(0,4),data,rep:P3.report(edScene())}},moldFile:async kind=>{const b=await P3.file(moldGroup(true),kind);return{size:b.size,rep:P3.report(moldGroup(true))}},anGeo:(a,e)=>{const g=anGeometry(a,e);g.computeBoundingBox();const P=g.attributes.position.count,I=g.index?g.index.count/3:P/3;return{v:P,t:I}},capBox:()=>{const C=capS(),g=buildCap(),b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());return{C,x:z.x,y:z.y,z:z.z}},lib:()=>LIB.map(x=>x.id),libData:()=>LIB,libApply:id=>libApply(id),fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,custom:!!R.userData.custom,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},pvz:()=>({z:PVZ.z,cx:PVZ.cx,cy:PVZ.cy,vx:PVT.vx,vy:PVT.vy,vw:PVT.vw,vh:PVT.vh}),pvzSet:z=>pvzSet(z),svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},logoCv:()=>({w:logoCv.width,h:logoCv.height}),sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),insSmart:()=>insSmart(),botFit:()=>botFit(),axes:()=>insAxes(),smart:()=>typeof smartSuggest==='function'?smartSuggest():null,val:()=>valCheck(),clean:cleanState};
+XM:()=>XM,insGeom:()=>insGeom(),makeDxf:()=>makeDxf(),makeProva:()=>makeProva(),LIB:()=>LIB,BL:()=>BL(),r3:()=>R3,capLib:()=>CAPLIB.length,capSet:o=>capSet(o),ANIMAIS:()=>ANIMAIS,BOT:()=>BOT,capLibApply:i=>capSet({...CAPDEF,...CAPLIB[i][2]}),anOpen:(a,e)=>{const g=anGeometry(a,e),gi=g.index?g:null;if(!gi)return -1;const I=gi.index.array,M=new Map();for(let i=0;i<I.length;i+=3)for(const[u,v]of[[I[i],I[i+1]],[I[i+1],I[i+2]],[I[i+2],I[i]]]){const k=u<v?u+'_'+v:v+'_'+u;M.set(k,(M.get(k)||0)+1)}let o=0;for(const c of M.values())if(c!==2)o++;return o},capImportText:(name,txt)=>capImport(new File([txt],name)),P3:()=>P3,ED:()=>ED,moldBuild:()=>moldBuild(),moldSet:o=>moldSet(o),edImportText:(name,txt)=>edImport([new File([txt],name)]),edAddPrim:k=>edAddPrim(k),edAddCap:()=>edAddCap(),capFile:async(kind,one)=>{await loadLib('three');const wait=await capReady(capS());if(wait)throw new Error(wait);const g=buildCap(),C=capS();if(g.userData.loading)throw new Error('modelo realista ainda carregando');if(g.userData.real&&kind!=='glb'&&(()=>{const r=P3.report(g);return r.open||r.nm||r.orient})())g.children.find(o=>o.userData.capPart==='escultura').geometry=anRealClosed(C,anModelReady(C.an));const b=await P3.file(g,kind,one);return{size:b.size,rep:P3.report(g)}},edFile:async(kind,one)=>{const b=await P3.file(edScene(),kind,one);const data=Array.from(new Uint8Array(await b.arrayBuffer()));return{size:b.size,bytes:data.slice(0,4),data,rep:P3.report(edScene())}},moldFile:async kind=>{const b=await P3.file(moldGroup(true),kind);return{size:b.size,rep:P3.report(moldGroup(true))}},anGeo:(a,e)=>{const g=anGeometry(a,e);g.computeBoundingBox();const P=g.attributes.position.count,I=g.index?g.index.count/3:P/3;return{v:P,t:I}},capBox:()=>{const C=capS(),g=buildCap(),b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());return{C,x:z.x,y:z.y,z:z.z}},lib:()=>LIB.map(x=>x.id),libData:()=>LIB,libApply:id=>libApply(id),fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,custom:!!R.userData.custom,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},pvz:()=>({z:PVZ.z,cx:PVZ.cx,cy:PVZ.cy,vx:PVT.vx,vy:PVT.vy,vw:PVT.vw,vh:PVT.vh}),pvzSet:z=>pvzSet(z),svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,label:p.layout&&p.layout.homeLabel||null,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},logoCv:()=>({w:logoCv.width,h:logoCv.height}),sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),insSmart:()=>insSmart(),botFit:()=>botFit(),axes:()=>insAxes(),smart:()=>typeof smartSuggest==='function'?smartSuggest():null,val:()=>valCheck(),clean:cleanState};
 $('insN').addEventListener('change',e=>{S.insN=+e.target.value;geom();sync();upd(false)});
 $('lgEdI').innerHTML='<option value="">Nenhum</option>'+Object.keys(ICONS).map(k=>`<option value="${k}">${(ICONS[k][0]||k)}</option>`).join('');
 for(const[id,k]of[['lgEdF','f'],['lgEdL','l'],['lgEdT','t'],['lgEdFo','fo'],['lgEdI','i'],['lgEdIp','ip'],['lgEdTs','ts'],['lgEdIs','is'],['lgEdCol','col']])$(id).addEventListener(id==='lgEdTs'||id==='lgEdIs'||id==='lgEdCol'?'input':'change',e=>{S.lgEd={...LG_EDDEF,...(S.lgEd||{})};S.lgEd[k]=k==='ts'||k==='is'?+e.target.value:e.target.value;clearTimeout(lgApplyCustom.t);lgApplyCustom.t=setTimeout(lgApplyCustom,120)});
@@ -4731,7 +4787,7 @@ async function makeSvg(){const P=await vecPagesTxt(),FXP=fxActive()?fxPages():nu
    `<g id="arte-${n}" inkscape:groupmode="layer" inkscape:label="Arte ${n} (imagem com sangria)"><image width="${p.PW}" height="${p.PH}" preserveAspectRatio="none" href="${p.img}"/></g>`+
    svgText(rec.txt,n)+(FXP&&FXP[i]?`<g id="acabamento-${n}" inkscape:groupmode="layer" inkscape:label="Acabamento especial ${n}: ${esc(FXT[S.fx].n)} (áreas em preto)" style="display:none"><image width="${p.PW}" height="${p.PH}" preserveAspectRatio="none" href="${FXP[i].img}"/></g>`:'')+grp(`sangria-${n}`,`Sangria ${n}`,'bleed',S.vBleed?rec.bleed:null)+grp(`area-segura-${n}`,`Área segura ${n}`,'safe',S.vSafe?rec.safe:null)+grp(`cola-${n}`,`Área de cola ${n}`,'glue',rec.glue)+grp(`vinco-${n}`,`Vinco ${n}`,'fold',rec.fold)+grp(`corte-${n}`,`Corte ${n}`,'cut',rec.cut)+grp(`marcas-${n}`,`Marcas de corte ${n}`,'marks',S.vMarks?vecMarks(rec,p.PW,p.PH):null)+'</g>';y+=p.PH+gap});
  const svgOut=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}">\n<title>${esc('Henry Ateliê · '+((S.b1+' '+S.b2).trim()||'Caixa'))}</title>\n${body}\n</svg>`;return P.txtFail?Object.assign(new String(svgOut),{txtFail:P.txtFail}):svgOut}
-function page(PW,PH,fn,h1,h2,bb,fixed,_q,_o){
+function page(PW,PH,fn,h1,h2,bb,fixed,_q,_o,kind,suffix){
  if(PRPLAN){const L0=fixed?{PW,PH,rot:false,fits:true,name:(PW>PH?'A4 paisagem':'A4 retrato'),paper:'A4',orient:PW>PH?'paisagem':'retrato',fixed:true}:prSheetFor(bb||prMeasure(PW,PH,fn),_o);L0.title=h1;return{PW:L0.PW,PH:L0.PH,layout:L0}}
  const L=fixed?{PW,PH,rot:false,fits:true,name:'A4 retrato',paper:'A4',orient:'retrato',fixed:true}:prSheetFor(bb||prMeasure(PW,PH,fn),_o),OW=L.PW,OH=L.PH;
  const dpi=Math.min(450,Math.sqrt((IOS?11e6:18e6)/(OW*OH/645.16)))*(_q||1),s=dpi/25.4,cv=document.createElement('canvas');cv.width=Math.round(OW*s);cv.height=Math.round(OH*s);
@@ -4740,43 +4796,44 @@ function page(PW,PH,fn,h1,h2,bb,fixed,_q,_o){
  if(!L.fixed){c.save();L.apply(c)}
  fn(rec?vecWrap(c,rec):FXON?fxCtx(c):c);
  if(!L.fixed)c.restore();
- if(L.fixed){c.strokeStyle='#000';c.lineWidth=.3;c.beginPath();c.moveTo(8,8);c.lineTo(58,8);for(let i=0;i<=5;i++){c.moveTo(8+i*10,8);c.lineTo(8+i*10,i%5?10:11.5)}c.stroke();c.fillStyle='#000';c.font=`500 ${6*PT}px Inter, sans-serif`;c.textAlign='left';c.fillText('5 cm (confira com régua)',8,14.5)}
+ const homeLbl=PRHOME&&kind?prHomeLabel(c,L,kind,suffix):null;if(homeLbl)L.homeLabel=homeLbl;
+ if(L.fixed){const ry=homeLbl?3.2:8;c.strokeStyle='#000';c.lineWidth=.3;c.beginPath();c.moveTo(8,ry);c.lineTo(58,ry);for(let i=0;i<=5;i++){c.moveTo(8+i*10,ry);c.lineTo(8+i*10,ry+(i%5?2:3.5))}c.stroke();c.fillStyle='#000';c.font=`500 ${6*PT}px Inter, sans-serif`;c.textAlign='left';c.fillText('5 cm (confira com régua)',8,ry+6.5)}
  if(S.ruler){c.strokeStyle='#000';c.fillStyle='#000';c.font=`400 ${5*PT}px Inter, sans-serif`;c.textAlign='center';c.lineWidth=.15;c.beginPath();
   for(let x=10;x<=OW-10;x++){const l=(x-10)%10===0?3:(x-10)%5===0?2:1.2;c.moveTo(x,OH-6);c.lineTo(x,OH-6-l)}for(let y=30;y<=OH-12;y++){const l=(y-30)%10===0?3:(y-30)%5===0?2:1.2;c.moveTo(4,y);c.lineTo(4+l,y)}c.stroke();
   for(let x=10;x<=OW-10;x+=10)c.fillText(String((x-10)/10),x,OH-1.6);c.textAlign='left';for(let y=30;y<=OH-12;y+=10)c.fillText(String((y-30)/10),7.5,y+.8)}
- const hl=0;c.fillStyle='#333';if(L.fixed){c.textAlign='center';c.font=`600 ${11*PT}px Inter, sans-serif`;c.fillText(h1,OW/2,14);c.font=`400 ${7.5*PT}px Inter, sans-serif`;c.fillText(h2,OW/2,20)}else prHdrCanvas(c,L,h1,h2+' · folha '+L.name+(L.rot?' (molde girado 90°)':''))
+ const hl=0;c.fillStyle='#333';if(L.fixed){const ty=homeLbl?17:14;c.textAlign='center';c.font=`600 ${11*PT}px Inter, sans-serif`;c.fillText(h1,OW/2,ty);c.font=`400 ${7.5*PT}px Inter, sans-serif`;c.fillText(h2,OW/2,ty+6)}else{if(homeLbl&&L.hdr&&L.hdr.title&&homeLbl.strip===L.hdr.title.k)L.hdr={...L.hdr,title:null};prHdrCanvas(c,L,h1,h2+' · folha '+L.name+(L.rot?' (molde girado 90°)':''))}
  let okPx=true;try{okPx=c.getImageData(0,0,1,1).data[3]>0}catch(e){okPx=false}// iPhone sem memória: o canvas volta vazio e o JPEG sairia preto
- if(!okPx){cv.width=cv.height=0;if((_q||1)>.3)return page(PW,PH,fn,h1,h2,bb,fixed,(_q||1)*.6,_o);throw new Error('Sem memória para desenhar a folha. Feche outras abas e tente de novo.')}
+ if(!okPx){cv.width=cv.height=0;if((_q||1)>.3)return page(PW,PH,fn,h1,h2,bb,fixed,(_q||1)*.6,_o,kind,suffix);throw new Error('Sem memória para desenhar a folha. Feche outras abas e tente de novo.')}
  const img=cv.toDataURL('image/jpeg',.97);cv.width=cv.height=0;return{PW:OW,PH:OH,img,vec:rec,hdrL:hl,layout:L}}
 function pages(art){const nm=`${CATS[S.cat].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.dh)} × ${fmt(S.dw)} × ${fmt(S.dd)} cm`,P=[];
- const box=lines=>{if(S.imp){const L=impLayout();if(L.n)return page(L.PW,L.PH,c=>drawImp(c,lines,L),nm+` · ${L.n} por folha`,`Imprimir em 100% · ${S.impPaper} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte com sangria de 3 mm'),null,true)}
+ const box=lines=>{if(S.imp){const L=impLayout();if(L.n)return page(L.PW,L.PH,c=>drawImp(c,lines,L),nm+` · ${L.n} por folha`,`Imprimir em 100% · ${S.impPaper} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte com sangria de 3 mm'),null,true,1,null,lines?'molde':'arte')}
   const sub2=`Imprimir em 100% (tamanho real) · ${GEO.custom?'folha personalizada':GEO.pname} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
-  return page(GEO.PW,GEO.PH,c=>draw(c,lines),nm,sub2,GEO.pbb)};
+  return page(GEO.PW,GEO.PH,c=>draw(c,lines),nm,sub2,GEO.pbb,false,1,null,lines?'molde':'arte')};
  const hd=l=>'Imprimir em 100% (tamanho real) · '+(l?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
  const SP=(S.prSplitA4&&PRSPLIT&&!S.imp)?splitInfo():null;
  if(SP&&SP.ok){const base=S.model==='cartucho'?nm:`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`;
   for(const lines of(art?[true,false]:[true]))for(const part of[1,2]){
    const title=(lines?'':'ARTE · ')+base+` · Parte ${part} de 2`,
     sub=`Imprimir em 100% (tamanho real) · Parte ${part} de 2 · `+(lines?'cinza = corte, vermelho tracejado = vinco · cole a aba “cole aqui” na faixa rosa “encaixe aqui”, alinhando A com A':'arte com a aba de emenda de 12 mm (a arte continua, sem fio branco)'),
-    pg=page(297,210,splitDrawPart(SP,part,lines),title,sub,SP.parts[part-1],false,1,SP.opts);
+    pg=page(297,210,splitDrawPart(SP,part,lines),title,sub,SP.parts[part-1],false,1,SP.opts,lines?'molde':'arte',`Parte ${part} de 2`);
    pg.layout.split={part,of:2,axis:SP.axis,at:SP.at,s0:SP.s0,s1:SP.s1,tab:SPLIT_TAB,seam:SP.name,lines};
    pg.layout.reason=`Parte ${part} de 2 em ${pg.layout.name}: corte na ${SP.name}, aba de emenda de 12 mm com arte contínua. Cole alinhando A com A antes de montar.`;
    splitClipVec(pg,SP,part);P.push(pg)}}
  else if(S.model!=='cartucho'){const G2=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom(),nm2=XM[S.model]?`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`:S.model==='cilindrica'?`CILÍNDRICA · ${(S.b1+' '+S.b2).trim()} ${S.vol} — Ø ${fmt(S.cd)} × ${fmt(S.ch)} cm`:`RÍGIDA · ${(S.b1+' '+S.b2).trim()} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`,sub=' · folha '+G2.pname+' — imprimir em 100% (não ajustar à página)'+(S.model==='rigida'?' · papel couché 120–157 g':'');
   const hdr=(p,f)=>{const o=p.place[0];HDRL=p.tight&&o.it.hdrW?o.x+o.it.hdrW:0;try{return f()}finally{HDRL=0}};
   const IL=S.imp?impLayout():null;
-  if(IL&&IL.n){P.push(page(IL.PW,IL.PH,c=>drawImp(c,true,IL),nm2+` · ${IL.n} por folha`,`Imprimir em 100% · ${S.impPaper} · cinza = corte, vermelho tracejado = vinco`,null,true));
-   if(art)P.push(page(IL.PW,IL.PH,c=>drawImp(c,false,IL),'ARTE · '+nm2+` · ${IL.n} por folha`,hd(false),null,true))}
-  else{G2.pages.forEach((p,i)=>P.push(hdr(p,()=>page(p.PW,p.PH,c=>drawPageP(c,p,true),nm2+` · folha ${i+1}/${G2.pages.length}`,hd(true)+` · folha ${p.name} — imprimir em 100% (não ajustar à página)`,p.bb))));
-   if(art)G2.pages.forEach((p,i)=>P.push(hdr(p,()=>page(p.PW,p.PH,c=>drawPageP(c,{...p,place:p.place},false),'ARTE · '+nm2+` · ${i+1}/${G2.pages.length}`,hd(false),p.bb))))}
-  if(S.model==='rigida'){for(const[pp,L,k,n]of boardPages(G2))P.push(page(pp[1],pp[2],c=>drawBoards(c,G2,pp[1],L),'PEÇAS DE PAPELÃO · '+nm2+(n>1?` · ${k}/${n}`:''),'Recorte ou use como gabarito no papelão paraná · medidas reais'))}}
+  if(IL&&IL.n){P.push(page(IL.PW,IL.PH,c=>drawImp(c,true,IL),nm2+` · ${IL.n} por folha`,`Imprimir em 100% · ${S.impPaper} · cinza = corte, vermelho tracejado = vinco`,null,true,1,null,'molde'));
+   if(art)P.push(page(IL.PW,IL.PH,c=>drawImp(c,false,IL),'ARTE · '+nm2+` · ${IL.n} por folha`,hd(false),null,true,1,null,'arte'))}
+  else{G2.pages.forEach((p,i)=>P.push(hdr(p,()=>page(p.PW,p.PH,c=>drawPageP(c,p,true),nm2+` · folha ${i+1}/${G2.pages.length}`,hd(true)+` · folha ${p.name} — imprimir em 100% (não ajustar à página)`,p.bb,false,1,null,'molde'))));
+   if(art)G2.pages.forEach((p,i)=>P.push(hdr(p,()=>page(p.PW,p.PH,c=>drawPageP(c,{...p,place:p.place},false),'ARTE · '+nm2+` · ${i+1}/${G2.pages.length}`,hd(false),p.bb,false,1,null,'arte'))))}
+  if(S.model==='rigida'){for(const[pp,L,k,n]of boardPages(G2))P.push(page(pp[1],pp[2],c=>drawBoards(c,G2,pp[1],L),'PEÇAS DE PAPELÃO · '+nm2+(n>1?` · ${k}/${n}`:''),'Recorte ou use como gabarito no papelão paraná · medidas reais',null,false,1,null,'molde'))}}
  else{P.push(box(true));if(art)P.push(box(false))}
- if(S.ins&&S.model==='cilindrica'){const I=cylIns();P.push(page(210,297,c=>{c.save();c.translate((210-I.W)/2,30);drawCylIns(c,I);c.restore()},'BERÇO · disco e anel','Imprimir em 100% · A4 · preto = corte, vermelho tracejado = vinco'))}
- else if(S.ins){const I=insGeom();P.push(page(210,297,c=>{c.save();c.translate((210-I.W)/2,30);drawIns(c,I);c.restore()},'BERÇO INTERNO · '+nm,'Imprimir em 100% · A4 · preto = corte, vermelho tracejado = vinco'))}
- if(S.tagOn){const L=tagLayout();if(L.n){P.push(page(210,297,c=>drawTags(c,L,true),`TAGS ${fmt(S.tagW)} × ${fmt(TAG_SQ.includes(S.tagShape)?S.tagW:S.tagH)} cm · ${L.n} por folha`,'Imprimir em 100% · A4 · cartão 250–300 g/m² · cinza = corte, vermelho tracejado = vinco',null,true));if(!VMODE)P.push(page(210,297,c=>drawTags(c,L,false),'ARTE DAS TAGS (sem linhas)','Para gráfica: mesma posição da folha anterior',null,true))}}
- if(S.labOn){const L=labLayout();if(L.n)P.push(page(210,297,c=>drawLabels(c,L),`RÓTULOS ${fmt(S.labW)} × ${fmt(S.labH)} cm · ${L.n} por folha`,'Imprimir em 100% · A4 · papel adesivo (vinil ou couché) · corte na linha cinza',null,true))}
+ if(S.ins&&S.model==='cilindrica'){const I=cylIns();P.push(page(210,297,c=>{c.save();c.translate((210-I.W)/2,30);drawCylIns(c,I);c.restore()},'BERÇO · disco e anel','Imprimir em 100% · A4 · preto = corte, vermelho tracejado = vinco',null,false,1,null,'molde'))}
+ else if(S.ins){const I=insGeom();P.push(page(210,297,c=>{c.save();c.translate((210-I.W)/2,30);drawIns(c,I);c.restore()},'BERÇO INTERNO · '+nm,'Imprimir em 100% · A4 · preto = corte, vermelho tracejado = vinco',null,false,1,null,'molde'))}
+ if(S.tagOn){const L=tagLayout();if(L.n){P.push(page(210,297,c=>drawTags(c,L,true),`TAGS ${fmt(S.tagW)} × ${fmt(TAG_SQ.includes(S.tagShape)?S.tagW:S.tagH)} cm · ${L.n} por folha`,'Imprimir em 100% · A4 · cartão 250–300 g/m² · cinza = corte, vermelho tracejado = vinco',null,true,1,null,'molde'));if(!VMODE)P.push(page(210,297,c=>drawTags(c,L,false),'ARTE DAS TAGS (sem linhas)','Arte limpa: mesma posição da folha anterior',null,true,1,null,'arte'))}}
+ if(S.labOn){const L=labLayout();if(L.n)P.push(page(210,297,c=>drawLabels(c,L),`RÓTULOS ${fmt(S.labW)} × ${fmt(S.labH)} cm · ${L.n} por folha`,'Imprimir em 100% · A4 · papel adesivo (vinil ou couché) · corte na linha cinza',null,true,1,null,'molde'))}
  return P}
-function makePdf(art){const ks=PRSPLIT;PRSPLIT=1;let P;try{P=pages(art)}finally{PRSPLIT=ks}const o=p=>p.PW>p.PH?'l':'p',pdf=new window.jspdf.jsPDF({unit:'mm',format:[P[0].PW,P[0].PH],orientation:o(P[0])});
+function makePdf(art){const ks=PRSPLIT,kh=PRHOME;PRSPLIT=1;PRHOME=1;let P;try{P=pages(art)}finally{PRSPLIT=ks;PRHOME=kh}const o=p=>p.PW>p.PH?'l':'p',pdf=new window.jspdf.jsPDF({unit:'mm',format:[P[0].PW,P[0].PH],orientation:o(P[0])});
  P.forEach((p,i)=>{if(i)pdf.addPage([p.PW,p.PH],o(p));pdf.addImage(p.img,'JPEG',0,0,p.PW,p.PH)});return pdf.output('blob')}
 
 /* ================= Editor livre (fase 1, camada aditiva) =================
