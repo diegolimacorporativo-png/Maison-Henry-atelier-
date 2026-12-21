@@ -555,6 +555,72 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    <div class="prWrap"><canvas id="prPv" width="320" height="230" aria-label="Pré-visualização da folha"></canvas><div class="prRes" id="prRes" role="status"></div></div>
    <div class="row" id="prRecBox" hidden style="margin-top:8px"><button type="button" class="btn" id="prUseRec">Usar o papel recomendado</button></div>
   </section>
+  <section class="card" data-g="imprimir" id="innerCard"><h2>Dentro da caixa</h2>
+   <p class="sub" style="margin:0 0 10px">Imprima também o lado de dentro, casado com o de fora: o PDF de casa vem em pares (fora, dentro, fora, dentro) para imprimir frente e verso na mesma folha. Desligado, sai tudo como hoje.</p>
+   <label class="tg"><input type="checkbox" id="innerOn"> Imprimir por dentro</label>
+   <p class="sub" id="innerMsg" style="margin:6px 0 0"></p>
+   <div id="innerOpts" hidden>
+    <div class="f" style="margin-top:10px"><label for="innerMode">Cor de dentro</label><select id="innerMode"><option value="todas">Todas as partes iguais</option><option value="partes">Uma cor para cada parte</option><option value="branco">Sem cor (só logo e/ou frase)</option></select></div>
+    <div id="innerAllBox">
+     <div class="grid"><div><label for="innerAll">Cor interna</label><input type="color" id="innerAll"></div><div><label class="tg" style="margin-top:22px"><input type="checkbox" id="innerFrontOn"> Frente interna diferente</label></div><div id="innerFrontBox"><label for="innerFront">Cor da frente interna</label><input type="color" id="innerFront"></div></div>
+    </div>
+    <div id="innerPartsBox" hidden>
+     <div class="grid"><div><label for="innerCFront">Frente interna</label><input type="color" id="innerCFront"></div><div><label for="innerCBack">Verso interno</label><input type="color" id="innerCBack"></div><div><label for="innerCLat">Laterais internas</label><input type="color" id="innerCLat"></div><div><label for="innerCTop">Tampa por dentro</label><input type="color" id="innerCTop"></div><div><label for="innerCBottom">Fundo por dentro</label><input type="color" id="innerCBottom"></div></div>
+    </div>
+    <div class="f" style="margin-top:8px"><label for="innerPat">Textura / padrão leve</label><select id="innerPat"><option value="nenhum">Nenhum</option><option value="pontos">Pontinhos</option><option value="listras">Listras</option><option value="diagonal">Listras diagonais</option></select></div>
+    <div class="f" style="margin-top:10px"><label for="innerTxt">Frase por dentro (opcional)</label><input type="text" id="innerTxt" maxlength="90" placeholder="Ex.: Obrigado pela preferência"></div>
+    <div class="grid"><div class="f"><label for="innerTxtPanel">Onde vai a frase</label><select id="innerTxtPanel"><option value="tampa">Dentro da tampa</option><option value="frente">Dentro da frente</option><option value="verso">Dentro do verso</option></select></div><div><label for="innerTxtColor">Cor da frase/logo</label><input type="color" id="innerTxtColor"></div></div>
+    <label for="innerTxtSize">Tamanho da frase <span id="innerTxtSizeV"></span></label><input type="range" id="innerTxtSize" min="50" max="250" step="5">
+    <label class="tg" style="margin-top:8px"><input type="checkbox" id="innerLogo"> Logo por dentro (o mesmo logo da caixa; sem logo enviado, usa o monograma)</label>
+    <div id="innerLogoBox">
+     <div class="f"><label for="innerLogoPanel">Onde vai o logo</label><select id="innerLogoPanel"><option value="tampa">Dentro da tampa</option><option value="frente">Dentro da frente</option><option value="verso">Dentro do verso</option></select></div>
+     <label for="innerLogoSize">Tamanho do logo <span id="innerLogoSizeV"></span></label><input type="range" id="innerLogoSize" min="30" max="250" step="5">
+     <label for="innerLogoOp">Opacidade do logo <span id="innerLogoOpV"></span></label><input type="range" id="innerLogoOp" min="10" max="100" step="5">
+    </div>
+    <p style="margin:14px 0 4px"><b>Dentro da tampa: Instagram, contato e QR code</b></p>
+    <p class="sub" style="margin:0 0 6px">Aparecem dentro da tampa, legíveis ao abrir a caixa. Ligue só o que quiser e preencha o campo.</p>
+    <label class="tg"><input type="checkbox" id="innerIgOn"> Instagram dentro da tampa</label>
+    <div id="innerIgBox"><div class="f"><label for="innerIg">Instagram (@usuario)</label><input type="text" id="innerIg" maxlength="60" placeholder="@suamarca" autocomplete="off"></div>
+    <label for="innerIgSize">Tamanho do Instagram <span id="innerIgSizeV"></span></label><input type="range" id="innerIgSize" min="50" max="250" step="5"></div>
+    <label class="tg" style="margin-top:8px"><input type="checkbox" id="innerCtOn"> Contato dentro da tampa</label>
+    <div id="innerCtBox"><div class="f"><label for="innerCt">Contato (WhatsApp, telefone ou site)</label><input type="text" id="innerCt" maxlength="90" placeholder="WhatsApp (11) 99999-9999" autocomplete="off"></div>
+    <label for="innerCtSize">Tamanho do contato <span id="innerCtSizeV"></span></label><input type="range" id="innerCtSize" min="50" max="250" step="5"></div>
+    <label class="tg" style="margin-top:8px"><input type="checkbox" id="innerQrOn"> QR code dentro da tampa</label>
+    <div id="innerQrBox"><div class="f"><label for="innerQr">Link ou texto do QR code</label><input type="text" id="innerQr" maxlength="300" placeholder="https://instagram.com/suamarca" autocomplete="off"></div>
+    <label for="innerQrSize">Tamanho do QR code <span id="innerQrSizeV"></span></label><input type="range" id="innerQrSize" min="50" max="250" step="5">
+    <p class="sub">O QR sai preto sobre fundo branco, com margem de silêncio, para escanear bem impresso. Gerado no próprio aparelho, sem internet.</p></div>
+    <div class="f" style="max-width:220px"><label for="innerTopColor">Cor do Instagram/contato</label><input type="color" id="innerTopColor"></div>
+    <p style="margin:14px 0 4px"><b>Nome da marca repetido por dentro</b></p>
+    <label class="tg"><input type="checkbox" id="innerBrandOn"> Nome da marca por dentro (usa o nome já configurado na caixa)</label>
+    <div id="innerBrandBox">
+     <p class="sub" style="margin:6px 0 4px">Em quais lados de dentro:</p>
+     <div class="grid">
+      <label class="tg"><input type="checkbox" id="innerBrFront"> Frente</label>
+      <label class="tg"><input type="checkbox" id="innerBrBack"> Verso</label>
+      <label class="tg"><input type="checkbox" id="innerBrLat"> Laterais</label>
+      <label class="tg"><input type="checkbox" id="innerBrTop"> Tampa</label>
+      <label class="tg"><input type="checkbox" id="innerBrBottom"> Fundo</label>
+     </div>
+     <div class="f" style="margin-top:8px"><label for="innerBrandMode">Como repetir</label><select id="innerBrandMode"><option value="estampa">Repetido várias vezes (estampa)</option><option value="uma">Uma vez em cada lado escolhido</option></select></div>
+     <label for="innerBrandSize">Tamanho do nome <span id="innerBrandSizeV"></span></label><input type="range" id="innerBrandSize" min="40" max="300" step="5">
+     <label for="innerBrandOp">Opacidade do nome <span id="innerBrandOpV"></span></label><input type="range" id="innerBrandOp" min="5" max="100" step="5">
+     <label for="innerBrandGap">Espaçamento da estampa <span id="innerBrandGapV"></span></label><input type="range" id="innerBrandGap" min="50" max="300" step="5">
+     <div class="f" style="max-width:220px"><label for="innerBrandColor">Cor do nome da marca</label><input type="color" id="innerBrandColor"></div>
+    </div>
+    <p class="sub" id="innerWarn" role="status" style="margin:8px 0 0"></p>
+    <details class="xopt" style="margin-top:12px"><summary>Virada da folha e ajuste fino</summary>
+     <div class="f" style="margin-top:8px"><label for="innerFlip">Como virar a folha</label><select id="innerFlip"><option value="auto">Automático: vire pela borda longa (recomendado)</option><option value="curta">Vire pela borda curta (impressora que se comporta ao contrário)</option></select></div>
+     <p class="sub">Na impressora, escolha frente e verso pela mesma borda indicada na página de dentro. Sem frente e verso automático: imprima a página de fora, vire a folha pela borda indicada e imprima a página de dentro. Confira as cruzes dos cantos contra a luz.</p>
+     <div class="grid"><div class="f"><label for="innerAdjX">Ajuste fino X (mm, −3 a 3)</label><input type="number" inputmode="decimal" id="innerAdjX" min="-3" max="3" step="0.5"></div><div class="f"><label for="innerAdjY">Ajuste fino Y (mm, −3 a 3)</label><input type="number" inputmode="decimal" id="innerAdjY" min="-3" max="3" step="0.5"></div></div>
+     <p class="sub">Se o lado de dentro sair sempre deslocado para o mesmo lado, corrija aqui aos poucos (0,5 mm por vez) e imprima de novo só o par.</p>
+    </details>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn sec" id="innerPvBtn">Ver prévia das folhas (fora e dentro)</button></div>
+    <div id="innerPv" hidden style="margin-top:10px">
+     <p class="sub" style="margin:0 0 6px"><b>Fora</b> — página 1 do par</p><img id="innerPvOut" alt="Prévia da folha de fora" style="width:100%;border:1px solid #ddd;border-radius:8px;background:#fff">
+     <p class="sub" style="margin:10px 0 6px"><b>Dentro</b> — página 2 do par, já espelhada para casar ao virar a folha (a frase/logo leem certo ao abrir a caixa)</p><img id="innerPvIn" alt="Prévia da folha de dentro" style="width:100%;border:1px solid #ddd;border-radius:8px;background:#fff">
+    </div>
+   </div>
+  </section>
   <section class="card" data-g="imprimir"><h2>Imprimir e baixar</h2>
    <p class="sub" style="margin:0 0 10px">Escolha para onde vai o arquivo. Tudo sai em tamanho real, sem reduzir.</p>
    <div class="xcards">
@@ -669,7 +735,7 @@ const PRE=[
  {n:'Árabe · Marrom & bronze',base:'#3a2417',vein:'#6b4a33',acc:'#c08a4e',lab:'#2a190f',ar:1}
 ];
 const TWO_SUG=[{n:'Preto + dourado',base:'#0e0d0c',base2:'#b8923f',acc:'#e6c56f',lab:'#080808'},{n:'Branco + preto',base:'#f4f1ec',base2:'#141312',acc:'#a8833a',lab:'#fbf9f5'},{n:'Nude + marrom',base:'#ead3c9',base2:'#5a3a2c',acc:'#c99a72',lab:'#f5e6df'},{n:'Rosa + vinho',base:'#f1c6cf',base2:'#5b1426',acc:'#d8a66a',lab:'#f7dbe1'},{n:'Azul + areia',base:'#1d3557',base2:'#e4d8c4',acc:'#d9b26a',lab:'#14273f'},{n:'Verde + creme',base:'#1f4a3a',base2:'#efe6d2',acc:'#d8b262',lab:'#163a2d'},{n:'Lilás + roxo',base:'#e2d6f0',base2:'#4b2c74',acc:'#b89cdc',lab:'#efe7f7'},{n:'Kraft + preto',base:'#c39a6b',base2:'#1c1712',acc:'#f2e4cc',lab:'#cfa877'}];
-const DEF={maPlan:'',maPlanSg:-1,maPlanS:100,maPlanX:0,maPlanY:0,maPlanR:-1,maAll:'',maFront:'',maBack:'',maTop:'',maAllZ:100,maAllX:0,maAllY:0,maFrontZ:100,maFrontX:0,maFrontY:0,maBackZ:100,maBackX:0,maBackY:0,maTopZ:100,maTopX:0,maTopY:0,maTxt:true,maFlaps:'cor',prMode:'auto',prPaper:'A4',prOri:'paisagem',prCW:500,prCH:350,prMar:5,prSplitA4:false,cap:{},fx:'nenhum',fxEls:{logo:true,texto:true,moldura:true,icone:true,arte:false},texScale:100,bgStyle2:'igual',sides:6,insN:1,iconOverLogo:false,bleedMM:3,vText:true,insGap:1,insRot:false,labManual:false,see3d:false,vMarks:true,vSafe:true,vBleed:false,mInt:true,pT:.4,lgNoBg:true,pin:true,tsAll:100,tsBrand:100,tsName:100,tsSmall:100,lsAll:100,lsBrand:100,lsName:100,lsType:100,lsVol:100,lsExtra:100,lsIcon:100,adv:false,f3Mode:'modelo',f3Shape:'redondo',f3PhotoLab:false,labTpl:'padrao',labIcon:'flor',labTag:'Purifica e revigora',labFoot:'100% natural',glass:'transparente',capC:'dourada',liqC:'rosa',liqN:80,labY:45,labCustom:false,labBg:'#3b0d18',labTxt:'#e0bd72',labLine:'#e0bd72',labFontB:'Playfair Display',labFontT:'Josefin Sans',labGrad:true,labMetal:false,labFrame:true,labLogo:true,labBrand:true,labSub:true,labName:true,labType:true,labVol:true,labExtra:'',tagOn:false,tagStyle:'caixa',tagShape:'classica',tagW:5,tagH:9,tagFold:true,tagHole:true,tagBackTxt:'PARA\n________________\nDE\n________________\nCom carinho',botK:'retangular',bH:8.8,bW:4.9,bD:2.3,lvw:100,wzNotesOn:true,wzFam:'',wzTop:'',wzMid:'',wzBot:'',cat:'perfume',sz:0,dh:9.4,dw:5.4,dd:2.8,p:0,...PRE[0],marble:true,vi:65,b1:'Maison',b2:'Henry',mono:'MH',vol:'30 ML',name:'',type:'EAU DE PARFUM',l1:'MAISON  HENRY',l2:'EAU DE PARFUM',crown:true,info:false,lines:true,
+const DEF={maPlan:'',maPlanSg:-1,maPlanS:100,maPlanX:0,maPlanY:0,maPlanR:-1,maAll:'',maFront:'',maBack:'',maTop:'',maAllZ:100,maAllX:0,maAllY:0,maFrontZ:100,maFrontX:0,maFrontY:0,maBackZ:100,maBackX:0,maBackY:0,maTopZ:100,maTopX:0,maTopY:0,maTxt:true,maFlaps:'cor',prMode:'auto',prPaper:'A4',prOri:'paisagem',prCW:500,prCH:350,prMar:5,prSplitA4:false,innerOn:false,innerMode:'todas',innerAll:'#f3e9d7',innerFrontOn:false,innerFront:'#e8c77a',innerCFront:'#f3e9d7',innerCBack:'#f3e9d7',innerCLat:'#f3e9d7',innerCTop:'#f3e9d7',innerCBottom:'#f3e9d7',innerPat:'nenhum',innerTxt:'',innerTxtPanel:'tampa',innerTxtSize:100,innerTxtColor:'#5a4632',innerLogo:false,innerLogoPanel:'tampa',innerLogoSize:100,innerLogoOp:100,innerIgOn:false,innerIg:'',innerIgSize:100,innerCtOn:false,innerCt:'',innerCtSize:100,innerQrOn:false,innerQr:'',innerQrSize:100,innerTopColor:'#5a4632',innerBrandOn:false,innerBrFront:true,innerBrBack:true,innerBrLat:true,innerBrTop:true,innerBrBottom:false,innerBrandMode:'estampa',innerBrandSize:100,innerBrandColor:'#5a4632',innerBrandOp:55,innerBrandGap:100,innerFlip:'auto',innerAdjX:0,innerAdjY:0,cap:{},fx:'nenhum',fxEls:{logo:true,texto:true,moldura:true,icone:true,arte:false},texScale:100,bgStyle2:'igual',sides:6,insN:1,iconOverLogo:false,bleedMM:3,vText:true,insGap:1,insRot:false,labManual:false,see3d:false,vMarks:true,vSafe:true,vBleed:false,mInt:true,pT:.4,lgNoBg:true,pin:true,tsAll:100,tsBrand:100,tsName:100,tsSmall:100,lsAll:100,lsBrand:100,lsName:100,lsType:100,lsVol:100,lsExtra:100,lsIcon:100,adv:false,f3Mode:'modelo',f3Shape:'redondo',f3PhotoLab:false,labTpl:'padrao',labIcon:'flor',labTag:'Purifica e revigora',labFoot:'100% natural',glass:'transparente',capC:'dourada',liqC:'rosa',liqN:80,labY:45,labCustom:false,labBg:'#3b0d18',labTxt:'#e0bd72',labLine:'#e0bd72',labFontB:'Playfair Display',labFontT:'Josefin Sans',labGrad:true,labMetal:false,labFrame:true,labLogo:true,labBrand:true,labSub:true,labName:true,labType:true,labVol:true,labExtra:'',tagOn:false,tagStyle:'caixa',tagShape:'classica',tagW:5,tagH:9,tagFold:true,tagHole:true,tagBackTxt:'PARA\n________________\nDE\n________________\nCom carinho',botK:'retangular',bH:8.8,bW:4.9,bD:2.3,lvw:100,wzNotesOn:true,wzFam:'',wzTop:'',wzMid:'',wzBot:'',cat:'perfume',sz:0,dh:9.4,dw:5.4,dd:2.8,p:0,...PRE[0],marble:true,vi:65,b1:'Maison',b2:'Henry',mono:'MH',vol:'30 ML',name:'',type:'EAU DE PARFUM',l1:'MAISON  HENRY',l2:'EAU DE PARFUM',crown:true,info:false,lines:true,
  logo:'',lgMode:'crown',lgSize:100,lgTint:false,lgTop:true,lgBack:true,lgCropL:0,lgCropR:0,lgCropT:0,lgCropB:0,lgX:0,lgY:0,lgRot:0,lgOp:100,tcB:'',tcT:'',bleedHome:true,fontB:'Cormorant Garamond',fontT:'Cormorant Garamond',mstyle:'carrara',bgStyle:'esfumado',two:false,base2:'#b8923f',split:55,splitStyle:'reta',splitLine:true,model:'cartucho',cT:0,cG:0,cF:0,cCorner:'chanfro',cRev:false,cNotch:false,win:'nenhum',winW:50,winH:35,winY:40,cd:6,ch:10.5,clh:3,ctipo:'telescopio',cOpen:true,rl:12,rw:8.5,rh:5,rt:1.5,rlid:40,topTxt:'',sub:'',ruler:false,bd:'nenhum',bdOp:30,bdScale:100,bdN:24,bdColor:'acc',bdCustom:'#ffffff',bdSeed:3,emblem:'coroa',pat:'nenhum',patIcon:'floral',patSize:6,patDens:50,patOp:35,patColor:'acc',patCustom:'#ffffff',patRot:true,patSeed:7,corner:'nenhum',cornerSize:100,frame:'dupla',labOp:93,pframe:true,metal:true,finish:'foil',codes:false,ean:'',qr:'',ins:false,insModel:'plataforma',insShape:'circle',insA:2.0,insB:2.0,insH:2.0,labOn:false,labW:4.0,labH:5.0,labShape:'rect',imp:false,impPaper:'A3',impMode:'auto',impCols:2,impRows:2,impGap:2,tampaOn:false,tampaSaia:4,tampaFolga:2,tampaOpen:0,
  infoTxt:'COMPOSIÇÃO / INGREDIENTES\nFragrância, álcool.\nFABRICADO POR\nMaison Henry · Origem: Brasil\nLote: ________   Val.: ___/___',backPlate:'oval',backPlateColor:'#ffffff',backPlateOpacity:88,freeEls:[]};
 /*HA-CLEAN-START*/
@@ -685,9 +751,9 @@ const HA_NUM={dh:HA_DIM,dw:HA_DIM,dd:HA_DIM,cd:HA_DIM,ch:HA_DIM,clh:HA_DIM,rl:HA
  sz:[-1,3],p:[-1,60],insN:[1,4],impCols:[1,12],impRows:[1,12],bdN:[0,200],bdSeed:[-1e6,1e6],patSeed:[-1e6,1e6],
  texScale:HA_PCT,tsAll:HA_PCT,tsBrand:HA_PCT,tsName:HA_PCT,tsSmall:HA_PCT,lsAll:[50,250],lsBrand:[50,250],lsName:[50,250],lsType:[50,250],lsVol:[50,300],lsExtra:[50,250],lsIcon:[50,250],lgSize:[10,400],lgCropL:[0,45],lgCropR:[0,45],lgCropT:[0,45],lgCropB:[0,45],lgX:[-50,50],lgY:[-50,50],lgRot:[-180,180],lgOp:[0,100],vi:[0,100],split:[0,100],winW:[0,100],winH:[0,100],winY:[0,100],
  bdOp:[0,100],bdScale:HA_PCT,patSize:[0,100],patDens:[0,100],patOp:[0,100],cornerSize:HA_PCT,labOp:[0,100],backPlateOpacity:[0,100],liqN:[0,100],labY:[0,100],
- bleedMM:[0,20],insGap:[0,5],cT:[0,100],cG:[0,100],cF:[0,100],sides:[3,8],pT:[.05,5],rt:[.1,10],rlid:[0,100],lvw:[1,100],tampaSaia:[0,30],tampaFolga:[0,10],tampaOpen:[0,100],impGap:[0,50],prMar:[0,25]};Object.assign(HA_NUM,{maPlanSg:[-1,1],maPlanS:[30,300],maPlanX:[-200,200],maPlanY:[-200,200],maPlanR:[-1,270]});for(const k of['All','Front','Back','Top'])Object.assign(HA_NUM,{['ma'+k+'Z']:[100,400],['ma'+k+'X']:[-100,100],['ma'+k+'Y']:[-100,100]});
+ bleedMM:[0,20],insGap:[0,5],cT:[0,100],cG:[0,100],cF:[0,100],sides:[3,8],pT:[.05,5],rt:[.1,10],rlid:[0,100],lvw:[1,100],tampaSaia:[0,30],tampaFolga:[0,10],tampaOpen:[0,100],impGap:[0,50],prMar:[0,25]};Object.assign(HA_NUM,{innerTxtSize:[50,250],innerLogoSize:[30,250],innerLogoOp:[0,100],innerAdjX:[-3,3],innerAdjY:[-3,3],innerIgSize:[50,250],innerCtSize:[50,250],innerQrSize:[50,250],innerBrandSize:[40,300],innerBrandOp:[5,100],innerBrandGap:[50,300],maPlanSg:[-1,1],maPlanS:[30,300],maPlanX:[-200,200],maPlanY:[-200,200],maPlanR:[-1,270]});for(const k of['All','Front','Back','Top'])Object.assign(HA_NUM,{['ma'+k+'Z']:[100,400],['ma'+k+'X']:[-100,100],['ma'+k+'Y']:[-100,100]});
 const HA_INT=new Set(['sz','p','insN','impCols','impRows','bdN','sides']);
-const HA_COLOR=new Set(['base','vein','acc','lab','base2','labBg','labTxt','labLine','bdCustom','patCustom','backPlateColor','tcB','tcT']);
+const HA_COLOR=new Set(['base','vein','acc','lab','base2','labBg','labTxt','labLine','bdCustom','patCustom','backPlateColor','tcB','tcT','innerAll','innerFront','innerCFront','innerCBack','innerCLat','innerCTop','innerCBottom','innerTxtColor','innerTopColor','innerBrandColor']);
 const HA_NESTED={
  cap:{on:'b',an:'s',est:'s',ah:[0,500],prop:[1,400],bd:[0,500],bh:[0,500],bmat:'s',forma:'s',h:[0,500],d:[0,500],w:[0,500],p:[0,500],rr:[0,100],mat:'s',cor:'s',faixa:'s',fmat:'s',rib:[0,200],topo:'s',txt:'s',enc:'s',ri:[0,200],pf:[0,200]},
  fxEls:{logo:'b',texto:'b',moldura:'b',icone:'b',arte:'b'},
@@ -804,7 +870,9 @@ const HOME_LBL={
  molde:{full:'IMPRIMA ESTA PÁGINA EM CASA — molde com linhas de corte e vinco · imprimir em 100%',
         short:'IMPRIMA ESTA PÁGINA EM CASA — molde · 100%',bg:'#14532d',fg:'#ffffff',bd:'#14532d'},
  arte:{full:'ARTE LIMPA — sem linhas · só imprima se quiser a caixa sem guias de corte e dobra',
-       short:'ARTE LIMPA — sem linhas · opcional',bg:'#fef3c7',fg:'#7c2d12',bd:'#b45309'}};
+       short:'ARTE LIMPA — sem linhas · opcional',bg:'#fef3c7',fg:'#7c2d12',bd:'#b45309'},
+ dentro:{full:'IMPRIMA ESTA PÁGINA EM CASA — DENTRO DA CAIXA · verso da página anterior · imprimir em 100%',
+       short:'DENTRO DA CAIXA — verso da anterior · 100%',bg:'#1e3a5f',fg:'#ffffff',bd:'#1e3a5f'}};
 function prHomeBand(c,x,y,w,h,kind,text){
  const st=HOME_LBL[kind];c.save();c.fillStyle=st.bg;c.strokeStyle=st.bd;c.lineWidth=.5;
  c.beginPath();c.rect(x,y,w,h);c.fill();c.stroke();
@@ -820,7 +888,7 @@ function prHomeBand(c,x,y,w,h,kind,text){
   while(fs>2.8&&best.mx>w-6){fs-=.2;setF();best.mx=Math.max(c.measureText(best.a).width,c.measureText(best.b).width)}
   c.fillText(best.a,x+w/2,y+h/2-fs*.62,w-5);c.fillText(best.b,x+w/2,y+h/2+fs*.62,w-5);
   c.restore();return t}
- if(c.measureText(t).width>w-6){t=HOME_LBL[kind].short+(text.includes('Parte ')?' · '+text.split('· ').pop():'');setF();
+ if(c.measureText(t).width>w-6){t=HOME_LBL[kind].short+((text.includes('Parte ')||kind==='dentro')&&text.split('· ').length>2?' · '+text.split('· ').pop():'');setF();
   while(fs>2.6&&c.measureText(t).width>w-6){fs-=.2;setF()}}
  c.fillText(t,x+w/2,y+h/2+.2,w-5);
  c.restore();return t}
@@ -916,8 +984,8 @@ function splitClipPath(c,info,part){const{axis,at,s0,s1}=info,T=SPLIT_TAB,B=2000
  if(axis==='x'){if(part===1){c.moveTo(-B,-B);c.lineTo(at,-B);c.lineTo(at,s0);c.lineTo(at+T,s0);c.lineTo(at+T,s1);c.lineTo(at,s1);c.lineTo(at,B);c.lineTo(-B,B)}else c.rect(at,-B,2*B,2*B)}
  else{if(part===1){c.moveTo(-B,-B);c.lineTo(B,-B);c.lineTo(B,at);c.lineTo(s1,at);c.lineTo(s1,at+T);c.lineTo(s0,at+T);c.lineTo(s0,at);c.lineTo(-B,at)}else c.rect(-B,at,2*B,2*B)}
  c.closePath()}
-function splitDrawPart(info,part,lines){return c=>{
- c.save();splitClipPath(c,info,part);c.clip();info.drawAll(c,lines);c.restore();
+function splitDrawPart(info,part,lines,drawFn){return c=>{
+ c.save();splitClipPath(c,info,part);c.clip();(drawFn||info.drawAll)(c,lines);c.restore();
  // apaga a sangria das peças da outra metade que vazou para esta folha, mantendo a
  // sangria de até BL() mm em volta do contorno desta metade (máscara do contorno)
  try{const cv=c.canvas;
@@ -997,6 +1065,347 @@ function splitStep(){if(!S.prSplitA4)return null;const sp=splitInfo();if(!sp||!s
  return['Cole a emenda das 2 folhas',`Recorte a Parte 1 e a Parte 2. Vinque a aba de emenda de 12 mm da Parte 1 (corte na ${sp.name}), passe cola nela (está escrito “cole aqui”) e cole por cima da faixa rosa “encaixe aqui” da Parte 2, alinhando a marca A com A nas duas pontas. A arte da aba continua a arte da parede, sem fio branco. Deixe secar com o molde achatado${S.model==='cartucho'?'':' e só depois arme e trave o fundo automático'}.`]}
 function splitCheck(){if(!S.prSplitA4)return null;const sp=splitInfo();if(!sp||!sp.scope||sp.fitsA4)return null;
  return['Emenda em 2 folhas A4',(sp.ok?'✓ ':'⚠ ')+(sp.ok?sp.reason+' Gráfica, SVG e DXF continuam inteiros em A3.':sp.reason)]}
+
+// ---------- Impressão por dentro da caixa (frente e verso casados, só PDF de casa) ----------
+// Camada aditiva e opcional (S.innerOn, desligada por padrão): para cada folha do
+// molde sai uma folha interna irmã, mesmo tamanho/layout, com o desenho interno
+// espelhado no eixo da virada (borda longa/curta). A arte interna é desenhada em
+// coordenadas do molde já "vista de dentro" (reflexão por painel), então texto e
+// logo ficam legíveis ao abrir a caixa. Geometria, faca, vinco, fundo automático,
+// berço e paginação não mudam; gráfica/SVG/DXF/prova não ganham página interna.
+const INNER_MODELS=['cartucho','automatico','auto_inclinada'];
+const innerSupported=()=>INNER_MODELS.includes(S.model);
+const innerActive=()=>!!(S.innerOn&&innerSupported()&&!VMODE&&!PRPLAN&&!FXON);
+const innerEdge=()=>S.innerFlip==='curta'?'curta':'longa';
+const innerAxis=(PW,PH)=>(innerEdge()==='longa')===(PW>PH)?'y':'x';
+// layout espelhado da página interna: o conteúdo interno é refletido no eixo da
+// virada, então as faixas livres trocam de lado nesse eixo; cabeçalho e rótulo
+// da página de dentro usam as faixas espelhadas para não cair sobre o molde.
+function innerMirrorLayout(L,PW,PH){const ax=innerAxis(PW,PH),sw=k=>ax==='x'?(k==='left'?'right':k==='right'?'left':k):(k==='top'?'bottom':k==='bottom'?'top':k);
+ const free=L.free?{top:L.free[sw('top')],bottom:L.free[sw('bottom')],left:L.free[sw('left')],right:L.free[sw('right')]}:L.free;
+ const hdr=L.hdr?{ruler:L.hdr.ruler?{...L.hdr.ruler,k:sw(L.hdr.ruler.k)}:null,title:L.hdr.title?{...L.hdr.title,k:sw(L.hdr.title.k)}:null}:L.hdr;
+ return{...L,free,hdr}}
+const innerHex=(v,d)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:d;
+function innerColors(){const all=innerHex(S.innerAll,'#f3e9d7');
+ if(S.innerMode==='branco')return{all:'#ffffff',front:'#ffffff',back:'#ffffff',lat:'#ffffff',top:'#ffffff',bottom:'#ffffff'};
+ if(S.innerMode==='partes')return{all,front:innerHex(S.innerCFront,all),back:innerHex(S.innerCBack,all),
+  lat:innerHex(S.innerCLat,all),top:innerHex(S.innerCTop,all),bottom:innerHex(S.innerCBottom,all)};
+ return{all,front:S.innerFrontOn?innerHex(S.innerFront,all):all,back:all,lat:all,top:all,bottom:all}}
+const innerPoly=(c,pts,col,bleed)=>{if(!pts||pts.length<3)return;c.save();c.beginPath();
+ pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.fill();
+ if(bleed&&BL()>0){const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);
+  c.beginPath();c.rect(Math.min(...xs)-60,Math.min(...ys)-60,
+   Math.max(...xs)-Math.min(...xs)+120,Math.max(...ys)-Math.min(...ys)+120);
+  pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+  try{c.clip('evenodd')}catch(e){c.clip()}
+  c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+  c.strokeStyle=col;c.lineWidth=2*BL();c.lineJoin='round';c.stroke()}
+ c.restore()};
+const innerRect=(c,r,col)=>{c.save();c.fillStyle=col;c.fillRect(r[0],r[1],r[2]-r[0],r[3]-r[1]);c.restore()};
+function innerPattern(c,bounds){if(!S.innerPat||S.innerPat==='nenhum')return;
+ const[x0,y0,x1,y1]=bounds;c.save();c.globalAlpha=.16;c.fillStyle=S.acc;c.strokeStyle=S.acc;
+ if(S.innerPat==='pontos'){for(let y=y0+3;y<y1;y+=6)for(let x=x0+3+((Math.round((y-y0)/6)%2)*3);x<x1;x+=6){
+  c.beginPath();c.arc(x,y,.75,0,7);c.fill()}}
+ else{c.lineWidth=1.1;c.beginPath();const d=S.innerPat==='diagonal'?1:0;
+  for(let x=x0-(y1-y0);x<x1;x+=6){c.moveTo(x,y0);c.lineTo(x+(d?(y1-y0):0),y1)}c.stroke()}
+ c.restore()}
+// painel em coordenadas locais "vista de dentro": u = esquerda→direita de quem
+// olha o interior, v = boca/topo→fundo. A transformação é uma reflexão em
+// relação ao molde (é o que faz o texto ler certo depois de montar).
+function innerPanelLocal(c,panel){const r=panel.rect,w=panel.w,h=panel.h;c.save();
+ c.beginPath();c.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]);c.clip();
+ if(panel.kind==='cartucho-top'){c.translate(r[2],r[3]);c.transform(0,-1,-1,0,0,0)}
+ else if(panel.kind==='cartucho'){c.translate(r[0],r[1]);c.transform(0,1,1,0,0,0)}
+ else{c.translate(r[2],r[1]);c.transform(-1,0,0,1,0,0)}
+ return[w,h]}
+function innerPhraseLogo(c,panel){
+ const wantTxt=!!(S.innerTxt&&S.innerTxt.trim())&&S.innerTxtPanel===panel.key;
+ const wantLogo=!!S.innerLogo&&S.innerLogoPanel===panel.key;
+ if(!wantTxt&&!wantLogo)return;
+ const[w,h]=innerPanelLocal(c,panel);
+ const both=wantTxt&&wantLogo,logoY=both?h*.30:h/2,txtY=both?h*.70:h/2;
+ if(wantLogo){const mw=Math.max(8,(w-10)*.72)*(+S.innerLogoSize||100)/100,
+   mh=Math.max(6,(both?h*.34:h*.44))*(+S.innerLogoSize||100)/100;
+  c.save();c.globalAlpha=Math.max(0,Math.min(1,(S.innerLogoOp==null?100:S.innerLogoOp)/100));
+  if(hasLogo()&&logoCv.width>1){const s=Math.min(mw/logoCv.width,mh/logoCv.height),
+    lw=logoCv.width*s,lh=logoCv.height*s;c.drawImage(logoCv,w/2-lw/2,logoY-lh/2,lw,lh)}
+  else{const fs=Math.min(mw*.42,mh*.72,Math.min(w,h)*.30*(+S.innerLogoSize||100)/100);c.fillStyle=innerHex(S.innerTxtColor,'#5a4632');
+   c.font=fnt(700,fs);c.textAlign='center';c.textBaseline='middle';
+   c.fillText((S.mono||'MH').toUpperCase(),w/2,logoY)}
+  c.restore()}
+ if(wantTxt){const col=innerHex(S.innerTxtColor,'#5a4632');
+  let fs=Math.max(2.4,Math.min(9,Math.min(w*.10,h*.20)))*(+S.innerTxtSize||100)/100;
+  const words=S.innerTxt.trim().split(/\s+/),lines=[];let cur='';
+  c.font=fnt(600,fs);
+  for(const wd of words){const t=cur?cur+' '+wd:wd;
+   if(c.measureText(t).width>w-9&&cur){lines.push(cur);cur=wd}else cur=t}
+  if(cur)lines.push(cur);
+  const L=lines.slice(0,3);
+  while(fs>2&&L.some(t=>c.measureText(t).width>w-9)){fs*=.92;c.font=fnt(600,fs)}
+  c.save();c.fillStyle=col;c.font=fnt(600,fs);c.textAlign='center';c.textBaseline='middle';
+  L.forEach((t,i)=>c.fillText(t,w/2,txtY+(i-(L.length-1)/2)*fs*1.25));c.restore()}
+ c.restore()}
+
+// --- Dentro da tampa (Instagram/contato/QR) + nome da marca repetido ---
+// QR gerado localmente (sem rede/CDN): codificador mínimo embutido, modo byte,
+// correção M, versões 1–10 (link de Instagram/WhatsApp/site cabe folgado).
+const IQ_ECC=[0,10,16,26,18,24,16,18,22,22,26],IQ_BLK=[0,1,1,1,2,2,4,4,4,5,5],
+ IQ_AL=[[],[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]],
+ IQ_REM=[0,0,7,7,7,7,7,0,0,0,0];
+const IQ_EXP=new Uint8Array(512),IQ_LOG=new Uint8Array(256);
+{let x=1;for(let i=0;i<255;i++){IQ_EXP[i]=x;IQ_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}for(let i=255;i<512;i++)IQ_EXP[i]=IQ_EXP[i-255]}
+const iqMul=(a,b)=>a&&b?IQ_EXP[IQ_LOG[a]+IQ_LOG[b]]:0;
+function iqDivisor(deg){const r=new Array(deg).fill(0);r[deg-1]=1;let root=1;
+ for(let i=0;i<deg;i++){for(let j=0;j<r.length;j++){r[j]=iqMul(r[j],root);if(j+1<r.length)r[j]^=r[j+1]}root=iqMul(root,2)}return r}
+function iqRemainder(data,div){const r=new Array(div.length).fill(0);
+ for(const b of data){const f=b^r.shift();r.push(0);div.forEach((coef,i)=>r[i]^=iqMul(coef,f))}return r}
+const iqRawModules=v=>{let r=(16*v+128)*v+64;if(v>=2){const na=Math.floor(v/7)+2;r-=(25*na-10)*na-55;if(v>=7)r-=36}return r};
+const iqDataCw=v=>Math.floor(iqRawModules(v)/8)-IQ_ECC[v]*IQ_BLK[v];
+let IQ_CACHE={k:'',v:null};
+function innerQrMatrix(text){text=(text||'').trim();if(!text)return null;
+ if(IQ_CACHE.k===text)return IQ_CACHE.v;
+ let out=null;
+ try{const bytes=[...new TextEncoder().encode(text)];let ver=0;
+  for(let v=1;v<=10;v++){if(4+(v<=9?8:16)+bytes.length*8<=iqDataCw(v)*8){ver=v;break}}
+  if(ver){const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+   push(4,4);push(bytes.length,ver<=9?8:16);bytes.forEach(b=>push(b,8));
+   const cap=iqDataCw(ver)*8;push(0,Math.min(4,cap-bits.length));
+   while(bits.length%8)bits.push(0);
+   for(let pad=0xec;bits.length<cap;pad^=0xec^0x11)push(pad,8);
+   const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+   const ecc=IQ_ECC[ver],nb=IQ_BLK[ver],rawCw=Math.floor(iqRawModules(ver)/8),
+    shortLen=Math.floor(rawCw/nb),longBlk=rawCw%nb,div=iqDivisor(ecc),blocks=[];let k=0;
+   for(let i=0;i<nb;i++){const dl=shortLen-ecc+(i>=nb-longBlk?1:0),blk=data.slice(k,k+dl);k+=dl;
+    blocks.push({d:blk,e:iqRemainder(blk,div)})}
+   const cw=[];for(let i=0;i<Math.max(...blocks.map(b=>b.d.length));i++)
+    blocks.forEach(b=>{if(i<b.d.length)cw.push(b.d[i])});
+   for(let i=0;i<ecc;i++)blocks.forEach(b=>cw.push(b.e[i]));
+   const allBits=[];cw.forEach(b=>push2(allBits,b));function push2(a,b){for(let i=7;i>=0;i--)a.push((b>>>i)&1)}
+   for(let i=0;i<IQ_REM[ver];i++)allBits.push(0);
+   const n=ver*4+17;
+   const base=Array.from({length:n},()=>new Array(n).fill(false)),
+    fn=Array.from({length:n},()=>new Array(n).fill(false));
+   const setF=(x,y,v)=>{if(x>=0&&x<n&&y>=0&&y<n){base[y][x]=!!v;fn[y][x]=true}};
+   for(let i=0;i<n;i++){setF(6,i,i%2===0);setF(i,6,i%2===0)}
+   const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+     const d=Math.max(Math.abs(dx),Math.abs(dy));setF(cx+dx,cy+dy,d!==2&&d!==4)}};
+   finder(3,3);finder(n-4,3);finder(3,n-4);
+   const al=IQ_AL[ver];
+   for(const cy of al)for(const cx of al){
+    if(!((cx===al[0]&&cy===al[0])||(cx===al[0]&&cy===al[al.length-1])||(cx===al[al.length-1]&&cy===al[0])))
+     for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+      setF(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+   const drawFormat=(grid,mask)=>{const dataBits=mask;let rem=dataBits;
+    for(let i=0;i<10;i++)rem=(rem<<1)^(((rem>>>9)&1)?0x537:0);
+    const bitsF=((dataBits<<10)|rem)^0x5412,get=i=>((bitsF>>>i)&1)!==0;
+    for(let i=0;i<=5;i++)grid[i][8]=get(i);
+    grid[7][8]=get(6);grid[8][8]=get(7);grid[8][7]=get(8);
+    for(let i=9;i<15;i++)grid[8][14-i]=get(i);
+    for(let i=0;i<8;i++)grid[8][n-1-i]=get(i);
+    for(let i=8;i<15;i++)grid[n-15+i][8]=get(i);
+    grid[n-8][8]=true};
+   // reserva área de formato/versão como função
+   for(let i=0;i<9;i++){fn[8][i]=true;fn[i][8]=true}
+   for(let i=0;i<8;i++){fn[8][n-1-i]=true;fn[n-1-i][8]=true}
+   fn[n-8][8]=true;
+   if(ver>=7){let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^(((rem>>>11)&1)?0x1f25:0);
+    const vb=(ver<<12)|rem;
+    for(let i=0;i<18;i++){const bit=((vb>>>i)&1)!==0,a=n-11+i%3,b=Math.floor(i/3);
+     base[b][a]=bit;fn[b][a]=true;base[a][b]=bit;fn[a][b]=true}}
+   const maskFn=[(r,c)=>(r+c)%2===0,(r,c)=>r%2===0,(r,c)=>c%3===0,(r,c)=>(r+c)%3===0,
+    (r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,
+    (r,c)=>(r*c)%2+(r*c)%3===0,(r,c)=>((r*c)%2+(r*c)%3)%2===0,
+    (r,c)=>((r+c)%2+(r*c)%3)%2===0];
+   const penalty=g=>{let pen=0;
+    const runs=line=>{let run=1;for(let i=1;i<=line.length;i++){
+      if(i<line.length&&line[i]===line[i-1])run++;
+      else{if(run>=5)pen+=3+(run-5);run=1}}};
+    for(let r=0;r<n;r++){runs(g[r]);runs(g.map(row=>row[r]))}
+    for(let r=0;r<n-1;r++)for(let c=0;c<n-1;c++)
+     if(g[r][c]===g[r][c+1]&&g[r][c]===g[r+1][c]&&g[r][c]===g[r+1][c+1])pen+=3;
+    const patA=[1,0,1,1,1,0,1,0,0,0,0],patB=[0,0,0,0,1,0,1,1,1,0,1];
+    const scan=line=>{for(let i=0;i+11<=line.length;i++){
+      const w=line.slice(i,i+11).map(v=>v?1:0);
+      if(patA.every((v,j)=>v===w[j])||patB.every((v,j)=>v===w[j]))pen+=40}};
+    for(let r=0;r<n;r++){scan(g[r]);scan(g.map(row=>row[r]))}
+    const dark=g.flat().filter(Boolean).length,total=n*n,
+     kk=Math.max(0,Math.ceil(Math.abs(dark*20-total*10)/total)-1);pen+=kk*10;return pen};
+   let best=null,bestPen=1e9;
+   for(let mask=0;mask<8;mask++){const g=base.map(row=>row.slice());let i=0;
+    for(let right=n-1;right>=1;right-=2){if(right===6)right=5;
+     for(let vert=0;vert<n;vert++)for(let j=0;j<2;j++){
+      const x=right-j,up=((right+1)&2)===0,y=up?n-1-vert:vert;
+      if(!fn[y][x]){let bit=i<allBits.length?allBits[i]===1:false;i++;
+       if(maskFn[mask](y,x))bit=!bit;g[y][x]=bit}}}
+    drawFormat(g,mask);const pen=penalty(g);
+    if(pen<bestPen){bestPen=pen;best=g}}
+   out={n,ver,dark:(r,c)=>!!best[r][c]}}
+ }catch(e){out=null}
+ IQ_CACHE={k:text,v:out};return out}
+const innerIgText=()=>{let t=(S.innerIg||'').trim();
+ t=t.replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/\/+$/,'').replace(/^@+/,'').replace(/\s+/g,'');
+ return t?'@'+t:''};
+const innerBrandName=()=>(((S.b1||'')+' '+(S.b2||'')).trim()||(S.l1||'').trim()||(S.mono||'').trim());
+const innerTopOn=()=>!!((S.innerIgOn&&innerIgText())||(S.innerCtOn&&(S.innerCt||'').trim())||
+ (S.innerQrOn&&innerQrMatrix(S.innerQr)));
+function innerWarnings(){if(!S.innerOn||!innerSupported())return[];const w=[];
+ if(S.innerIgOn&&!innerIgText())w.push('Instagram ligado, mas o campo está vazio — preencha o @usuario ou desligue.');
+ if(S.innerCtOn&&!(S.innerCt||'').trim())w.push('Contato ligado, mas o campo está vazio — preencha o contato ou desligue.');
+ if(S.innerQrOn&&!(S.innerQr||'').trim())w.push('QR code ligado, mas o campo está vazio — cole o link ou desligue.');
+ else if(S.innerQrOn&&!innerQrMatrix(S.innerQr))w.push('O link/texto do QR code é longo demais para a tampa — encurte o link.');
+ if(S.innerBrandOn&&!innerBrandName())w.push('Nome da marca ligado, mas a marca da caixa está vazia — preencha o nome da marca na arte.');
+ if(S.innerBrandOn&&!(S.innerBrFront||S.innerBrBack||S.innerBrLat||S.innerBrTop||S.innerBrBottom))
+  w.push('Nome da marca ligado, mas nenhum lado foi escolhido.');
+ try{const panels=S.model==='cartucho'?innerPanelsCartucho():innerPanelsAuto(XM[S.model].g()),
+   t=panels.top,lay=innerTopLayout(t.w,t.h);
+  if(lay.qr&&lay.qrSize<14)w.push('A tampa é pequena: o QR code sairia com '+lay.qrSize.toFixed(0)+' mm e pode não escanear. Aumente a caixa/tampa ou desligue algum item da tampa.');
+  if(lay.minFs&&lay.minFs<2.2)w.push('A tampa é pequena para tudo que foi ligado: o texto sairia bem pequeno. Desligue algum item ou aumente a tampa.')}catch(e){}
+ return w}
+// pilha dentro da tampa: logo/frase (se forem da tampa) + Instagram + contato + QR
+function innerTopLayout(w,h){const availW=Math.max(6,w-8),availH=Math.max(6,h-8),items=[];
+ const ig=S.innerIgOn?innerIgText():'',ct=S.innerCtOn?(S.innerCt||'').trim():'';
+ const qr=S.innerQrOn?innerQrMatrix(S.innerQr):null;
+ if(S.innerLogo&&S.innerLogoPanel==='tampa')items.push({k:'logo',h:Math.min(availH*.34,13)*(+S.innerLogoSize||100)/100});
+ if((S.innerTxt||'').trim()&&S.innerTxtPanel==='tampa')
+  items.push({k:'frase',fs:Math.max(2.4,Math.min(6,availW*.085))*(+S.innerTxtSize||100)/100});
+ if(ig)items.push({k:'ig',txt:ig,fs:4.4*(+S.innerIgSize||100)/100});
+ if(ct)items.push({k:'ct',txt:ct,fs:4.0*(+S.innerCtSize||100)/100});
+ if(qr){const only=items.length===0;
+  items.push({k:'qr',qr,qrSize:Math.min(availW,availH)*(only?.88:.62)*(+S.innerQrSize||100)/100})}
+ items.forEach(it=>{if(it.fs)it.h=it.fs*1.3;if(it.k==='qr')it.h=it.qrSize});
+ const gap=1.6,total=items.reduce((a,it)=>a+it.h,0)+gap*Math.max(0,items.length-1);
+ const scale=total>availH?availH/total:1;
+ items.forEach(it=>{it.h*=scale;if(it.fs)it.fs*=scale;if(it.qrSize)it.qrSize*=scale});
+ return{items,availW,availH,scale,qr:!!qr,
+  qrSize:(items.find(it=>it.k==='qr')||{}).qrSize||0,
+  minFs:Math.min(...items.filter(it=>it.fs).map(it=>it.fs),99)}}
+function innerFitFont(c,txt,fs,maxW,wt){c.font=fnt(wt||600,fs);
+ while(fs>1.6&&c.measureText(txt).width>maxW){fs*=.92;c.font=fnt(wt||600,fs)}return fs}
+function innerTopDraw(c,panel){const[w,h]=innerPanelLocal(c,panel),lay=innerTopLayout(w,h);
+ if(!lay.items.length){c.restore();return}
+ const col=innerHex(S.innerTopColor,'#5a4632');
+ let y=h/2-(lay.items.reduce((a,it)=>a+it.h,0)+1.6*(lay.items.length-1))/2;
+ for(const it of lay.items){const cy=y+it.h/2;
+  if(it.k==='logo'){const mw=(w-10)*.72,mh=it.h;
+   c.save();c.globalAlpha=Math.max(0,Math.min(1,(S.innerLogoOp==null?100:S.innerLogoOp)/100));
+   if(hasLogo()&&logoCv.width>1){const sc=Math.min(mw/logoCv.width,mh/logoCv.height),
+     lw=logoCv.width*sc,lh=logoCv.height*sc;c.drawImage(logoCv,w/2-lw/2,cy-lh/2,lw,lh)}
+   else{const fs=Math.min(mw*.42,mh*.8);c.fillStyle=innerHex(S.innerTxtColor,'#5a4632');
+    c.font=fnt(700,fs);c.textAlign='center';c.textBaseline='middle';
+    c.fillText((S.mono||'MH').toUpperCase(),w/2,cy)}c.restore()}
+  else if(it.k==='frase'){const fs=innerFitFont(c,S.innerTxt.trim(),it.fs,lay.availW,600);
+   c.save();c.fillStyle=innerHex(S.innerTxtColor,'#5a4632');c.font=fnt(600,fs);
+   c.textAlign='center';c.textBaseline='middle';c.fillText(S.innerTxt.trim(),w/2,cy);c.restore()}
+  else if(it.k==='ig'||it.k==='ct'){const fs=innerFitFont(c,it.txt,it.fs,lay.availW,it.k==='ig'?700:600);
+   c.save();c.fillStyle=col;c.font=fnt(it.k==='ig'?700:600,fs);
+   c.textAlign='center';c.textBaseline='middle';c.fillText(it.txt,w/2,cy);c.restore()}
+  else if(it.k==='qr'){const size=it.qrSize,q=it.qr,m=size/(q.n+8),x0=w/2-size/2,y0=cy-size/2;
+   c.save();c.fillStyle='#ffffff';c.fillRect(x0,y0,size,size);c.fillStyle='#000000';
+   for(let r=0;r<q.n;r++)for(let cc=0;cc<q.n;cc++)
+    if(q.dark(r,cc))c.fillRect(x0+(cc+4)*m,y0+(r+4)*m,m+.02,m+.02);
+   c.restore()}
+  y+=it.h+1.6}
+ c.restore()}
+// nome da marca por dentro (atrás de logo/frase/QR; áreas de cola apagam depois)
+const innerBrandSide=key=>!!S.innerBrandOn&&!!{frente:S.innerBrFront,verso:S.innerBrBack,
+ lateral:S.innerBrLat,tampa:S.innerBrTop,fundo:S.innerBrBottom}[key];
+function innerBrandDraw(c,panel){if(!innerBrandSide(panel.key))return;
+ const name=innerBrandName();if(!name)return;
+ const[w,h]=innerPanelLocal(c,panel);
+ c.save();c.globalAlpha=Math.max(0,Math.min(1,(+S.innerBrandOp||55)/100));
+ c.fillStyle=innerHex(S.innerBrandColor,'#5a4632');c.textAlign='center';c.textBaseline='middle';
+ if(S.innerBrandMode==='uma'){
+  let fs=Math.min(w*.20,h*.22,11)*(+S.innerBrandSize||100)/100;
+  fs=innerFitFont(c,name,fs,w-8,700);c.font=fnt(700,fs);
+  const busy=(panel.key==='tampa'&&innerTopOn())||
+   ((S.innerTxt||'').trim()&&S.innerTxtPanel===panel.key)||
+   (S.innerLogo&&S.innerLogoPanel===panel.key);
+  c.fillText(name,w/2,busy?Math.max(fs*.8,h-fs*.9):h/2)}
+ else{let fs=Math.max(2.2,Math.min(6.5,Math.min(w,h)*.11))*(+S.innerBrandSize||100)/100;
+  c.font=fnt(700,fs);const tw=c.measureText(name).width,gapF=(+S.innerBrandGap||100)/100,
+   stepX=tw+Math.max(4,fs*1.6)*gapF,stepY=fs*2.1*gapF;let row=0;
+  for(let yy=stepY/2;yy<h+stepY/2;yy+=stepY,row++){
+   const off=row%2?stepX/2:0;
+   for(let xx=stepX/2-off;xx<w+stepX/2;xx+=stepX)c.fillText(name,xx,yy)}}
+ c.restore();c.restore()}
+function innerBrandAll(c,panels){for(const k of['front','back','lat1','lat2','top','bottom'])
+ if(panels[k])innerBrandDraw(c,panels[k])}
+function innerContentAll(c,panels){for(const k of['front','back']){
+   if(panels[k])innerPhraseLogo(c,panels[k])}
+ if(panels.top){if(innerTopOn())innerTopDraw(c,panels.top);else innerPhraseLogo(c,panels.top)}}
+
+function innerPanelsCartucho(){const P=GEO.P,mk=(key,r,kind)=>({key,rect:r,kind:kind||'cartucho',
+  w:r[3]-r[1],h:r[2]-r[0]});
+ return{front:mk('frente',P.front),back:mk('verso',P.back),lat1:mk('lateral',P.lat1),
+  lat2:mk('lateral',P.lat2),top:mk('tampa',P.top,'cartucho-top'),bottom:mk('fundo',P.bottom)}}
+function drawInnerCartucho(c){const C=innerColors(),panels=innerPanelsCartucho();
+ GEO.pieces.forEach((p,i)=>{const ty=GEO.types[i];if(ty==='cola')return;
+  const cy=p.reduce((s,q)=>s+q[0],0)/p.length;
+  const col=ty==='tampa'?C.top:ty==='fundo'?C.bottom:ty==='encaixe'?(cy<GEO.P.front[0]?C.top:C.bottom):C.all;
+  innerPoly(c,GEO.bleed[i],col,true)});
+ innerRect(c,GEO.P.lat1,C.lat);innerRect(c,GEO.P.lat2,C.lat);
+ innerRect(c,GEO.P.front,C.front);innerRect(c,GEO.P.back,C.back);
+ innerRect(c,GEO.P.top,C.top);innerRect(c,GEO.P.bottom,C.bottom);
+ c.save();c.beginPath();GEO.pieces.forEach((p,i)=>{if(GEO.types[i]==='cola')return;
+  GEO.bleed[i].forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath()});
+ c.clip();innerPattern(c,GEO.bounds);c.restore();
+ innerBrandAll(c,panels);
+ // aba de cola sem tinta por dentro (cola não pega bem sobre impressão)
+ GEO.pieces.forEach((p,i)=>{if(GEO.types[i]==='cola'){innerPoly(c,p,'#ffffff',false);
+  c.save();c.beginPath();p.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+  c.strokeStyle='#ffffff';c.lineWidth=1;c.lineJoin='round';c.stroke();c.restore()}});
+ if(GEO.win){c.save();c.beginPath();GEO.win.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  c.closePath();c.fillStyle='#ffffff';c.fill();c.restore()}
+ innerContentAll(c,panels)}
+function innerPanelsAuto(X){const IN=S.model==='auto_inclinada';
+ const mk=(key,r)=>({key,rect:r,kind:'auto',w:r[2]-r[0],h:r[3]-r[1]});
+ return{front:mk('frente',[X.X0,IN?X.yF:X.Y0,X.xa,X.Y1]),
+  back:mk('verso',[X.xb,X.Y0,X.xc,X.Y1]),
+  lat1:mk('lateral',[X.xa,X.Y0,X.xb,X.Y1]),lat2:mk('lateral',[X.xc,X.Y0,X.xd,X.Y1]),
+  top:mk('tampa',IN?[X.xb,X.Y0-X.Sl,X.xc,X.Y0]:[X.xb,X.Y0-X.D,X.xc,X.Y0]),
+  bottom:mk('fundo',[X.X0,X.Y1,X.xd,X.Y1+X.tall])}}
+function drawInnerAuto(c,X){X=X||XM[S.model].g();const C=innerColors(),panels=innerPanelsAuto(X),
+ IN=S.model==='auto_inclinada';
+ innerPoly(c,X.P,C.all,true);
+ if(IN){innerPoly(c,[[X.xa,X.yF],[X.xb,X.Y0],[X.xb,X.Y1],[X.xa,X.Y1]],C.lat,false);
+  innerPoly(c,[[X.xc,X.Y0],[X.xd,X.yF],[X.xd,X.Y1],[X.xc,X.Y1]],C.lat,false)}
+ else{innerRect(c,panels.lat1.rect,C.lat);innerRect(c,panels.lat2.rect,C.lat)}
+ innerRect(c,panels.front.rect,C.front);innerRect(c,panels.back.rect,C.back);
+ innerRect(c,panels.top.rect,C.top);
+ if(IN)innerRect(c,[X.xb+2,X.Y0-X.Sl-X.Tk,X.xc-2,X.Y0-X.Sl],C.top);
+ else{innerRect(c,[X.xb,X.Y0-X.D-X.T,X.xc,X.Y0-X.D],C.top);
+  innerRect(c,[X.xa,X.Y0-X.F,X.xb,X.Y0],C.top);innerRect(c,[X.xc,X.Y0-X.F,X.xd,X.Y0],C.top)}
+ for(const x of[X.X0,X.xb]){innerRect(c,[x,X.Y1,x+X.L/2,X.Y1+X.tall],C.bottom);
+  innerRect(c,[x+X.L/2,X.Y1,x+X.L,X.Y1+X.short],C.bottom)}
+ for(const x of[X.xa,X.xc])innerPoly(c,[[x,X.Y1],[x+X.D,X.Y1],[x+X.D,X.Y1+X.dS],[x+X.dS,X.Y1+X.dS]],C.bottom,false);
+ c.save();c.beginPath();X.P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+ innerPattern(c,[X.X0-X.G-3,3,X.xd+3,X.Y1+X.tall+3]);c.restore();
+ innerBrandAll(c,panels);
+ // áreas de cola sem tinta: aba lateral e abinhas triangulares do fundo
+ for(const q of(X.glue||[])){innerPoly(c,q,'#ffffff',false);
+  c.save();c.beginPath();q.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+  c.strokeStyle='#ffffff';c.lineWidth=2.4;c.lineJoin='round';c.stroke();c.restore()}
+ innerContentAll(c,panels)}
+function drawInner(c,X){if(S.model==='cartucho')drawInnerCartucho(c);else drawInnerAuto(c,X)}
+function splitDrawInnerPart(info,part){const base=splitDrawPart(info,part,false,c=>drawInner(c));
+ return c=>{base(c);
+  // aba de emenda (Parte 1) e faixa “encaixe aqui” (Parte 2) sem tinta por dentro
+  const{axis,at,s0,s1}=info;c.save();c.fillStyle='#ffffff';
+  if(axis==='x')c.fillRect(at,s0,SPLIT_TAB,s1-s0);else c.fillRect(s0,at,s1-s0,SPLIT_TAB);
+  c.restore()}}
+function innerUnitImp(){const U=impUnit();
+ if(S.model==='cartucho')return{...U,fn:c=>drawInnerCartucho(c)};
+ const X=XM[S.model].g(),it=X.items[0];
+ return{...U,fn:c=>{c.save();c.translate((U.bw-it.w)/2,0);drawInnerAuto(c,X);c.restore()}}}
+const innerTitle=extra=>'DENTRO DA CAIXA'+(extra?' · '+extra:'')+' — vire pela borda '+innerEdge();
+const innerSub=()=>'Imprimir em 100% (não ajustar à página) · frente e verso pela borda '+innerEdge()+
+ ', ou recolocar a folha virando pela borda '+innerEdge()+' · cruzes dos cantos coincidem contra a luz';
+function innerCheck(){if(!S.innerOn)return null;
+ if(!innerSupported())return['Dentro da caixa','⚠ Neste modelo a impressão por dentro ainda não está disponível (cartucho, fundo automático e topo inclinado). O PDF sai só com o lado de fora.'];
+ const w=innerWarnings();
+ return['Dentro da caixa',(w.length?'⚠ '+w.join(' ')+' ':'✓ ')+'PDF de casa em pares fora/dentro, virar pela borda '+innerEdge()+'. Aba de cola sem tinta por dentro. PDF de gráfica, SVG e DXF continuam só com o lado de fora. Confira as cruzes contra a luz antes de cortar.']}
+function innerStep(){if(!S.innerOn||!innerSupported())return null;
+ return['Imprima frente e verso casados','O PDF de casa vem em pares: página de fora, página de dentro. Imprima em frente e verso pela borda '+innerEdge()+', ou imprima a página de fora, vire a folha pela borda '+innerEdge()+' e imprima a página de dentro no verso. Sempre em 100%. Segure a folha contra a luz: as cruzes dos 4 cantos têm de coincidir. Só depois corte e monte.']}
 
 function landscapePaperName(name,w,h){if(h<=w)return name;if(/^A4/.test(name))return'A4 deitado';if(/^A3/.test(name))return'A3 deitado';return name==='Personalizado'?'Personalizado horizontal':name+' deitado'}
 function arcPts(cx,cy,r,a0,a1,n=10){const p=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return p}
@@ -2794,7 +3203,7 @@ function impLayout(){const[PW,PH]=S.impPaper==='A4'?[210,297]:[297,420],U=impUni
  else{rot=a2*b2>a1*b1;nx=rot?a2:a1;ny=rot?b2:b1}
  const cw=rot?bh:bw,ch=rot?bw:bh;
  return{PW,PH,rot,nx,ny,n:nx*ny,cw,ch,g,bx0:U.bx0,by0:U.by0,unit:U,clamped,ox:(PW-(nx*(cw+g)-g))/2,oy:26+(ah-(ny*(ch+g)-g))/2}}
-function drawImp(c,lines,L){const U=L.unit||impUnit(),pad=4;let stamp=null;
+function drawImp(c,lines,L,unit){const U=unit||L.unit||impUnit(),pad=4;let stamp=null;
  if(!VMODE&&!FXON&&L.n>1){try{const m=c.getTransform(),k0=Math.hypot(m.a,m.b)||1,k=Math.min(k0,Math.sqrt(14e6/Math.max(1,(L.cw+2*pad)*(L.ch+2*pad))),6000/Math.max(L.cw,L.ch));
   stamp=document.createElement('canvas');stamp.width=Math.max(2,Math.round((L.cw+2*pad)*k));stamp.height=Math.max(2,Math.round((L.ch+2*pad)*k));
   const sc=stamp.getContext('2d');sc.setTransform(k,0,0,k,pad*k,pad*k);if(L.rot){sc.translate(L.cw,0);sc.rotate(Math.PI/2)}sc.translate(-L.bx0,-L.by0);U.fn(sc,lines)}catch(e){stamp=null}}
@@ -2914,7 +3323,7 @@ function check(){const G=GEO,P=G.P,cm=v=>fmt(v/10),L=[];const ok='✓ ',wa='⚠ 
  if(S.model!=='cartucho'){if(S.model==='cilindrica'){const C=cylGeom();L.push(['Medidas',ok+`corpo com ${cm(C.Cb)} cm de volta (π × ${fmt(S.cd)} cm) + 1 cm de cola, altura ${fmt(S.ch)} cm.`],['Tampa',ok+`Ø ${cm(C.Dl)} cm (3% maior que o corpo) e ${cm(C.Hl)} cm de altura.`],['Fundo e topo',ok+'dentes de 8 mm dobram para dentro; discos de fora cobrem os dentes, discos de dentro escondem a cola.'],['Folhas',(/Personalizado/.test(C.pname)?wa+`alguma peça é maior que A3: ${C.pname}.`:ok+C.pname+'.')])}
   else if(XM[S.model])L.push(...XM[S.model].g().checks);
   else{const Rg=rigGeom();L.push(['Medidas',ok+`base ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm; tampa ${cm(Rg.L2)} × ${cm(Rg.W2)} × ${cm(Rg.hl)} cm.`],['Folga da tampa',ok+`${fmt(Rg.g)} mm de cada lado entre a tampa e a base, mais a espessura do papelão (${fmt(Rg.t)} mm).`],['Papel',ok+'dobra de 15 mm para dentro em todas as bordas e orelhas nos cantos para cobrir as quinas.'],['Folhas',(/Personalizado/.test(Rg.pname)?wa:ok)+`${Rg.pname}, mais uma página com as peças de papelão.`+(Rg.lid.mode==='faixa'||Rg.base.mode==='faixa'?' Como a caixa é grande, as laterais vão numa faixa em 2 partes e o topo/fundo num papel separado.':'')])}
-  const sc1=splitCheck();if(sc1)L.push(sc1);
+  const sc1=splitCheck();if(sc1)L.push(sc1);const ic1=innerCheck();if(ic1)L.push(ic1);
   L.push(['Arquivo',ok+'PDF em 300 dpi, bom para impressora de casa; gráfica pode pedir vetor em CMYK.']);
   const ul=$('check');ul.textContent='';for(const[a,b]of L){const li=document.createElement('li'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;if(b.startsWith('⚠'))y.className='bad';li.append(x,y);ul.append(li)}return}
  const fr=[P.front[2]-P.front[0],P.front[3]-P.front[1]],la=[P.lat1[2]-P.lat1[0],P.lat1[3]-P.lat1[1]],tp=[P.top[2]-P.top[0],P.top[3]-P.top[1]];
@@ -2928,7 +3337,7 @@ function check(){const G=GEO,P=G.P,cm=v=>fmt(v/10),L=[];const ok='✓ ',wa='⚠ 
  if(S.codes&&d)L.push(['Código de barras',eanDigits()?(cz&&cz.mod>=.264?ok+'EAN-13 válido, em tamanho que o leitor lê.':wa+'EAN válido, mas pequeno: teste a leitura antes.'):wa+'número inválido: confira os dígitos.']);
  if(S.cat!=='vela'&&!S.info)L.push(['Rotulagem',wa+'o verso está sem as informações obrigatórias. Use “Inserir modelo no verso” em Textos.']);
  else if(S.info&&/_{3,}/.test(S.infoTxt))L.push(['Rotulagem',wa+'ainda há linhas em branco (____) no verso para preencher.']);
- const sc2=splitCheck();if(sc2)L.push(sc2);
+  const sc2=splitCheck();if(sc2)L.push(sc2);const ic2=innerCheck();if(ic2)L.push(ic2);
  L.push(['Arquivo',ok+'PDF em 300 dpi, bom para impressora de casa. Gráfica grande pode pedir arquivo vetorial em CMYK: leve este PDF como prova de cor e medida.']);
  const ul=$('check');ul.textContent='';for(const[a,b]of L){const li=document.createElement('li'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;if(b.startsWith('⚠'))y.className='bad';li.append(x,y);ul.append(li)}}
 const STEPS=[
@@ -2943,10 +3352,10 @@ BLEED_STEP,
  ['Feche a tampa','Dobre os guarda-pós de cima para dentro, desça a tampa e encaixe a aba. Para abrir, puxe a tampa pela frente.','top']];
 const STEPS_CYL=[['Imprima e confira a escala','Imprima em 100% e meça a régua de 5 cm no topo do PDF.'],['Corte as peças','Corte o corpo, a faixa da tampa e os quatro discos. Corte entre cada dente até a linha tracejada.'],['Enrole o corpo','Passe cola na aba marcada e feche o tubo, com a arte para fora. Use um copo ou garrafa como molde para ficar redondo.'],['Faça o fundo','Dobre os dentes de baixo para dentro, passe cola neles e cole o disco “Fundo (fora)” por baixo. Cole o disco “Fundo (dentro)” por dentro, escondendo os dentes.'],['Faça a tampa','Feche a faixa da tampa do mesmo jeito, dobre os dentes para dentro, cole o disco “Tampa (topo)” por cima e o “Tampa (dentro)” por dentro.'],['Berço e produto','Enrole o anel do berço, cole o disco com furo por cima e coloque no fundo. Encaixe o produto e feche a tampa.']];
 const STEPS_RIG=[['Imprima e confira a escala','Imprima em 100% e meça a régua de 5 cm. Os papéis da tampa e da base vão em couché fino (120–157 g); as peças de papelão saem numa página à parte.'],['Corte o papelão','Use a página “Peças de papelão” como gabarito no papelão paraná. Corte com estilete e régua de metal, várias passadas leves.'],['Monte a base e a tampa em papelão','Cole as laterais em pé sobre o fundo (e sobre o topo da tampa) com cola branca grossa ou cola quente. Reforce os cantos por fora com fita crepe.'],['Encape a base','Passe cola no fundo do papel da base e centralize a caixa. Suba as laterais maiores, dobre as orelhas em volta dos cantos, depois suba as laterais menores e dobre os 15 mm para dentro.'],['Encape a tampa','Faça o mesmo com a tampa: centralize o topo, cole as laterais e dobre as bordas para dentro. Alise com um cartão para tirar bolhas.'],['Berço e produto','Monte o berço, coloque no fundo da base, acomode o produto e encaixe a tampa por cima.']];
-function tutorial(){const ol=$('steps');if(S.model!=='cartucho'){ol.textContent='';const SL=[...(S.model==='cilindrica'?STEPS_CYL:XM[S.model]?XM[S.model].steps:STEPS_RIG)];if(S.model==='auto_aberta'&&S.tampaOn)SL.push(['Monte a tampa separada','Vinque o topo e as 4 saias da tampa. Dobre as abas vermelhas dos cantos e cole por dentro das saias longas, formando uma bandeja invertida. Desça a tampa por fora da boca da caixa e confira o encaixe: ela deve deslizar sem forçar e sem ficar frouxa.']);const sst=splitStep();if(sst)SL.splice(2,0,sst);SL.splice(sst?3:2,0,BLEED_STEP);for(const[h,p,k]of SL){const li=document.createElement('li'),h3=document.createElement('h3'),pp=document.createElement('p');h3.textContent=h;pp.textContent=p;li.append(h3);if(k==='bleed'){const cv=document.createElement('canvas');li.append(cv);requestAnimationFrame(()=>drawBleedPic(cv))}li.append(pp);ol.append(li)}ol.dataset.m=S.model;return}
- const sst=splitStep(),mk='cartucho'+(sst?'-emenda':'');
+function tutorial(){const ol=$('steps');if(S.model!=='cartucho'){ol.textContent='';const SL=[...(S.model==='cilindrica'?STEPS_CYL:XM[S.model]?XM[S.model].steps:STEPS_RIG)];if(S.model==='auto_aberta'&&S.tampaOn)SL.push(['Monte a tampa separada','Vinque o topo e as 4 saias da tampa. Dobre as abas vermelhas dos cantos e cole por dentro das saias longas, formando uma bandeja invertida. Desça a tampa por fora da boca da caixa e confira o encaixe: ela deve deslizar sem forçar e sem ficar frouxa.']);const sst=splitStep();if(sst)SL.splice(2,0,sst);const ist=innerStep();if(ist)SL.splice(sst?3:2,0,ist);SL.splice((sst?3:2)+(ist?1:0),0,BLEED_STEP);for(const[h,p,k]of SL){const li=document.createElement('li'),h3=document.createElement('h3'),pp=document.createElement('p');h3.textContent=h;pp.textContent=p;li.append(h3);if(k==='bleed'){const cv=document.createElement('canvas');li.append(cv);requestAnimationFrame(()=>drawBleedPic(cv))}li.append(pp);ol.append(li)}ol.dataset.m=S.model;return}
+  const sst=splitStep(),ist=innerStep(),mk='cartucho'+(sst?'-emenda':'')+(ist?'-dentro':'');
  if(ol.dataset.m&&ol.dataset.m!==mk){ol.textContent=''}ol.dataset.m=mk;
- if(!ol.children.length){const SL2=sst?[...STEPS.slice(0,3),[...sst,'fold'],...STEPS.slice(3)]:STEPS;
+ if(!ol.children.length){  let SL2=sst?[...STEPS.slice(0,3),[...sst,'fold'],...STEPS.slice(3)]:[...STEPS];if(ist)SL2.splice(sst?4:3,0,[...ist,'fold']);
   for(const[h,p,k]of SL2){const li=document.createElement('li'),h3=document.createElement('h3'),cv=document.createElement('canvas'),pp=document.createElement('p');
   h3.textContent=h;pp.textContent=p;cv.dataset.k=k;li.append(h3,cv,pp);ol.append(li)}}
  const css=getComputedStyle(document.body),ink=css.color,hl='#d8b262';
@@ -3278,7 +3687,7 @@ function drawSizes(){if(S.model!=='cartucho'){sz.innerHTML=sizeList().map((p,i)=
 drawSizes();
 const F={tsAll:'tsAll',tsBrand:'tsBrand',tsName:'tsName',tsSmall:'tsSmall',lsAll:'lsAll',lsBrand:'lsBrand',lsName:'lsName',lsType:'lsType',lsVol:'lsVol',lsExtra:'lsExtra',lsIcon:'lsIcon',f3Shape:'f3Shape',labIcon:'labIcon',labTag:'labTag',labFoot:'labFoot',f3_glass:'glass',f3_cap:'capC',insKit:'insKit',insModel:'insModel',f3_liq:'liqC',f3_liqN:'liqN',f3_ly:'labY',labFontB:'labFontB',labFontT:'labFontT',labExtra:'labExtra',c_labBg:'labBg',c_labTxt:'labTxt',c_labLine:'labLine',tagStyle:'tagStyle',tagShape:'tagShape',tagBackTxt:'tagBackTxt',lvw:'lvw',bgStyle:'bgStyle',c_tcB:'tcB',c_tcT:'tcT',c_base2:'base2',split:'split',splitStyle:'splitStyle',cCorner:'cCorner',win:'win',winW:'winW',winH:'winH',winY:'winY',t_sub:'sub',t_top:'topTxt',bd:'bd',bdOp:'bdOp',bdScale:'bdScale',bdN:'bdN',bdColor:'bdColor',bdCustom:'bdCustom',rt:'rt',rlid:'rlid',pat:'pat',patSize:'patSize',patDens:'patDens',patOp:'patOp',patColor:'patColor',patCustom:'patCustom',frame:'frame',labOp:'labOp',cornerSize:'cornerSize',t_ean:'ean',t_qr:'qr',insShape:'insShape',labShape:'labShape',impPaper:'impPaper',impMode:'impMode',impGap:'impGap',impCols:'impCols',impRows:'impRows',tampaSaia:'tampaSaia',tampaFolga:'tampaFolga',fontB:'fontB',fontT:'fontT',mstyle:'mstyle',finish:'finish',c_base:'base',c_vein:'vein',c_acc:'acc',c_lab:'lab',t_b1:'b1',t_b2:'b2',t_mono:'mono',t_vol:'vol',t_name:'name',t_type:'type',rl_name:'name',rl_type:'type',rl_vol:'vol',rl_tag:'labTag',rl_foot:'labFoot',t_l1:'l1',t_l2:'l2',t_info:'infoTxt',backPlate:'backPlate',backPlateColor:'backPlateColor',backPlateOpacity:'backPlateOpacity',vi:'vi',lgSize:'lgSize',lgMode:'lgMode',lgCropL:'lgCropL',lgCropR:'lgCropR',lgCropT:'lgCropT',lgCropB:'lgCropB',lgX:'lgX',lgY:'lgY',lgRot:'lgRot',lgOp:'lgOp'};
 const B={lgNoBg:'lgNoBg',f3PhotoLab:'f3PhotoLab',labCustom:'labCustom',labGrad:'labGrad',labMetal:'labMetal',labFrame:'labFrame',labLogo:'labLogo',labBrand:'labBrand',labSub:'labSub',labName:'labName',labType:'labType',labVol:'labVol',tagOn:'tagOn',tagFold:'tagFold',tagHole:'tagHole',bleedHome:'bleedHome',two:'two',splitLine:'splitLine',cNotch:'cNotch',ruler:'ruler',codes:'codes',ins:'ins',labOn:'labOn',imp:'imp',tampaOn:'tampaOn',metal:'metal',patRot:'patRot',pframe:'pframe',info2:'info',lines:'lines',lgTint:'lgTint',lgTop:'lgTop',lgBack:'lgBack',see3d:'see3d',vText:'vText',vMarks:'vMarks',vSafe:'vSafe',vBleed:'vBleed',prSplitA4:'prSplitA4'},DM={d_h:['dh',4,25],d_w:['dw',2,15],d_d:['dd',1.5,12]},DX={f3_h:['bH',1,30],f3_w:['bW',.5,20],f3_d:['bD',.5,20],f3_lw:['labW',1.5,25],f3_lh:['labH',1.5,20],tagW:['tagW',2.5,12],tagH:['tagH',2.5,16],bt_h:['bH',1,30],bt_w:['bW',.5,20],bt_d:['bD',.5,20],insA:['insA',.5,12],insB:['insB',.5,12],insH:['insH',.5,6],labW:['labW',1.5,15],labH:['labH',1.5,20]};
-function sync(){try{maEnsure();maTick()}catch(e){}try{rlIcons();window.cyTipoUI&&cyTipoUI()}catch(e){}try{prUI()}catch(e){}for(const[id,k]of Object.entries(F))if(document.activeElement!==$(id))$(id).value=S[k];$('insN').value=S.insN||1;$('texScale').value=S.texScale||100;$('bgStyle2').value=S.bgStyle2||'igual';$('texBox').hidden=!MATTEX[S.bgStyle];$('fx').value=S.fx||'nenhum';$('fxElsBox').hidden=!fxActive();{const E={...DEF.fxEls,...(S.fxEls||{})};$('fxEls').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='arte'?E.arte===true:E[b.dataset.k]!==false));$('fxMsg').textContent=fxActive()?`${FXT[S.fx].n}: veja na Caixa montada. A gráfica recebe a página “Acabamento especial” com essas áreas em preto.`:''}
+function sync(){try{maEnsure();maTick()}catch(e){}try{rlIcons();window.cyTipoUI&&cyTipoUI()}catch(e){}try{prUI()}catch(e){}try{innerUI()}catch(e){}for(const[id,k]of Object.entries(F))if(document.activeElement!==$(id))$(id).value=S[k];$('insN').value=S.insN||1;$('texScale').value=S.texScale||100;$('bgStyle2').value=S.bgStyle2||'igual';$('texBox').hidden=!MATTEX[S.bgStyle];$('fx').value=S.fx||'nenhum';$('fxElsBox').hidden=!fxActive();{const E={...DEF.fxEls,...(S.fxEls||{})};$('fxEls').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='arte'?E.arte===true:E[b.dataset.k]!==false));$('fxMsg').textContent=fxActive()?`${FXT[S.fx].n}: veja na Caixa montada. A gráfica recebe a página “Acabamento especial” com essas áreas em preto.`:''}
  if(document.activeElement!==$('c_tcB'))$('c_tcB').value=S.tcB||S.acc;if(document.activeElement!==$('c_tcT'))$('c_tcT').value=S.tcT||S.acc;contrast();for(const[id,k]of Object.entries(B))$(id).checked=S[k];
  for(const[id,[k]]of Object.entries({...DM,...DX}))if(document.activeElement!==$(id))$(id).value=S[k];
  $('insB').disabled=S.insShape==='circle'||S.model==='cilindrica';{const fr=S.insShape==='frasco'||S.insShape==='deitado';$('insA').disabled=fr;if(fr)$('insB').disabled=true;$('botBox').hidden=!fr&&S.insShape!=='kit';$('insKitBox').hidden=S.insShape!=='kit';$('insNBox').hidden=S.insShape==='kit';if(S.insShape==='kit'){$('insA').disabled=true;$('insB').disabled=true}$('botPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.botK))}$('bdOpts').hidden=S.bd==='nenhum';$('twoOpts').hidden=!S.two;$('mstyle').closest('.f').hidden=S.bgStyle!=='marmore';$('winOpts').hidden=S.win==='nenhum';$('crieMsg').hidden=S.model==='cartucho';$('cRevSel').value=S.cRev?'1':'0';for(const k of['cT','cG','cF'])if(document.activeElement!==$(k))$(k).value=S[k]?String(S[k]).replace('.',','):'0';$('bdCustom').disabled=S.bdColor!=='custom';
@@ -3600,6 +4009,54 @@ $('prOriPick').addEventListener('click',e=>{const b=e.target.closest('button');i
 for(const id of['prCW','prCH','prMar'])$(id).addEventListener('change',e=>{const v=+e.target.value;if(Number.isFinite(v))prSet({[id]:v})});
 $('prUseRec').addEventListener('click',()=>{const bad=prSheetsNow().find(x=>!x.fits&&x.recommended);if(!bad)return;const r=bad.recommended;prSet(r.paper==='custom'?{prMode:'manual',prPaper:'custom',prOri:'paisagem',prCW:r.PW,prCH:r.PH}:{prMode:'manual',prPaper:r.paper,prOri:r.orient})});
 
+// ---------- Dentro da caixa (interface) ----------
+function innerUI(){const card=$('innerCard');if(!card)return;
+ const sup=innerSupported(),on=!!S.innerOn;
+ $('innerOn').checked=on;$('innerOn').disabled=!sup;
+ $('innerOpts').hidden=!(on&&sup);
+ const m=$('innerMsg');
+ if(!sup)m.textContent='Neste modelo a impressão por dentro ainda não está disponível. Funciona no cartucho, no fundo automático e no topo inclinado. A caixa rígida tem forro separado, e os demais modelos entram depois, um a um.';
+ else if(!on)m.textContent='Funciona no cartucho, no fundo automático e no topo inclinado, também com o molde dividido em 2 folhas A4 e com várias caixas por folha.';
+ else m.textContent='PDF de casa em pares fora/dentro: imprima frente e verso pela borda '+innerEdge()+', sempre em 100%. A aba de cola sai sem tinta por dentro. PDF de gráfica, SVG e DXF continuam só com o lado de fora.'+(S.ins||S.tagOn||S.labOn?' Berço, tags e rótulos saem depois dos pares, em folhas separadas.':'')+' Use cartão que imprime bem dos dois lados (230–300 g); cor interna clara evita a tinta atravessar.';
+ if(!(on&&sup))return;
+ for(const id of['innerMode','innerPat','innerTxt','innerTxtPanel','innerLogoPanel','innerFlip','innerIg','innerCt','innerQr','innerBrandMode'])
+  if(document.activeElement!==$(id))$(id).value=S[id]||'';
+ for(const id of['innerAll','innerFront','innerCFront','innerCBack','innerCLat','innerCTop','innerCBottom','innerTxtColor','innerTopColor','innerBrandColor'])
+  if(document.activeElement!==$(id))$(id).value=innerHex(S[id],'#5a4632');
+ for(const id of['innerFrontOn','innerLogo','innerIgOn','innerCtOn','innerQrOn','innerBrandOn','innerBrFront','innerBrBack','innerBrLat','innerBrTop','innerBrBottom'])
+  $(id).checked=!!S[id];
+ $('innerAllBox').hidden=S.innerMode!=='todas';
+ $('innerPartsBox').hidden=S.innerMode!=='partes';
+ $('innerFrontBox').hidden=!S.innerFrontOn;
+ $('innerLogoBox').hidden=!S.innerLogo;
+ $('innerIgBox').hidden=!S.innerIgOn;$('innerCtBox').hidden=!S.innerCtOn;
+ $('innerQrBox').hidden=!S.innerQrOn;$('innerBrandBox').hidden=!S.innerBrandOn;
+ const _w=innerWarnings();$('innerWarn').textContent=_w.length?'⚠ '+_w.join(' '):'';
+ for(const id of['innerTxtSize','innerLogoSize','innerLogoOp','innerIgSize','innerCtSize','innerQrSize','innerBrandSize','innerBrandOp','innerBrandGap']){
+  if(document.activeElement!==$(id))$(id).value=S[id];
+  $(id+'V').textContent=(S[id]||100)+'%'}
+ for(const id of['innerAdjX','innerAdjY'])
+  if(document.activeElement!==$(id))$(id).value=S[id]||0}
+function innerPreview(){if(!innerSupported()||!S.innerOn)return;
+ const ks=PRSPLIT;PRSPLIT=1;let P;try{P=pages(false)}finally{PRSPLIT=ks}
+ if(P.length<2||!P[0].img||!P[1].img)return;
+ $('innerPvOut').src=P[0].img;$('innerPvIn').src=P[1].img;$('innerPv').hidden=false}
+for(const[id,kind]of[['innerOn','b'],['innerFrontOn','b'],['innerLogo','b'],
+ ['innerIgOn','b'],['innerCtOn','b'],['innerQrOn','b'],['innerBrandOn','b'],
+ ['innerBrFront','b'],['innerBrBack','b'],['innerBrLat','b'],['innerBrTop','b'],['innerBrBottom','b'],
+ ['innerMode','s'],['innerPat','s'],['innerTxt','s'],['innerTxtPanel','s'],
+ ['innerLogoPanel','s'],['innerFlip','s'],['innerAll','s'],['innerFront','s'],
+ ['innerCFront','s'],['innerCBack','s'],['innerCLat','s'],['innerCTop','s'],
+ ['innerCBottom','s'],['innerTxtColor','s'],['innerIg','s'],['innerCt','s'],['innerQr','s'],
+ ['innerTopColor','s'],['innerBrandColor','s'],['innerBrandMode','s'],['innerTxtSize','n'],
+ ['innerLogoSize','n'],['innerLogoOp','n'],['innerIgSize','n'],['innerCtSize','n'],['innerQrSize','n'],
+ ['innerBrandSize','n'],['innerBrandOp','n'],['innerBrandGap','n'],['innerAdjX','n'],['innerAdjY','n']])
+ $(id).addEventListener('input',e=>{S[id]=kind==='b'?e.target.checked:kind==='n'?+e.target.value:e.target.value;
+  if(id==='innerAdjX'||id==='innerAdjY')S[id]=Math.max(-3,Math.min(3,S[id]||0));
+  $('innerPv').hidden=true;sync();upd(false);
+  if(id==='innerOn'&&S.innerOn)setTimeout(innerPreview,60)});
+$('innerPvBtn').addEventListener('click',innerPreview);
+
 // Marcador de prontidão definido após a inicialização completa do editor.
 /* quantas peças com arte a caixa atual tem (planificação pronta só encaixa em caixa de uma peça) */
 function maPieceCount(){const k=JSON.stringify([S.model,S.dh,S.dw,S.dd,S.rl,S.rw,S.rh,S.cd,S.ch,S.ins,S.insN,S.sides,S.cat]);if(maPieceCount.k===k)return maPieceCount.v;
@@ -3623,7 +4080,16 @@ if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||new URLSearchP
   if(!G)one(GEO.PW,GEO.PH,c=>draw(c,false));else G.pages.forEach(p=>one(p.PW,p.PH,c=>drawPageP(c,p,false)));return res},block:()=>prBlock(),set:o=>prSet(o),
  pages:()=>pages(false).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,fits:p.layout&&p.layout.fits,rot:p.layout&&p.layout.rot,fixed:!!(p.layout&&p.layout.fixed)}))},
  split:()=>{const sp=splitInfo();return sp?{scope:sp.scope,fitsA4:sp.fitsA4,ok:sp.ok,axis:sp.axis,at:sp.at,s0:sp.s0,s1:sp.s1,seam:sp.name,tab:sp.tab,wholeCut:sp.wholeCut,parts:sp.parts,reason:sp.reason,layouts:sp.layouts?sp.layouts.map(L=>({name:L.name,PW:L.PW,PH:L.PH,rot:L.rot,fits:L.fits,content:L.content,margin:L.margin,hdr:!!(L.hdr&&L.hdr.ruler)})):null}:null},
- homePages:art=>{const ks=PRSPLIT,kh=PRHOME;PRSPLIT=1;PRHOME=1;try{return pages(!!art).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,split:p.layout&&p.layout.split||null,reason:p.layout&&p.layout.reason,label:p.layout&&p.layout.homeLabel||null,img:p.img||null}))}finally{PRSPLIT=ks;PRHOME=kh}},
+ homePages:art=>{const ks=PRSPLIT,kh=PRHOME;PRSPLIT=1;PRHOME=1;try{return pages(!!art).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,split:p.layout&&p.layout.split||null,inner:p.layout&&p.layout.inner||null,title:p.title||null,rot:!!(p.layout&&p.layout.rot),cut:p.layout&&p.layout.cut||null,reason:p.layout&&p.layout.reason,label:p.layout&&p.layout.homeLabel||null,img:p.img||null}))}finally{PRSPLIT=ks;PRHOME=kh}},
+ inner:()=>{const X=S.model!=='cartucho'&&innerSupported()?XM[S.model].g():null;
+  return{on:!!S.innerOn,supported:innerSupported(),active:innerActive(),edge:innerEdge(),colors:innerColors(),
+   panels:S.model==='cartucho'?innerPanelsCartucho():X?innerPanelsAuto(X):null,
+   place:X&&X.pages[0]&&X.pages[0].place[0]?{x:X.pages[0].place[0].x,y:X.pages[0].place[0].y}:{x:0,y:0},
+   warn:innerWarnings(),brand:innerBrandName(),ig:innerIgText(),
+   qr:(()=>{const q=S.innerQrOn?innerQrMatrix(S.innerQr):null;return q?{n:q.n,ver:q.ver}:null})(),
+   topLayout:(()=>{const pn=S.model==='cartucho'?innerPanelsCartucho():X?innerPanelsAuto(X):null;
+     return pn?innerTopLayout(pn.top.w,pn.top.h):null})(),
+   glue:S.model==='cartucho'?GEO.pieces.filter((q,i)=>GEO.types[i]==='cola').map(q=>[q.reduce((a,z)=>a+z[0],0)/q.length,q.reduce((a,z)=>a+z[1],0)/q.length]):X?(X.glue||[]).map(q=>[q.reduce((a,z)=>a+z[0],0)/q.length,q.reduce((a,z)=>a+z[1],0)/q.length]):[]}},
  provaVec:()=>vecPages(1).map(p=>({PW:p.PW,PH:p.PH,name:p.layout&&p.layout.name,split:p.layout&&p.layout.split||null,cut:p.layout&&p.layout.cut,rot:!!(p.layout&&p.layout.rot),vec:p.vec?{cut:p.vec.cut,fold:p.vec.fold,glue:p.vec.glue}:null})),
  pdfHome:async art=>{await loadLib('jspdf');const b=makePdf(!!art),u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)},
 XM:()=>XM,insGeom:()=>insGeom(),makeDxf:()=>makeDxf(),makeProva:()=>makeProva(),LIB:()=>LIB,BL:()=>BL(),r3:()=>R3,capLib:()=>CAPLIB.length,capSet:o=>capSet(o),ANIMAIS:()=>ANIMAIS,BOT:()=>BOT,capLibApply:i=>capSet({...CAPDEF,...CAPLIB[i][2]}),anOpen:(a,e)=>{const g=anGeometry(a,e),gi=g.index?g:null;if(!gi)return -1;const I=gi.index.array,M=new Map();for(let i=0;i<I.length;i+=3)for(const[u,v]of[[I[i],I[i+1]],[I[i+1],I[i+2]],[I[i+2],I[i]]]){const k=u<v?u+'_'+v:v+'_'+u;M.set(k,(M.get(k)||0)+1)}let o=0;for(const c of M.values())if(c!==2)o++;return o},capImportText:(name,txt)=>capImport(new File([txt],name)),P3:()=>P3,ED:()=>ED,moldBuild:()=>moldBuild(),moldSet:o=>moldSet(o),edImportText:(name,txt)=>edImport([new File([txt],name)]),edAddPrim:k=>edAddPrim(k),edAddCap:()=>edAddCap(),capFile:async(kind,one)=>{await loadLib('three');const wait=await capReady(capS());if(wait)throw new Error(wait);const g=buildCap(),C=capS();if(g.userData.loading)throw new Error('modelo realista ainda carregando');if(g.userData.real&&kind!=='glb'&&(()=>{const r=P3.report(g);return r.open||r.nm||r.orient})())g.children.find(o=>o.userData.capPart==='escultura').geometry=anRealClosed(C,anModelReady(C.an));const b=await P3.file(g,kind,one);return{size:b.size,rep:P3.report(g)}},edFile:async(kind,one)=>{const b=await P3.file(edScene(),kind,one);const data=Array.from(new Uint8Array(await b.arrayBuffer()));return{size:b.size,bytes:data.slice(0,4),data,rep:P3.report(edScene())}},moldFile:async kind=>{const b=await P3.file(moldGroup(true),kind);return{size:b.size,rep:P3.report(moldGroup(true))}},anGeo:(a,e)=>{const g=anGeometry(a,e);g.computeBoundingBox();const P=g.attributes.position.count,I=g.index?g.index.count/3:P/3;return{v:P,t:I}},capBox:()=>{const C=capS(),g=buildCap(),b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());return{C,x:z.x,y:z.y,z:z.z}},lib:()=>LIB.map(x=>x.id),libData:()=>LIB,libApply:id=>libApply(id),fold:t=>{setFold(t);const R=R3&&R3.rig;return R?{on:R.visible,custom:!!R.userData.custom,items:R.userData.items.map(I=>({n:I.PL.order.length,np:I.np,ring:I.PL.n,folds:I.PL.Fs.map(x=>Math.round(x.ang))}))}:null},xmraw:k=>{const o=S.mInt;S.mInt=false;try{return XM[k].g()}finally{S.mInt=o}},vtxt:async()=>{const P=await vecPagesTxt();return{fail:P.txtFail||'',pages:P.map(p=>({n:p.vec&&p.vec.txt?p.vec.txt.length:0,need:p.vec?[...p.vec.need]:[]}))}},pvz:()=>({z:PVZ.z,cx:PVZ.cx,cy:PVZ.cy,vx:PVT.vx,vy:PVT.vy,vw:PVT.vw,vh:PVT.vh}),pvzSet:z=>pvzSet(z),svgA:()=>makeSvg().then(String),audit3d:()=>audit3d(),b3:()=>{VIEW='3d';build3d();return audit3d()},hint:()=>insHint(),vec:()=>vecPages().map(p=>({PW:p.PW,PH:p.PH,label:p.layout&&p.layout.homeLabel||null,vec:p.vec})),svg:()=>makeSvg(),get S(){return S},logoCv:()=>({w:logoCv.width,h:logoCv.height}),sg:g=>showGroup(g),set:o=>{Object.assign(S,o);geom();sync();upd(false)},geom:()=>{geom();return GEO},rig:()=>rigGeom(),cyl:()=>cylGeom(),xm:k=>XM[k].g(),ins:()=>insGeom(),insSmart:()=>insSmart(),botFit:()=>botFit(),axes:()=>insAxes(),smart:()=>typeof smartSuggest==='function'?smartSuggest():null,val:()=>valCheck(),clean:cleanState};
@@ -4787,47 +5253,59 @@ async function makeSvg(){const P=await vecPagesTxt(),FXP=fxActive()?fxPages():nu
    `<g id="arte-${n}" inkscape:groupmode="layer" inkscape:label="Arte ${n} (imagem com sangria)"><image width="${p.PW}" height="${p.PH}" preserveAspectRatio="none" href="${p.img}"/></g>`+
    svgText(rec.txt,n)+(FXP&&FXP[i]?`<g id="acabamento-${n}" inkscape:groupmode="layer" inkscape:label="Acabamento especial ${n}: ${esc(FXT[S.fx].n)} (áreas em preto)" style="display:none"><image width="${p.PW}" height="${p.PH}" preserveAspectRatio="none" href="${FXP[i].img}"/></g>`:'')+grp(`sangria-${n}`,`Sangria ${n}`,'bleed',S.vBleed?rec.bleed:null)+grp(`area-segura-${n}`,`Área segura ${n}`,'safe',S.vSafe?rec.safe:null)+grp(`cola-${n}`,`Área de cola ${n}`,'glue',rec.glue)+grp(`vinco-${n}`,`Vinco ${n}`,'fold',rec.fold)+grp(`corte-${n}`,`Corte ${n}`,'cut',rec.cut)+grp(`marcas-${n}`,`Marcas de corte ${n}`,'marks',S.vMarks?vecMarks(rec,p.PW,p.PH):null)+'</g>';y+=p.PH+gap});
  const svgOut=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}">\n<title>${esc('Henry Ateliê · '+((S.b1+' '+S.b2).trim()||'Caixa'))}</title>\n${body}\n</svg>`;return P.txtFail?Object.assign(new String(svgOut),{txtFail:P.txtFail}):svgOut}
-function page(PW,PH,fn,h1,h2,bb,fixed,_q,_o,kind,suffix){
+function page(PW,PH,fn,h1,h2,bb,fixed,_q,_o,kind,suffix,_inr){
  if(PRPLAN){const L0=fixed?{PW,PH,rot:false,fits:true,name:(PW>PH?'A4 paisagem':'A4 retrato'),paper:'A4',orient:PW>PH?'paisagem':'retrato',fixed:true}:prSheetFor(bb||prMeasure(PW,PH,fn),_o);L0.title=h1;return{PW:L0.PW,PH:L0.PH,layout:L0}}
  const L=fixed?{PW,PH,rot:false,fits:true,name:'A4 retrato',paper:'A4',orient:'retrato',fixed:true}:prSheetFor(bb||prMeasure(PW,PH,fn),_o),OW=L.PW,OH=L.PH;
+ if(_inr)L.inner={inner:!!_inr.inner,pair:true,edge:innerEdge(),axis:innerAxis(OW,OH)};
  const dpi=Math.min(450,Math.sqrt((IOS?11e6:18e6)/(OW*OH/645.16)))*(_q||1),s=dpi/25.4,cv=document.createElement('canvas');cv.width=Math.round(OW*s);cv.height=Math.round(OH*s);
  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.setTransform(s,0,0,s,0,0);
  const rec=VMODE?{s,cut:[],fold:[],safe:[],bleed:[],glue:[],hide:true,txt:S.vText?[]:null,need:new Set()}:null;
- if(!L.fixed){c.save();L.apply(c)}
+ c.save();
+ if(_inr&&_inr.inner){const ax=innerAxis(OW,OH),dx=+S.innerAdjX||0,dy=+S.innerAdjY||0;
+  if(ax==='x'){c.translate(OW+dx,dy);c.scale(-1,1)}else{c.translate(dx,OH+dy);c.scale(1,-1)}}
+ if(!L.fixed)L.apply(c);
  fn(rec?vecWrap(c,rec):FXON?fxCtx(c):c);
- if(!L.fixed)c.restore();
- const homeLbl=PRHOME&&kind?prHomeLabel(c,L,kind,suffix):null;if(homeLbl)L.homeLabel=homeLbl;
+ c.restore();
+ const Lm=(_inr&&_inr.inner&&!L.fixed)?innerMirrorLayout(L,OW,OH):L;
+ const homeLbl=PRHOME&&kind?prHomeLabel(c,Lm,kind,suffix):null;if(homeLbl)L.homeLabel=homeLbl;
  if(L.fixed){const ry=homeLbl?3.2:8;c.strokeStyle='#000';c.lineWidth=.3;c.beginPath();c.moveTo(8,ry);c.lineTo(58,ry);for(let i=0;i<=5;i++){c.moveTo(8+i*10,ry);c.lineTo(8+i*10,ry+(i%5?2:3.5))}c.stroke();c.fillStyle='#000';c.font=`500 ${6*PT}px Inter, sans-serif`;c.textAlign='left';c.fillText('5 cm (confira com régua)',8,ry+6.5)}
  if(S.ruler){c.strokeStyle='#000';c.fillStyle='#000';c.font=`400 ${5*PT}px Inter, sans-serif`;c.textAlign='center';c.lineWidth=.15;c.beginPath();
   for(let x=10;x<=OW-10;x++){const l=(x-10)%10===0?3:(x-10)%5===0?2:1.2;c.moveTo(x,OH-6);c.lineTo(x,OH-6-l)}for(let y=30;y<=OH-12;y++){const l=(y-30)%10===0?3:(y-30)%5===0?2:1.2;c.moveTo(4,y);c.lineTo(4+l,y)}c.stroke();
   for(let x=10;x<=OW-10;x+=10)c.fillText(String((x-10)/10),x,OH-1.6);c.textAlign='left';for(let y=30;y<=OH-12;y+=10)c.fillText(String((y-30)/10),7.5,y+.8)}
- const hl=0;c.fillStyle='#333';if(L.fixed){const ty=homeLbl?17:14;c.textAlign='center';c.font=`600 ${11*PT}px Inter, sans-serif`;c.fillText(h1,OW/2,ty);c.font=`400 ${7.5*PT}px Inter, sans-serif`;c.fillText(h2,OW/2,ty+6)}else{if(homeLbl&&L.hdr&&L.hdr.title&&homeLbl.strip===L.hdr.title.k)L.hdr={...L.hdr,title:null};prHdrCanvas(c,L,h1,h2+' · folha '+L.name+(L.rot?' (molde girado 90°)':''))}
+ const hl=0;c.fillStyle='#333';if(L.fixed){const ty=homeLbl?17:14;c.textAlign='center';c.font=`600 ${11*PT}px Inter, sans-serif`;c.fillText(h1,OW/2,ty);c.font=`400 ${7.5*PT}px Inter, sans-serif`;c.fillText(h2,OW/2,ty+6)}else{let Lh=Lm;if(homeLbl&&Lm.hdr&&Lm.hdr.title&&homeLbl.strip===Lm.hdr.title.k)Lh={...Lm,hdr:{...Lm.hdr,title:null}};prHdrCanvas(c,Lh,h1,h2+' · folha '+L.name+(L.rot?' (molde girado 90°)':''))}
+ if(_inr){c.save();c.strokeStyle='#000';c.lineWidth=.3;c.beginPath();for(const[x,y]of[[7.5,7.5],[OW-7.5,7.5],[7.5,OH-7.5],[OW-7.5,OH-7.5]]){c.moveTo(x-2.5,y);c.lineTo(x+2.5,y);c.moveTo(x,y-2.5);c.lineTo(x,y+2.5)}c.stroke();c.restore()}
  let okPx=true;try{okPx=c.getImageData(0,0,1,1).data[3]>0}catch(e){okPx=false}// iPhone sem memória: o canvas volta vazio e o JPEG sairia preto
- if(!okPx){cv.width=cv.height=0;if((_q||1)>.3)return page(PW,PH,fn,h1,h2,bb,fixed,(_q||1)*.6,_o,kind,suffix);throw new Error('Sem memória para desenhar a folha. Feche outras abas e tente de novo.')}
- const img=cv.toDataURL('image/jpeg',.97);cv.width=cv.height=0;return{PW:OW,PH:OH,img,vec:rec,hdrL:hl,layout:L}}
+ if(!okPx){cv.width=cv.height=0;if((_q||1)>.3)return page(PW,PH,fn,h1,h2,bb,fixed,(_q||1)*.6,_o,kind,suffix,_inr);throw new Error('Sem memória para desenhar a folha. Feche outras abas e tente de novo.')}
+ const img=cv.toDataURL('image/jpeg',.97);cv.width=cv.height=0;return{PW:OW,PH:OH,img,vec:rec,hdrL:hl,layout:L,title:h1}}
 function pages(art){const nm=`${CATS[S.cat].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.dh)} × ${fmt(S.dw)} × ${fmt(S.dd)} cm`,P=[];
- const box=lines=>{if(S.imp){const L=impLayout();if(L.n)return page(L.PW,L.PH,c=>drawImp(c,lines,L),nm+` · ${L.n} por folha`,`Imprimir em 100% · ${S.impPaper} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte com sangria de 3 mm'),null,true,1,null,lines?'molde':'arte')}
+ const INN=innerActive(),pairFlag=INN?{pair:true}:undefined;
+ const pair=(outer,innerFn,PW,PH,bb,fixed,opts,extra,suffix)=>{P.push(outer);
+  if(!INN)return null;const ip=page(PW,PH,innerFn,innerTitle(extra),innerSub(),bb,fixed,1,opts,'dentro',suffix||extra||null,{pair:true,inner:true});
+  P.push(ip);return ip};
+ const box=lines=>{if(S.imp){const L=impLayout();if(L.n){pair(page(L.PW,L.PH,c=>drawImp(c,lines,L),nm+` · ${L.n} por folha`+(INN?' · FORA':''),`Imprimir em 100% · ${S.impPaper} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte com sangria de 3 mm'),null,true,1,null,lines?'molde':'arte',null,pairFlag),c=>drawImp(c,false,L,innerUnitImp()),L.PW,L.PH,null,true,null,`${L.n} por folha`);return}}
   const sub2=`Imprimir em 100% (tamanho real) · ${GEO.custom?'folha personalizada':GEO.pname} · `+(lines?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
-  return page(GEO.PW,GEO.PH,c=>draw(c,lines),nm,sub2,GEO.pbb,false,1,null,lines?'molde':'arte')};
+  pair(page(GEO.PW,GEO.PH,c=>draw(c,lines),nm+(INN?' · FORA':''),sub2,GEO.pbb,false,1,null,lines?'molde':'arte',null,pairFlag),c=>drawInner(c),GEO.PW,GEO.PH,GEO.pbb,false,null,null)};
  const hd=l=>'Imprimir em 100% (tamanho real) · '+(l?'cinza = corte, vermelho tracejado = vinco':'arte final com sangria de 3 mm');
  const SP=(S.prSplitA4&&PRSPLIT&&!S.imp)?splitInfo():null;
  if(SP&&SP.ok){const base=S.model==='cartucho'?nm:`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`;
   for(const lines of(art?[true,false]:[true]))for(const part of[1,2]){
-   const title=(lines?'':'ARTE · ')+base+` · Parte ${part} de 2`,
+   const title=(lines?'':'ARTE · ')+base+` · Parte ${part} de 2`+(INN?' · FORA':''),
     sub=`Imprimir em 100% (tamanho real) · Parte ${part} de 2 · `+(lines?'cinza = corte, vermelho tracejado = vinco · cole a aba “cole aqui” na faixa rosa “encaixe aqui”, alinhando A com A':'arte com a aba de emenda de 12 mm (a arte continua, sem fio branco)'),
-    pg=page(297,210,splitDrawPart(SP,part,lines),title,sub,SP.parts[part-1],false,1,SP.opts,lines?'molde':'arte',`Parte ${part} de 2`);
+    pg=page(297,210,splitDrawPart(SP,part,lines),title,sub,SP.parts[part-1],false,1,SP.opts,lines?'molde':'arte',`Parte ${part} de 2`,pairFlag);
    pg.layout.split={part,of:2,axis:SP.axis,at:SP.at,s0:SP.s0,s1:SP.s1,tab:SPLIT_TAB,seam:SP.name,lines};
    pg.layout.reason=`Parte ${part} de 2 em ${pg.layout.name}: corte na ${SP.name}, aba de emenda de 12 mm com arte contínua. Cole alinhando A com A antes de montar.`;
-   splitClipVec(pg,SP,part);P.push(pg)}}
+   splitClipVec(pg,SP,part);
+   const ip=pair(pg,splitDrawInnerPart(SP,part),297,210,SP.parts[part-1],false,SP.opts,`Parte ${part} de 2`);
+   if(ip)ip.layout.split={part,of:2,axis:SP.axis,at:SP.at,s0:SP.s0,s1:SP.s1,tab:SPLIT_TAB,seam:SP.name,lines:false,inner:true}}}
  else if(S.model!=='cartucho'){const G2=S.model==='cilindrica'?cylGeom():XM[S.model]?XM[S.model].g():rigGeom(),nm2=XM[S.model]?`${XM[S.model].n.toUpperCase()} · ${(S.b1+' '+S.b2).trim()} ${S.vol} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`:S.model==='cilindrica'?`CILÍNDRICA · ${(S.b1+' '+S.b2).trim()} ${S.vol} — Ø ${fmt(S.cd)} × ${fmt(S.ch)} cm`:`RÍGIDA · ${(S.b1+' '+S.b2).trim()} — ${fmt(S.rl)} × ${fmt(S.rw)} × ${fmt(S.rh)} cm`,sub=' · folha '+G2.pname+' — imprimir em 100% (não ajustar à página)'+(S.model==='rigida'?' · papel couché 120–157 g':'');
   const hdr=(p,f)=>{const o=p.place[0];HDRL=p.tight&&o.it.hdrW?o.x+o.it.hdrW:0;try{return f()}finally{HDRL=0}};
   const IL=S.imp?impLayout():null;
-  if(IL&&IL.n){P.push(page(IL.PW,IL.PH,c=>drawImp(c,true,IL),nm2+` · ${IL.n} por folha`,`Imprimir em 100% · ${S.impPaper} · cinza = corte, vermelho tracejado = vinco`,null,true,1,null,'molde'));
-   if(art)P.push(page(IL.PW,IL.PH,c=>drawImp(c,false,IL),'ARTE · '+nm2+` · ${IL.n} por folha`,hd(false),null,true,1,null,'arte'))}
-  else{G2.pages.forEach((p,i)=>P.push(hdr(p,()=>page(p.PW,p.PH,c=>drawPageP(c,p,true),nm2+` · folha ${i+1}/${G2.pages.length}`,hd(true)+` · folha ${p.name} — imprimir em 100% (não ajustar à página)`,p.bb,false,1,null,'molde'))));
-   if(art)G2.pages.forEach((p,i)=>P.push(hdr(p,()=>page(p.PW,p.PH,c=>drawPageP(c,{...p,place:p.place},false),'ARTE · '+nm2+` · ${i+1}/${G2.pages.length}`,hd(false),p.bb,false,1,null,'arte'))))}
+  if(IL&&IL.n){pair(page(IL.PW,IL.PH,c=>drawImp(c,true,IL),nm2+` · ${IL.n} por folha`+(INN?' · FORA':''),`Imprimir em 100% · ${S.impPaper} · cinza = corte, vermelho tracejado = vinco`,null,true,1,null,'molde',null,pairFlag),c=>drawImp(c,false,IL,innerUnitImp()),IL.PW,IL.PH,null,true,null,`${IL.n} por folha`);
+   if(art)pair(page(IL.PW,IL.PH,c=>drawImp(c,false,IL),'ARTE · '+nm2+` · ${IL.n} por folha`+(INN?' · FORA':''),hd(false),null,true,1,null,'arte',null,pairFlag),c=>drawImp(c,false,IL,innerUnitImp()),IL.PW,IL.PH,null,true,null,`${IL.n} por folha`)}
+  else{G2.pages.forEach((p,i)=>pair(hdr(p,()=>page(p.PW,p.PH,c=>drawPageP(c,p,true),nm2+` · folha ${i+1}/${G2.pages.length}`+(INN?' · FORA':''),hd(true)+` · folha ${p.name} — imprimir em 100% (não ajustar à página)`,p.bb,false,1,null,'molde',null,pairFlag)),c=>{c.save();c.translate(p.place[0].x,p.place[0].y);drawInner(c,G2);c.restore()},p.PW,p.PH,p.bb,false,null,G2.pages.length>1?`folha ${i+1}`:null));
+   if(art)G2.pages.forEach((p,i)=>pair(hdr(p,()=>page(p.PW,p.PH,c=>drawPageP(c,{...p,place:p.place},false),'ARTE · '+nm2+` · ${i+1}/${G2.pages.length}`+(INN?' · FORA':''),hd(false),p.bb,false,1,null,'arte',null,pairFlag)),c=>{c.save();c.translate(p.place[0].x,p.place[0].y);drawInner(c,G2);c.restore()},p.PW,p.PH,p.bb,false,null,G2.pages.length>1?`folha ${i+1}`:null))}
   if(S.model==='rigida'){for(const[pp,L,k,n]of boardPages(G2))P.push(page(pp[1],pp[2],c=>drawBoards(c,G2,pp[1],L),'PEÇAS DE PAPELÃO · '+nm2+(n>1?` · ${k}/${n}`:''),'Recorte ou use como gabarito no papelão paraná · medidas reais',null,false,1,null,'molde'))}}
- else{P.push(box(true));if(art)P.push(box(false))}
+ else{box(true);if(art)box(false)}
  if(S.ins&&S.model==='cilindrica'){const I=cylIns();P.push(page(210,297,c=>{c.save();c.translate((210-I.W)/2,30);drawCylIns(c,I);c.restore()},'BERÇO · disco e anel','Imprimir em 100% · A4 · preto = corte, vermelho tracejado = vinco',null,false,1,null,'molde'))}
  else if(S.ins){const I=insGeom();P.push(page(210,297,c=>{c.save();c.translate((210-I.W)/2,30);drawIns(c,I);c.restore()},'BERÇO INTERNO · '+nm,'Imprimir em 100% · A4 · preto = corte, vermelho tracejado = vinco',null,false,1,null,'molde'))}
  if(S.tagOn){const L=tagLayout();if(L.n){P.push(page(210,297,c=>drawTags(c,L,true),`TAGS ${fmt(S.tagW)} × ${fmt(TAG_SQ.includes(S.tagShape)?S.tagW:S.tagH)} cm · ${L.n} por folha`,'Imprimir em 100% · A4 · cartão 250–300 g/m² · cinza = corte, vermelho tracejado = vinco',null,true,1,null,'molde'));if(!VMODE)P.push(page(210,297,c=>drawTags(c,L,false),'ARTE DAS TAGS (sem linhas)','Arte limpa: mesma posição da folha anterior',null,true,1,null,'arte'))}}
