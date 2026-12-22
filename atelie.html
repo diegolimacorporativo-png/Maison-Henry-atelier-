@@ -5691,14 +5691,18 @@ function show(g){const guard=window.__pmGuard;window.__pmGuard=null;try{og(g);co
   t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},3500)}
  function chips(sel){
   if(sel.dataset.haChips||sel.options.length<2||sel.options.length>6)return;sel.dataset.haChips='1';
-  var box=document.createElement('div');box.className='haChips';box.setAttribute('role','group');
-  Array.prototype.forEach.call(sel.options,function(o){
-   var b=document.createElement('button');b.type='button';b.textContent=o.textContent;b.dataset.v=o.value;
-   b.setAttribute('aria-pressed',sel.value===o.value?'true':'false');
-   b.onclick=function(){if(sel.value===o.value)return;sel.value=o.value;sync();sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
-    if(sel.id==='backPlate')toast('Verso: fundo '+(o.textContent||'').toLowerCase()+' aplicado')};
-   box.appendChild(b)});
-  function sync(){Array.prototype.forEach.call(box.children,function(b){b.setAttribute('aria-pressed',sel.value===b.dataset.v?'true':'false')})}
+  var box=document.createElement('div');box.className='haChips';box.setAttribute('role','group');var sig='';
+  /* refaz os botões quando o site troca as opções do select (ex.: tipo de produto muda com a categoria) */
+  function build(){sig=Array.prototype.map.call(sel.options,function(o){return o.value+'\u0001'+o.textContent}).join('\u0002');box.innerHTML='';
+   Array.prototype.forEach.call(sel.options,function(o){
+    var b=document.createElement('button');b.type='button';b.textContent=o.textContent;b.dataset.v=o.value;
+    b.setAttribute('aria-pressed',sel.value===o.value?'true':'false');
+    b.onclick=function(){if(sel.value===o.value)return;sel.value=o.value;sync();sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
+     if(sel.id==='backPlate')toast('Verso: fundo '+(o.textContent||'').toLowerCase()+' aplicado')};
+    box.appendChild(b)})}
+  build();
+  function sync(){var now=Array.prototype.map.call(sel.options,function(o){return o.value+'\u0001'+o.textContent}).join('\u0002');if(now!==sig)build();
+   box.style.display=sel.options.length<2?'none':'';Array.prototype.forEach.call(box.children,function(b){b.setAttribute('aria-pressed',sel.value===b.dataset.v?'true':'false')})}
   sel.addEventListener('change',sync);sel.style.display='none';sel.parentNode.insertBefore(box,sel.nextSibling);
   setInterval(sync,800)}
  function preserve(sel){

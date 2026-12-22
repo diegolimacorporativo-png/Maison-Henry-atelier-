@@ -3,6 +3,7 @@
 a partir de cópias locais, para a suíte não depender de internet nem do cdnjs/jsDelivr.
 
 Uso: python3 testes/rodar_com_cdn_local.py testes/teste_xxx.py
+(também ativa testes/_selects.py: rodar o teste direto, sem este executor, não funciona em select escondido)
 
 As cópias vêm do npm, nas mesmas versões que js/carregador.js pede, e ficam em testes/.cdn-cache
 (HA_CDN_DIR aponta para outra pasta com node_modules, se preferir). Se não houver npm nem cópias,
@@ -78,6 +79,7 @@ def main():
         def new_page(self, *a, **k):
             p = nova_pg(self, *a, **k); instalar_rota(p.context); return p
         Browser.new_context, Browser.new_page = new_context, new_page
+    import _selects  # noqa: F401  select escondido pelos botões do #44: select_option muda o valor direto
     alvo = os.path.abspath(sys.argv[1])
     sys.argv = sys.argv[1:]
     sys.path.insert(0, os.path.dirname(alvo))

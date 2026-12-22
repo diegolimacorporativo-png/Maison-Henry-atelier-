@@ -88,7 +88,7 @@ with sync_playwright() as p:
     G='8. Passo 6 · Imprimir'
     pg.click('#stNext');pg.wait_for_timeout(900);s=snap(pg,'passo6_imprimir')
     ok('Imprimir é o último passo, sem botão Próximo',pg.evaluate("document.getElementById('stNext').hidden"),'',s,G)
-    pg.check('#ruler');pg.wait_for_timeout(300);ok('Régua e sobras ficam no passo Imprimir',pg.is_visible('#bleedMM'),'',None,G)
+    pg.check('#ruler');pg.wait_for_timeout(300);ok('Régua e sobras ficam no passo Imprimir',pg.is_visible('#bleedMM') or pg.is_visible('#bleedMM + .haChips'),'',None,G)
     pg.evaluate("window.__printed=0;window.print=()=>{window.__printed++}");pg.click('#print');pg.wait_for_timeout(8000)
     ok('Botão Imprimir abre a impressão do navegador',pg.evaluate("window.__printed")>=1 or pg.inner_text('#msg')!='',pg.inner_text('#msg')[:70],None,G)
     for bid,ext,nome in [('dlpdf','pdf','Baixar PDF (molde + arte)'),('pdfPro','pdf','PDF para gráfica (sangria, marcas e faca)'),('svgOut','svg','SVG vetorial em camadas')]:
