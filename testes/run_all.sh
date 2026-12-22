@@ -107,6 +107,11 @@ TESTS=(
   testes/teste_logo_editavel.py
   testes/teste_rotulo_tamanhos.py
   testes/teste_margem_a4_marca.py
+  testes/teste_margem_conferencia.py
+  testes/teste_impressao_interna.py
+  testes/teste_impressao_interna_social.py
+  testes/teste_pdf_casa_rotulos.py
+  testes/teste_botoes_selects.py
 )
 
 PASS=0

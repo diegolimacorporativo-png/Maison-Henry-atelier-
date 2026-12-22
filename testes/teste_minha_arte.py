@@ -17,7 +17,10 @@ with sync_playwright() as p:
     pg.goto(URL);pg.wait_for_function('window.__HA');pg.wait_for_timeout(1200)
     if pg.is_visible('#welcome'): pg.click('#welcome [data-go=free]')
     pg.evaluate("__HA.set({model:'cartucho',cat:'perfume',bgStyle:'liso',base:'#203040',bd:'nenhum',pat:'nenhum'})");pg.wait_for_timeout(300)
-    pg.evaluate("showGroup('pers')");pg.wait_for_timeout(300)
+    pg.evaluate("showGroup('pers')")
+    try: pg.wait_for_selector('#maCard',state='visible',timeout=8000)
+    except Exception: pass
+    pg.wait_for_timeout(300)
     ok('Cartão “Minha arte” aparece em Personalizar com frente, verso, tampa e caixa toda',pg.evaluate("document.querySelectorAll('#maSlots .maSlot').length")==4 and pg.is_visible('#maCard'))
     ok('Assistente tem atalho “Usar minha foto ou arte”',pg.evaluate("!!document.getElementById('wzMa')"))
     def up(slot,f):
