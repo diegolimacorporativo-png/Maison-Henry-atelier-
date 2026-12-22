@@ -39,7 +39,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install playwright pillow numpy shapely
+          python -m pip install playwright pillow numpy shapely opencv-python-headless
 
       - name: Install Chromium and browser dependencies
         run: python -m playwright install --with-deps chromium
