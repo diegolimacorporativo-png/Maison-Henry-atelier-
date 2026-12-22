@@ -5673,5 +5673,46 @@ function show(g){const guard=window.__pmGuard;window.__pmGuard=null;try{og(g);co
   setTimeout(()=>{show(g0);document.documentElement.classList.remove('pmLoad');if(location.hash&&!pj)history.replaceState(null,'',location.pathname);
    setTimeout(()=>{if(cur[0]==='criar'&&!document.querySelector('section.card[data-g="proj"]').hidden)show('caixa')},900)},300)},50);
  setTimeout(()=>document.documentElement.classList.remove('pmLoad'),6000)})()</script>
+
+<!-- NAVEGACAO MOBILE: camada aditiva de interface. Nao altera estado, geometria, PDF/SVG/3D. -->
+<style>
+@media(max-width:899px){.stage.pin #pv,.stage.pin #c3{height:24vh!important}.groups{z-index:29!important}}
+.haChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.haChips button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.haChips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#haToast{position:fixed;left:12px;right:12px;bottom:84px;z-index:60;max-width:520px;margin:0 auto;background:#1c1a17;color:#fff;padding:10px 14px;border-radius:12px;font:500 14px Inter,sans-serif;display:none;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#haToast.on{display:flex}#haToast button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #ffffff66;background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+</style>
+<script>
+(function(){
+ function toast(msg){var t=document.getElementById('haToast');if(!t){t=document.createElement('div');t.id='haToast';document.body.appendChild(t)}
+  t.innerHTML='';var sp=document.createElement('span');sp.textContent=msg;sp.style.flex='1';t.appendChild(sp);
+  var b=document.createElement('button');b.type='button';b.textContent='Ver verso';b.onclick=function(){var tab=document.querySelector('#tabs [data-v="molde"],#tabs [data-v="previa"]');if(tab)tab.click();t.classList.remove('on')};t.appendChild(b);
+  t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},3500)}
+ function chips(sel){
+  if(sel.dataset.haChips||sel.options.length<2||sel.options.length>6)return;sel.dataset.haChips='1';
+  var box=document.createElement('div');box.className='haChips';box.setAttribute('role','group');
+  Array.prototype.forEach.call(sel.options,function(o){
+   var b=document.createElement('button');b.type='button';b.textContent=o.textContent;b.dataset.v=o.value;
+   b.setAttribute('aria-pressed',sel.value===o.value?'true':'false');
+   b.onclick=function(){if(sel.value===o.value)return;sel.value=o.value;sync();sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
+    if(sel.id==='backPlate')toast('Verso: fundo '+(o.textContent||'').toLowerCase()+' aplicado')};
+   box.appendChild(b)});
+  function sync(){Array.prototype.forEach.call(box.children,function(b){b.setAttribute('aria-pressed',sel.value===b.dataset.v?'true':'false')})}
+  sel.addEventListener('change',sync);sel.style.display='none';sel.parentNode.insertBefore(box,sel.nextSibling);
+  setInterval(sync,800)}
+ function preserve(sel){
+  if(sel.dataset.haKeep||sel.options.length<=6)return;sel.dataset.haKeep='1';var y=null,top=null;
+  sel.addEventListener('focus',function(){y=window.scrollY;top=sel.getBoundingClientRect().top});
+  sel.addEventListener('change',function(){if(y===null)return;requestAnimationFrame(function(){var d=sel.getBoundingClientRect().top-top;if(Math.abs(d)>2)window.scrollBy(0,d)})});
+  sel.addEventListener('blur',function(){setTimeout(function(){y=null},300)})}
+ function groupsTop(){var st=document.getElementById('stage'),g=document.querySelector('.groups');if(!g)return;
+  var h=(st&&st.classList.contains('pin')&&window.innerWidth<900)?st.getBoundingClientRect().height:0;g.style.top=h+'px'}
+ function init(){document.querySelectorAll('select').forEach(function(s){chips(s);preserve(s)});groupsTop()}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ setInterval(function(){init()},1500);addEventListener('resize',groupsTop);addEventListener('scroll',groupsTop,{passive:true});
+ window.__HA_NAV_MOBILE=true;
+})();
+</script>
 </body>
 </html>
