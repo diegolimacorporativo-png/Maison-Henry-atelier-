@@ -18,7 +18,7 @@ with sync_playwright() as p:
     if pg.is_visible('#welcome'): pg.click('#welcome [data-go=free]')
     pg.evaluate("__HA.set({model:'cartucho',cat:'perfume',bgStyle:'liso',base:'#203040',bd:'nenhum',pat:'nenhum'})");pg.wait_for_timeout(300)
     pg.evaluate("showGroup('pers')")
-    try: pg.wait_for_selector('#maCard',state='visible',timeout=8000)
+    try: pg.wait_for_function("document.querySelectorAll('#maSlots .maSlot').length===4&&!!document.getElementById('maCard').offsetParent",timeout=20000)
     except Exception: pass
     pg.wait_for_timeout(300)
     ok('Cartão “Minha arte” aparece em Personalizar com frente, verso, tampa e caixa toda',pg.evaluate("document.querySelectorAll('#maSlots .maSlot').length")==4 and pg.is_visible('#maCard'))
