@@ -60,6 +60,13 @@
 <div class="sheetBox"><b id="sheetTitle">Folha A4 para impressão</b><div class="field" style="margin:7px 0 4px"><label for="sheetMode">Encaixe na folha</label><select id="sheetMode"><option value="safe" selected>Seguro — margem 10 mm, 3 mm entre cópias</option><option value="max">Máximo — margem 5 mm, 2 mm entre cópias (corte apertado)</option></select></div><div class="muted" id="sheetInfo"></div><svg class="sheetPreview" id="sheetPreview" role="img" aria-label="Prévia da folha A4 com os rótulos"></svg></div>
 <div class="btnrow" style="margin-top:7px"><button class="btn gold" id="sheetPdf">Baixar folha A4 cheia (PDF)</button><button class="btn primary" id="print">Imprimir folha A4</button><button class="btn" id="sheetSvg">Folha A4 (SVG)</button></div>
 <div class="btnrow" style="margin-top:7px"><button class="btn" id="svgExport">SVG (1 rótulo)</button><button class="btn" id="pngExport">PNG (1 rótulo)</button></div>
+<div class="sheetBox" id="mixBox" style="margin-top:12px"><b>Folha mista · vários rótulos na mesma folha</b>
+<p class="muted" style="margin:6px 0">Desenhe um rótulo, escolha quantas cópias e toque em “Adicionar à folha”. Depois desenhe ou abra outro e adicione também. Todos usam o mesmo tamanho, para o corte ficar em grade.</p>
+<div class="btnrow" style="align-items:flex-end"><div class="field" style="flex:1;margin:0"><label for="mixName">Nome deste rótulo</label><input id="mixName" type="text" maxlength="40" placeholder="ex.: Vanilla Amber"></div><div class="field" style="width:90px;margin:0"><label for="mixQty">Cópias</label><input id="mixQty" type="number" min="1" max="200" value="4"></div></div>
+<div class="btnrow" style="margin-top:7px"><button class="btn gold" id="mixAdd">Adicionar à folha</button><button class="btn" id="mixClear">Limpar folha</button></div>
+<div class="muted" id="mixInfo" style="margin-top:7px"></div><div id="mixList"></div>
+<svg class="sheetPreview" id="mixPreview" role="img" aria-label="Prévia da folha mista" style="display:none"></svg>
+<div class="btnrow" style="margin-top:7px"><button class="btn primary" id="mixPdf" disabled>Baixar folha mista (PDF)</button></div></div>
 <p class="muted" style="margin-top:10px">A folha A4 sai preenchida automaticamente com cópias do rótulo em tamanho real, encaixe misto automático (colunas em pé e deitadas) para recorte, sem reduzir o rótulo. Imprima em escala de 100%, sem “ajustar à página”. O SVG de um rótulo mantém vetores e textos editáveis em programas compatíveis.</p>
 </aside>
 </main>
@@ -215,6 +222,54 @@ $('svgExport').onclick=()=>download(new Blob([svgString()],{type:'image/svg+xml;
 $('pngExport').onclick=()=>{const img=new Image(),url=URL.createObjectURL(new Blob([svgString()],{type:'image/svg+xml'}));img.onload=()=>{const c=document.createElement('canvas');c.width=W*4;c.height=H*4;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>download(b,'rotulo-henry.png'));URL.revokeObjectURL(url)};img.src=url};
 $('print').onclick=()=>{const L=sheetLayout();if(!L.count){alert('Este rótulo não cabe numa folha A4 com margem de impressão. Exporte 1 rótulo em SVG/PNG ou reduza as medidas.');return}const win=window.open('','_blank');if(!win){alert('Permita pop-ups para imprimir.');return}win.document.write('<html><head><title>Rótulos — folha A4</title><style>@page{size:A4 '+(L.sh>L.sw?'portrait':'landscape')+';margin:0}body{margin:0}svg{width:'+L.sw+'mm;height:'+L.sh+'mm;display:block}</style></head><body>'+sheetSvgString()+'</body></html>');win.document.close();win.focus();setTimeout(()=>win.print(),350)};
 $('sheetMode').onchange=()=>updateSheet();
+// ---------- Folha mista: rótulos diferentes (mesmo tamanho) na mesma folha A4, em tamanho real ----------
+// Usa o mesmo encaixe da folha cheia (sheetLayout). Cada rótulo guarda o próprio SVG; a lista fica neste aparelho.
+const MIX_KEY='henry_rotulo_folha_mista_v1';let MIX=[];
+try{const r=JSON.parse(localStorage.getItem(MIX_KEY)||'[]');if(Array.isArray(r))MIX=r.filter(x=>x&&x.svg&&x.w&&x.h&&x.qty>0)}catch(e){MIX=[]}
+function mixSave(){try{localStorage.setItem(MIX_KEY,JSON.stringify(MIX));return true}catch(e){return false}}
+function mixPlan(){if(!MIX.length)return null;const w=MIX[0].w,h=MIX[0].h,L=sheetLayout(w,h);if(!L.count)return{L,pages:[],total:0,w,h};
+  const seq=[];MIX.forEach((it,i)=>{for(let q=0;q<it.qty;q++)seq.push(i)});const pages=[];for(let p=0;p<seq.length;p+=L.count)pages.push(seq.slice(p,p+L.count));return{L,pages,total:seq.length,w,h}}
+const mixHref=it=>'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(it.svg)));
+function mixUI(){const P=mixPlan(),info=$('mixInfo'),list=$('mixList'),pv=$('mixPreview');
+  list.innerHTML=MIX.map((it,i)=>`<div class="btnrow" style="align-items:center;margin-top:6px;gap:6px"><img alt="" src="${mixHref(it)}" style="width:44px;height:44px;object-fit:contain;background:#fff;border:1px solid #d8cfc0;border-radius:6px"><span style="flex:1;min-width:90px">${(it.name||'Rótulo '+(i+1)).replace(/[<>&]/g,'')}</span><button class="btn" data-mx="-" data-i="${i}" aria-label="Menos uma cópia">−</button><b style="min-width:28px;text-align:center">${it.qty}</b><button class="btn" data-mx="+" data-i="${i}" aria-label="Mais uma cópia">+</button><button class="btn" data-mx="x" data-i="${i}" aria-label="Tirar da folha">Tirar</button></div>`).join('');
+  $('mixPdf').disabled=!P||!P.pages.length;
+  if(!P){info.textContent='A folha está vazia.';pv.style.display='none';return}
+  if(!P.L.count){info.textContent=`Rótulos de ${P.w} × ${P.h} mm não cabem numa folha A4 com margem.`;pv.style.display='none';return}
+  const sobra=P.pages.length*P.L.count-P.total;
+  info.textContent=`${MIX.length} ${MIX.length===1?'rótulo':'rótulos'} de ${P.w} × ${P.h} mm · ${P.total} cópias · cabem ${P.L.count} por folha → ${P.pages.length} ${P.pages.length===1?'folha A4':'folhas A4'}`+(sobra?` (sobram ${sobra} ${sobra===1?'espaço':'espaços'} na última: dá para adicionar mais ${sobra===1?'1 cópia':sobra+' cópias'} sem gastar folha).`:' (sem espaço sobrando).');
+  const L=P.L;let cells='';P.pages[0].forEach((ix,n)=>{const c=L.cells[n],it=MIX[ix];cells+=c.rot?`<g transform="translate(${c.x+c.lw} ${c.y}) rotate(90)"><image href="${mixHref(it)}" width="${L.wmm}" height="${L.hmm}"/></g>`:`<image href="${mixHref(it)}" x="${c.x}" y="${c.y}" width="${L.wmm}" height="${L.hmm}"/>`;cells+=`<rect x="${c.x}" y="${c.y}" width="${c.lw}" height="${c.lh}" fill="none" stroke="#b58a4d" stroke-width="0.4" stroke-dasharray="1.5 1.5"/>`});
+  pv.setAttribute('viewBox',`0 0 ${L.sw} ${L.sh}`);pv.innerHTML=`<rect x="0.5" y="0.5" width="${L.sw-1}" height="${L.sh-1}" fill="#fff" stroke="#d8cfc0"/>`+cells;pv.style.display=''}
+$('mixList').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');if(!b)return;const i=+b.dataset.i,it=MIX[i];if(!it)return;
+  if(b.dataset.mx==='+')it.qty=Math.min(200,it.qty+1);else if(b.dataset.mx==='-')it.qty=Math.max(1,it.qty-1);else MIX.splice(i,1);mixSave();mixUI()});
+$('mixAdd').onclick=()=>{const w=W/10,h=H/10,q=Math.max(1,Math.min(200,Math.round(+$('mixQty').value||1)));
+  if(MIX.length&&(Math.abs(MIX[0].w-w)>.01||Math.abs(MIX[0].h-h)>.01)){alert(`A folha mista usa um tamanho só: ela está com ${MIX[0].w} × ${MIX[0].h} mm e este rótulo tem ${w} × ${h} mm. Ajuste as medidas ou limpe a folha.`);return}
+  if(!sheetLayout(w,h).count){alert('Este rótulo não cabe numa folha A4 com margem de impressão.');return}
+  MIX.push({name:($('mixName').value||'').trim().slice(0,40)||('Rótulo '+(MIX.length+1)),qty:q,w,h,svg:svgString()});
+  if(!mixSave()){MIX.pop();alert('Não deu para guardar a folha neste aparelho (sem espaço). Tire algum rótulo com imagem grande e tente de novo.');return}
+  $('mixName').value='';mixUI()};
+$('mixClear').onclick=()=>{if(!MIX.length)return;if(!confirm('Tirar todos os rótulos da folha mista?'))return;MIX=[];mixSave();mixUI()};
+function mixImg(it){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(new Blob([it.svg],{type:'image/svg+xml'}));img.onload=()=>{URL.revokeObjectURL(url);ok(img)};img.onerror=e=>{URL.revokeObjectURL(url);no(e)};img.src=url})}
+function pdfFromJpegs(pages){const enc=new TextEncoder(),parts=[];let len=0;const off=[];const push=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
+  const n=pages.length,kids=pages.map((_,i)=>(3+i*3)+' 0 R').join(' ');push('%PDF-1.4\n');
+  off[1]=len;push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');off[2]=len;push(`2 0 obj\n<< /Type /Pages /Kids [${kids}] /Count ${n} >>\nendobj\n`);
+  pages.forEach((p,i)=>{const o=3+i*3,wpt=(p.sw*72/25.4).toFixed(2),hpt=(p.sh*72/25.4).toFixed(2),cont=`q ${wpt} 0 0 ${hpt} 0 0 cm /Im0 Do Q`;
+   off[o]=len;push(`${o} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wpt} ${hpt}] /Resources << /XObject << /Im0 ${o+1} 0 R >> >> /Contents ${o+2} 0 R >>\nendobj\n`);
+   off[o+1]=len;push(`${o+1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`);push(p.jpeg);push('\nendstream\nendobj\n');
+   off[o+2]=len;push(`${o+2} 0 obj\n<< /Length ${cont.length} >>\nstream\n${cont}\nendstream\nendobj\n`)});
+  const N=3+n*3,x=len;push(`xref\n0 ${N}\n0000000000 65535 f \n`);for(let i=1;i<N;i++)push(String(off[i]).padStart(10,'0')+' 00000 n \n');push(`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+async function mixPdf(){const P=mixPlan();if(!P||!P.pages.length)return;const L=P.L,imgs=await Promise.all(MIX.map(mixImg)),out=[];
+  /* 300 dpi, uma folha por vez (o canvas é liberado depois de cada página, por causa do limite de memória do iPhone) */
+  const k=300/25.4;for(let pi=0;pi<P.pages.length;pi++){const c=document.createElement('canvas');c.width=Math.round(L.sw*k);c.height=Math.round(L.sh*k);const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+   P.pages[pi].forEach((ix,n)=>{const cell=L.cells[n],x=cell.x*k,y=cell.y*k;ctx.save();ctx.strokeStyle='#cccccc';ctx.lineWidth=Math.max(1,k*.2);ctx.setLineDash([k*1.5,k*1.5]);ctx.strokeRect(x,y,cell.lw*k,cell.lh*k);ctx.restore();
+    if(cell.rot){ctx.save();ctx.translate(x+cell.lw*k,y);ctx.rotate(Math.PI/2);ctx.drawImage(imgs[ix],0,0,L.wmm*k,L.hmm*k);ctx.restore()}else ctx.drawImage(imgs[ix],x,y,L.wmm*k,L.hmm*k)});
+   if(L.margin>=10){ctx.fillStyle='#8a8077';ctx.font=`${Math.round(2.6*k)}px sans-serif`;ctx.textBaseline='middle';const names=[...new Set(P.pages[pi].map(i=>MIX[i].name))].join(', ');ctx.fillText(`Folha ${pi+1} de ${P.pages.length} · ${names}`.slice(0,140),L.margin*k,5.5*k);
+    const y=(L.sh-5)*k,x0=L.margin*k;ctx.strokeStyle='#222';ctx.lineWidth=Math.max(1,k*.2);ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+50*k,y);for(let t=0;t<=50;t+=10){ctx.moveTo(x0+t*k,y-1.5*k);ctx.lineTo(x0+t*k,y)}ctx.stroke();ctx.fillStyle='#222';ctx.fillText('50 mm: confira com a régua (imprimir em 100%)',x0+53*k,y-.6*k)}
+   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));const w=c.width,h=c.height;c.width=c.height=0;if(!blob)throw new Error('memória');out.push({jpeg:new Uint8Array(await blob.arrayBuffer()),w,h,sw:L.sw,sh:L.sh})}
+  download(pdfFromJpegs(out),`rotulos-folha-mista-${P.total}-copias-${out.length}-folhas.pdf`)}
+$('mixPdf').onclick=()=>mixPdf().catch(()=>alert('Não foi possível gerar o PDF da folha mista. Feche outras abas e tente de novo.'));
+$('sheetMode').addEventListener('change',mixUI);mixUI();
+/* gancho só para testes (mesma regra do __HA do ateliê): ?ha-test ou localhost */
+if(/[?&]ha-test/.test(location.search)||location.hostname==='localhost')window.__ER={ev:f=>f({get W(){return W},set W(v){W=v},get H(){return H},get bg(){return bg},set bg(v){bg=v},render,sheetLayout,mixPlan,mixSave,mixUI,get MIX(){return MIX}})};
 $('sheetPdf').onclick=()=>downloadSheetPdf().catch(()=>alert('Não foi possível gerar o PDF da folha A4.'));
 $('sheetSvg').onclick=()=>{const out=sheetSvgString();if(!out){alert('Este rótulo não cabe numa folha A4 com margem de impressão.');return}download(new Blob([out],{type:'image/svg+xml;charset=utf-8'}),'rotulos-folha-a4.svg')};
 $('exportTop').onclick=()=>$('sheetPdf').click();
