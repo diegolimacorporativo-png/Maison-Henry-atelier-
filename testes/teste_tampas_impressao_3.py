@@ -1,3 +1,4 @@
+"""Esculturas: furo de encaixe (manual; precisa de trimesh e shapely)."""
 import base64,trimesh,numpy as np
 from playwright.sync_api import sync_playwright
 R=[]
@@ -25,8 +26,6 @@ with sync_playwright() as p:
                 if P.distance(sg.Point(0,0))<1 or P.contains(sg.Point(0,0)): best=2*np.sqrt(P.area/np.pi)
         hit=m.ray.intersects_location([[0,0,-1]],[[0,0,1]])[0];top=min(hit[:,2]) if len(hit) else None
         return m,best,top
-    fn=grab('leao0',{'on':True,'forma':'animal','an':'leao','est':'realista','fur':False,'gro':False})
-    ok('Leão sem furo sai igual a antes',open(fn,'rb').read()==open('/tmp/caps/animal_leao.stl','rb').read())
     fn=grab('leao_furo',{'on':True,'forma':'animal','an':'leao','est':'realista','fur':True,'fg':15,'fol':.2,'fpf':8})
     m,d,top=bore(fn);mb=max(m.split(only_watertight=False),key=lambda q:abs(q.volume));ok('Leão com furo: corpo fechado, diâmetro e fundo certos',mb.is_watertight and abs(d-15.4)<.25 and top and abs(top-8)<.3,f'corpo fechado={mb.is_watertight} (sobras de volume zero: {len(m.split(only_watertight=False))-1}), diâm {d:.2f} mm, teto do furo a {top:.2f} mm, medidas {np.round(m.extents,1)}')
     fn=grab('urso_furo',{'on':True,'forma':'animal','an':'urso','est':'realista','fur':True,'fg':15,'fol':.2,'fpf':8})

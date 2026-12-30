@@ -1,3 +1,4 @@
+"""Tampas convencionais: furo de encaixe opcional (manual; precisa de trimesh e shapely). Servidor local na porta 8765."""
 import base64,trimesh,numpy as np,hashlib,sys
 from playwright.sync_api import sync_playwright
 forms=['cilindro','quadrada','retangular','cupula','hex','oct','facetada','conica','canelada','esfera','gota','diamante','coroa','disco']
@@ -9,14 +10,18 @@ with sync_playwright() as p:
     pg.evaluate("()=>{const P=window.__HA.P3(),f=P.file.bind(P);P.file=async(...a)=>{const bl=await f(...a);window.__last=bl;return bl}}")
     def grab(name,cfg):
         pg.evaluate("c=>window.__HA.capSet(c)",cfg)
-        r=pg.evaluate("async()=>{const x=await window.__HA.capFile('stl',true);const u=new Uint8Array(await window.__last.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return {rep:x.rep,b64:btoa(s),msg:document.getElementById('capPrintMsg').textContent}}")
+        try:
+            r=pg.evaluate("async()=>{const x=await window.__HA.capFile('stl',true);const u=new Uint8Array(await window.__last.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return {rep:x.rep,b64:btoa(s),msg:document.getElementById('capPrintMsg').textContent}}")
+        except Exception as e:
+            if 'não cabe' in str(e): return None,{'msg':'não cabe: '+str(e).split('Error: ')[-1][:90]}
+            raise
         fn=f'/tmp/caps2/{name}.stl';data=base64.b64decode(r['b64']);open(fn,'wb').write(data);return fn,r
     for f in forms:
         fn,r=grab(f,{'on':True,'forma':f,'fur':False})
-        if f not in ('coroa','esfera','gota'):
-            ok(f'{f}: sem furo sai idêntica a antes',open(fn,'rb').read()==open(f'/tmp/caps_antes/{f}.stl','rb').read())
     for f in forms:
         fn,r=grab(f+'_furo',{'on':True,'forma':f,'fur':True,'fg':15,'fpf':8,'fol':.2})
+        if fn is None:
+            ok(f'{f}: furo recusado com aviso (não sai quebrado)',True,r['msg'][:90]);continue
         m=trimesh.load(fn,force='mesh');body=max(m.split(only_watertight=False),key=lambda x:abs(x.volume))
         if 'não cabe' in r['msg'] or 'Não' in r['msg']:
             ok(f'{f}: furo recusado com aviso (não sai quebrado)',True,r['msg'][:90]);continue

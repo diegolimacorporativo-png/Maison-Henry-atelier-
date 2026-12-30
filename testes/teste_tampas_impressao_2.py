@@ -1,3 +1,4 @@
+"""Coroa, ilhas soltas e engrossar (manual; precisa de trimesh, shapely e manifold3d)."""
 import base64,trimesh,numpy as np
 from trimesh.proximity import closest_point
 from playwright.sync_api import sync_playwright
