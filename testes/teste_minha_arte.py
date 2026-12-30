@@ -95,13 +95,14 @@ with sync_playwright() as p:
     ok('Planificação pronta: campo para enviar imagem ou PDF',pg.evaluate("document.getElementById('maPlanF').accept").find('pdf')>=0)
     pg.set_input_files('#maPlanF',TB);pg.wait_for_function("__HA.print.maInfo().mp&&__HA.print.maInfo().mp.dw",timeout=15000);pg.wait_for_timeout(500)
     mp=pg.evaluate("__HA.print.maInfo().mp")
-    ok('Planificação: desliga os textos do site por cima ao colocar a arte',pg.evaluate("__HA.S.maTxt")==False)
+    ok('Planificação: logo, textos e informações do perfume continuam por cima da arte',pg.evaluate("__HA.S.maTxt")!=False)
     ok('Planificação com proporção diferente: avisa e não estica',abs(mp['m']-1)>.04 and 'diferente' in pg.text_content('#maPlanInf'),(mp,pg.text_content('#maPlanInf')[:90]))
     dw,dh=mp['dw'],mp['dh'];k=10
     for nm,(W,H) in [('sem sangria',(dw,dh)),('com sangria',(dw+6,dh+6))]:
         # arte feita do tamanho do molde (desenhada de pé: altura da caixa na vertical => girada como o molde)
         im=Image.new('RGB',(round(H*k),round(W*k)),(200,40,140));fp=os.path.join(T,f'plan_{nm[:3]}.png');im.save(fp)
         pg.set_input_files('#maPlanF',fp);pg.wait_for_function(f"__HA.print.maInfo().plan&&__HA.print.maInfo().loaded.includes(__HA.print.maInfo().plan)&&__HA.print.maInfo().mp&&__HA.print.maInfo().mp.R!==undefined",timeout=15000);pg.wait_for_timeout(600)
+        pg.evaluate("__HA.set({maTxt:false})");pg.wait_for_timeout(300)  # mede só o encaixe da arte (textos do site desligados à mão)
         if nm=='com sangria': pg.evaluate("maUI()");pg.check('#maPlanSg');pg.wait_for_timeout(500)
         mp=pg.evaluate("__HA.print.maInfo().mp");inf=pg.text_content('#maPlanInf')
         ok(f'Planificação no tamanho do molde ({nm}): encaixa sem diferença e chega até o corte',abs(mp['m']-1)<.01 and mp['cut'] and 'bate' in inf,(mp,inf[:80]))
@@ -114,6 +115,7 @@ with sync_playwright() as p:
     ok('Encaixar de novo volta ao encaixe automático',pg.evaluate("__HA.print.maInfo().mp.R")==r0 and pg.evaluate("__HA.S.maPlanS")==100)
     pdfp=os.path.join(T,'arte.pdf');Image.new('RGB',(round(dh*k),round(dw*k)),(40,160,200)).save(pdfp)
     pg.set_input_files('#maPlanF',pdfp);pg.wait_for_function("__HA.print.maInfo().plan&&__HA.print.maInfo().loaded.includes(__HA.print.maInfo().plan)",timeout=30000)
+    pg.evaluate("__HA.set({maTxt:false})");pg.wait_for_timeout(300)  # mede só o encaixe da arte (textos do site desligados à mão)
     # o pdf.js desenha a página depois de carregar: espera a cor aparecer (até 15 s) em vez de um tempo fixo
     for _ in range(60):
         P=pg.evaluate("__HA.print.maPanels()")
@@ -133,6 +135,7 @@ with sync_playwright() as p:
     ok('Molde em branco: explica como usar no Canva com o tamanho em mm',('Canva' in msg and 'mm' in msg),msg[:80])
     art=Image.new('RGB',(W,H),(220,30,30));art.paste((30,40,220),(0,H//2,W,H));ap=os.path.join(T,'arte_no_molde.png');art.save(ap)
     pg.set_input_files('#maPlanF',ap);pg.wait_for_function("__HA.print.maInfo().mp&&__HA.print.maInfo().mp.tpl!==undefined&&__HA.print.maInfo().loaded.includes(__HA.print.maInfo().plan)",timeout=15000);pg.wait_for_timeout(600)
+    pg.evaluate("__HA.set({maTxt:false})");pg.wait_for_timeout(300)  # mede só o encaixe da arte (textos do site desligados à mão)
     mp=pg.evaluate("__HA.print.maInfo().mp");inf=pg.text_content('#maPlanInf')
     ok('Arte feita sobre o molde em branco: encaixe exato, com corte e sangria cobertos',mp['tpl'] and abs(mp['m']-1)<.006 and mp['cut'] and mp['bleed'] and 'encaixe exato' in inf,(mp,inf[:60]))
     P=pg.evaluate("__HA.print.maPanels()")
@@ -142,6 +145,7 @@ with sync_playwright() as p:
         with pg.expect_download() as d2: pg.click('#maTpl')
         f2=os.path.join(T,f'm_{m}.png');d2.value.save_as(f2);w2,h2=Image.open(f2).size;Image.new('RGB',(w2,h2),(200,40,140)).save(f2+'.png')
         pg.set_input_files('#maPlanF',f2+'.png');pg.wait_for_function("__HA.print.maInfo().loaded.includes(__HA.print.maInfo().plan)&&__HA.print.maInfo().mp&&__HA.print.maInfo().mp.tpl!==undefined",timeout=15000);pg.wait_for_timeout(500)
+        pg.evaluate("__HA.set({maTxt:false})");pg.wait_for_timeout(300)  # mede só o encaixe da arte (textos do site desligados à mão)
         mp=pg.evaluate("__HA.print.maInfo().mp");sh=max(pg.evaluate("__HA.print.maShare([200,40,140],25)"))
         ok(f'Molde em branco do modelo {m}: a arte volta encaixando exato e cobre o molde',mp['tpl'] and mp['cut'] and mp['bleed'] and sh>.9,(mp,round(sh,3)))
     pg.evaluate("__HA.set({model:'cartucho'})");pg.click('#maPlanRm');pg.wait_for_timeout(300)
