@@ -13,6 +13,10 @@
       "destination": "/atelie.html"
     },
     {
+      "source": "/editor-arte",
+      "destination": "/atelie.html"
+    },
+    {
       "source": "/estudio-rotulos",
       "destination": "/estudio-rotulos.html"
     },
