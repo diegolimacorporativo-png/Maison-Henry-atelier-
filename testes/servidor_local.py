@@ -8,7 +8,7 @@ import os
 HOME_MODE = False
 ROUTES = {
     "/criar", "/biblioteca", "/rotulos", "/tampas", "/animais",
-    "/editor-3d", "/molde", "/conferir", "/projetos", "/como-montar", "/editor-arte",
+    "/editor-3d", "/molde", "/conferir", "/projetos", "/como-montar", "/editor-arte", "/estudio-logo",
 }
 
 class Handler(SimpleHTTPRequestHandler):
